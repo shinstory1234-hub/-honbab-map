@@ -329,6 +329,7 @@
     loading();
     var anchor=null;body.querySelectorAll('section.sec > h3').forEach(function(h){if(!anchor&&/^(시세 흐름|사면 드는 돈)/.test(h.textContent.trim()))anchor=h.parentNode;});
     if(anchor)anchor.parentNode.insertBefore(box,anchor);else{var id=body.querySelector('.identity');(id&&id.nextSibling)?id.parentNode.insertBefore(box,id.nextSibling):body.appendChild(box);}
+    if(window.aptLoadMarket)window.aptLoadMarket().then(m=>{if(!box.isConnected||body.querySelector('.mc-detail'))return;const wrap=document.createElement('div');wrap.innerHTML=m.detail(d,D);const section=wrap.firstElementChild;if(!section)return;const b=document.createElement('button');b.type='button';b.className='mc-chip';b.textContent='지역 대비 상승률·순위 분석';b.onclick=()=>m.open(d);section.append(b);box.before(section);if(window.aptLayout)aptLayout(body);}).catch(()=>{});
     if(!k){error('단지 식별정보를 찾지 못해 실거래 차트를 표시할 수 없습니다.');return;}
     var done=function(j){if(!box.isConnected)return;
       if(!j||!Array.isArray(j.t)){error('실거래 응답이 올바르지 않습니다.');return;}
