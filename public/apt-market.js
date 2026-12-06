@@ -15,7 +15,7 @@
     const known=n!=null&&n>=0&&n3!=null&&n3>=0&&n3<=n;
     const u=d.masterComplexKey?null:(d.unitsN>1?null:num(d.unitsOwn??d.units));
     let peak=null;
-    try{ const r=pkR(d); if(num(r)!=null&&r>0)peak=r*100; }catch(_){}
+    try{ const r=pkR(d); if(num(r)!=null&&r>0)peak=r*100; }catch{}
     return {i,key:key(d),name:d.n,area:d.area,region:district(d.area),py:d.py,p:d.p,n:known?n:null,n3:known?n3:null,last:t?.last||'',rate:known&&u>0?n3/u*100:null,peak,rank:num(d.rank),score:num(d.score)};
   }
   function rows(ds){
@@ -29,16 +29,18 @@
   function comparable(r,all){
     return all.filter(x=>x.region===r.region&&x.py===r.py&&eligiblePrice(x));
   }
+  let lastData, lastRows, lastVersion;
   function detail(d,ds){
     const r=row(d,-1);if(!r)return '';
-    const peers=comparable(r,rows(ds));
+    if(ds!==lastData||lastVersion!==window.__RCV){lastData=ds;lastVersion=window.__RCV;lastRows=rows(ds);}
+    const peers=comparable(r,lastRows);
     const rank=eligiblePrice(r)?1+peers.filter(x=>x.p>r.p).length:null;
     const rankText=rank!=null?rank+' / '+peers.length+'위':'표본 부족';
     return '<section class="sec mc-detail"><h3>시장 성적표 <small>추천 순위 미반영</small></h3><div class="mc-kpis">'
       +'<div><span>지역 내 가격 순위</span><b>'+esc(rankText)+'</b><small>'+esc(r.region)+' · '+r.py+'평 · 현재 가격대</small></div>'
       +'<div><span>최근 3개월 거래</span><b>'+fmt(r.n3)+(r.n3==null?'':'건')+'</b><small>해당 평형 · 12개월 '+fmt(r.n)+'건</small></div>'
       +'<div><span>100세대당 거래</span><b>'+pct(r.rate)+'</b><small>단지 전체 세대수 대비 해당 평형 거래</small></div>'
-      +'<div><span>전고점 회복률</span><b>'+pct(r.peak)+'</b><small>21~22년 전고점 대비 시세</small></div>'
+      +'<div><span>전고점 회복률</span><b>'+pct(r.peak)+'</b><small>전고점과 같으면 100%</small></div>'
       +'</div><p class="note">가격 순위는 현재 가격대의 동일 표시 평형 중 최근 12개월 5건 이상, 3개월 1건 이상인 후보의 추정 시세 기준입니다. 시장 전체 순위가 아닙니다.</p></section>';
   }
 
@@ -52,7 +54,17 @@
   const pp=x=>x==null?'—':(x>0?'+':'')+x.toFixed(1)+'%p';
   const cache=new Map(), aliases={'상계주공14|서울 노원구 상계동':'11350|상계동|상계주공14(고층)','상계주공10|서울 노원구 상계동':'11350|상계동|상계주공10(고층)','상계주공2|서울 노원구 상계동':'11350|상계동|상계주공2(고층)','주공8|광명시 하안동':'41210|하안동|주공8(고층)'};
   function tradeKey(d){if(window.aptLkey)return window.aptLkey(d);const k=d.n+'|'+d.area,t=(d.types||[]).find(t=>t.py===d.py),s=window.FARD?.[k]?.[6];return t?.tradeKey||d.liveKey||aliases[k]||(s?s+'|'+String(d.area).split(' ').pop()+'|'+d.n:null);}
-  async function fetchTrades(k){if(!k)return null;if(window.APT_DX_INFO?.[k])return window.APT_DX_INFO[k];if(cache.has(k))return cache.get(k);const p=(async()=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);try{const r=await fetch('/api/apt-dx?v=5&k='+encodeURIComponent(k),{signal:c.signal});if(!r.ok)return null;const j=await r.json();return Array.isArray(j?.t)?j:null;}catch(_){return null;}finally{clearTimeout(tm);}})();cache.set(k,p);const j=await p;if(!j)cache.delete(k);return j;}
+  async function fetchTrades(k,signal){
+    if(!k)return null;
+    if(window.APT_DX_INFO?.[k])return window.APT_DX_INFO[k];
+    if(cache.has(k))return cache.get(k);
+    const r=await fetch('/api/apt-dx?v=5&k='+encodeURIComponent(k),{signal:AbortSignal.any([signal,AbortSignal.timeout(10000)])});
+    if(!r.ok)throw Error('실거래 조회 실패');
+    const j=await r.json();
+    if(!Array.isArray(j?.t))throw Error('실거래 응답 오류');
+    if(cache.size>=128)cache.delete(cache.keys().next().value);
+    cache.set(k,j);return j;
+  }
   function historyStats(r,j,end){
     const bs=[...new Set((j?.lc||[]).filter(t=>+t[1]===r.py).map(t=>+t[0]).filter(x=>x>0))];if(bs.length!==1)return null;const bucket=bs[0];
     const trades=(j.t||[]).filter(t=>Math.round(+t[1]/5)*5===bucket&&+t[2]>2&&+t[3]>0&&!t[4]&&!t[5]).map(t=>({d:day(t[0]),p:+t[3]})).filter(t=>Number.isFinite(t.d)&&t.d<=end).sort((a,b)=>a.d-b.d);if(!trades.length)return null;
@@ -93,7 +105,8 @@
       +'<div class="mc-summary" aria-live="polite"></div><div class="mc-list"></div><p class="mc-note"></p>';
     document.body.append(dialog);
     const q=s=>dialog.querySelector(s), region=q('#mc-region'), py=q('#mc-py');
-    let mode='volume', data=[], ready=false, runId=0, focus=null; const results=new Map();
+    let mode='volume', data=[], ready=false, runId=0, focus=null, controller; const results=new Map();
+    function stop(){runId++;controller?.abort();controller=null;}
     function selectOptions(el,items,all){const prev=el.value;el.replaceChildren(new Option(all,''),...items.map(v=>new Option(v,v)));if(items.includes(prev))el.value=prev;}
     function refreshSizes(){const vals=[...new Set(data.filter(r=>!region.value||r.region===region.value).map(r=>String(r.py)))].sort((a,b)=>+a-+b);selectOptions(py,vals,'전체 평형');}
     function draw(){
@@ -112,9 +125,40 @@
         const k=region.value+'|'+py.value+'|'+(focus?.i??'')+'|'+date(asof()),c=results.get(k);
         if(c){root.innerHTML=historyHTML(c.sum,c.requested,c.total,c.end);root.querySelector('#mc-show-map')?.addEventListener('click',()=>{if(showMap(c.sum.s,c.sum.m365))dialog.close();else alert('지도 표시 가능한 표본이 없습니다.');});return;}
         const button=document.createElement('button');button.className='mc-chip';button.textContent='실거래 분석 시작';root.append(button);
-        button.onclick=async()=>{const token=++runId;button.disabled=true;const a=sample(now,now.find(r=>r.i===focus?.i)),end=asof(),out=[];let done=0;
-          for(let i=0;i<a.length;i+=4){if(token!==runId)return;await Promise.all(a.slice(i,i+4).map(async r=>{try{const j=await fetchTrades(tradeKey(D[r.i])),h=j&&historyStats(r,j,end);if(h)out.push(h);}catch(_){}finally{done++;if(token===runId&&button.isConnected)button.textContent='거래 확인 '+done+' / '+a.length;}}));}
-          if(token!==runId)return;results.set(k,{sum:summarize(out),requested:a.length,total:now.length,end});draw();};return;
+        button.onclick=async()=>{
+          stop();const token=runId;controller=new AbortController();
+          const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(18000)]);
+          const candidates=sample(now,now.find(r=>r.i===focus?.i)),end=asof(),out=[];
+          let completed=0,failed=0,next=0;button.disabled=true;
+          const worker=async()=>{
+            while(!signal.aborted&&next<candidates.length){
+              const r=candidates[next++];
+              try {const value=await fetchTrades(tradeKey(D[r.i]),signal),history=value&&historyStats(r,value,end);if(history)out.push(history);}
+              catch {failed++;}
+              finally {completed++;if(token===runId&&button.isConnected)button.textContent='거래 확인 '+completed+' / '+candidates.length;}
+            }
+          };
+          await Promise.all(Array.from({length:4},worker));
+          if(token!==runId)return;
+          const missing=failed+candidates.length-completed;
+          if(missing){
+            const status=document.createElement('p');status.setAttribute('role','status');status.className='mc-note';
+            status.textContent=missing+'개 평형의 실거래 조회 실패 · 다시 시도해 주세요.';
+            root.querySelector('[role=status]')?.remove();root.prepend(status);
+            button.textContent='실거래 분석 다시 시도';button.disabled=false;
+            root.querySelector('.mc-history')?.remove();
+            if(out.length)button.insertAdjacentHTML('afterend',historyHTML(summarize(out),candidates.length,now.length,end));
+            root.querySelector('#mc-show-map')?.remove();
+            return;
+          }
+          if(results.size>=32)results.delete(results.keys().next().value);
+          results.set(k,{sum:summarize(out),requested:candidates.length,total:now.length,end});draw();
+        };return;
+      }
+      if(mode==='price'&&!py.value){
+        q('.mc-summary').textContent='가격을 비교할 표시 평형을 선택해 주세요.';
+        q('.mc-note').textContent='같은 표시 평형의 아파트를 비교합니다.';
+        return;
       }
       const m=modes[mode];
       const subset=data.filter(r=>(!region.value||r.region===region.value)&&(!py.value||String(r.py)===py.value));
@@ -134,18 +178,19 @@
       if(list.length>100){const p=document.createElement('p');p.className='mc-note';p.textContent='상위 100개 평형 표시 · 지역과 평형을 선택해 범위를 좁힐 수 있습니다.';root.append(p);}
     }
     function open(d){
-      clearMap();runId++;focus=null;
+      clearMap();stop();focus=null;
       ready=Boolean(document.body.dataset.aptReadyMs);
-      try{data=ready?rows(D):[];}catch(_){data=[];ready=false;}
+      try{data=ready?rows(D):[];}catch{data=[];ready=false;}
       selectOptions(region,[...new Set(data.map(r=>r.region))].sort((a,b)=>a.localeCompare(b,'ko')),'전체 지역');if(d){focus=data.find(r=>r.i===D.indexOf(d));if(focus){region.value=focus.region;mode='history';}}refreshSizes();if(focus)py.value=String(focus.py);draw();
       if(!dialog.open)dialog.showModal();
     }
     window.APTMarket.open=open;
     q('.mc-close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',stop);
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-    q('.mc-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){runId++;mode=b.dataset.mode;draw();}});
-    region.addEventListener('change',()=>{runId++;focus=null;refreshSizes();draw();});py.addEventListener('change',()=>{runId++;focus=null;draw();});
-    q('.mc-list').addEventListener('click',e=>{const rb=e.target.closest('button[data-region]');if(rb){runId++;focus=null;region.value=rb.dataset.region;refreshSizes();mode='history';draw();return;}const b=e.target.closest('button[data-i]');if(!b)return;const i=Number(b.dataset.i);dialog.close();if(Number.isInteger(i)&&D[i])select(i,true);});
+    q('.mc-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){stop();mode=b.dataset.mode;draw();}});
+    region.addEventListener('change',()=>{stop();focus=null;refreshSizes();draw();});py.addEventListener('change',()=>{stop();focus=null;draw();});
+    q('.mc-list').addEventListener('click',e=>{const rb=e.target.closest('button[data-region]');if(rb){stop();focus=null;region.value=rb.dataset.region;refreshSizes();mode='history';draw();return;}const b=e.target.closest('button[data-i]');if(!b)return;const i=Number(b.dataset.i);dialog.close();if(Number.isInteger(i)&&D[i])select(i,true);});
   }
   setup();
 })();

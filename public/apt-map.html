@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="/icon.svg">
 <title>아파트맵 · 수도권 아파트 단지 순위</title>
+<meta name="description" content="서울·경기·인천 아파트 실거래와 입지, 가격대별 단지 순위를 한눈에 비교하세요.">
+<link rel="canonical" href="https://aptmap-kr.vercel.app/">
+<meta property="og:title" content="아파트맵 · 수도권 아파트 순위">
+<meta property="og:url" content="https://aptmap-kr.vercel.app/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 :root{
@@ -33,8 +37,7 @@ a{color:inherit;text-decoration:none}
 .tnum{font-variant-numeric:tabular-nums}
 
 /* ── 이용 전 확인 ── */
-.notice-gate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,16,.58);backdrop-filter:blur(5px)}
-.notice-gate[hidden]{display:none}
+.notice-gate{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;color:inherit;padding:20px}.notice-gate[open]{display:grid;place-items:center}.notice-gate::backdrop{background:#0a0c1094;backdrop-filter:blur(5px)}
 .notice-card{width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:28px;border-radius:5px;background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.28)}
 .notice-card h2{font-size:22px;line-height:1.35;letter-spacing:-.045em}
 .notice-list{display:grid;gap:16px;margin-top:22px}
@@ -49,7 +52,7 @@ a{color:inherit;text-decoration:none}
 .notice-actions .agree{background:var(--primary);color:#fff}
 .notice-actions .agree:disabled{cursor:not-allowed;opacity:.35}
 .linkbtn{color:var(--primary-soft-fg);text-decoration:underline;font-size:inherit;padding:0}
-@media(max-width:520px){.notice-gate{padding:0;align-items:flex-end}.notice-card{max-height:94dvh;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:5px 12px 0 0}.notice-actions{grid-template-columns:1fr}.notice-actions .agree{order:-1}}
+@media(max-width:520px){.notice-gate[open]{padding:0;align-items:end}.notice-card{max-height:94dvh;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:5px 12px 0 0}.notice-actions{grid-template-columns:1fr}.notice-actions .agree{order:-1}}
 
 
 .masthead{display:flex;align-items:center;gap:24px;height:72px;padding:0 28px;border-bottom:1px solid var(--text);flex:none;z-index:21;background:var(--bg)}
@@ -315,26 +318,26 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
 <script defer src="/_vercel/insights/script.js"></script>   <!-- Vercel Web Analytics(방문자 수) -->
 </head>
 <body>
-<div class="notice-gate" id="noticeGate" hidden role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+<dialog class="notice-gate" id="noticeGate" aria-labelledby="noticeTitle">
   <section class="notice-card">
     <h2 id="noticeTitle">⚠️ 지도 이용 안내</h2>
     <div class="notice-list">
-      <div class="notice-item"><h3>1. 주관적인 평가</h3><p>제작자의 주관이 반영될 수 있으며, 높은 점수는 수익률을 보장하지 않습니다.</p></div>
+      <div class="notice-item"><h3>1. 주관적인 평가</h3><p>제작자 판단이 반영됩니다. 높은 점수가 수익률을 보장하지 않습니다.</p></div>
       <div class="notice-item"><h3>2. 데이터 오류 가능성</h3><p>일부 데이터는 부정확하거나 누락될 수 있습니다.</p></div>
-      <div class="notice-item"><h3>3. 재건축 단지 고평가 가능성</h3><p>일부 노후 단지 대지지분은 용적률로 추정했습니다. 실제 사업성·분담금과 다를 수 있으니 재건축 순위에 유의하세요.</p></div>
-      <div class="notice-item"><h3>4. 실거래가와 호가 차이</h3><p>실거래가와 호가는 다를 수 있습니다. 특히 <strong>호가가 급등한 단지는 실제보다 높은 점수를 받았을 수 있습니다.</strong></p></div>
+      <div class="notice-item"><h3>3. 재건축 단지 고평가 가능성</h3><p>일부 노후 단지 대지지분은 추정값입니다. 사업성과 분담금은 별도 확인하세요.</p></div>
+      <div class="notice-item"><h3>4. 실거래가와 호가 차이</h3><p>순위용 추정 시세는 실제 호가와 다를 수 있습니다.</p></div>
     </div>
-    <label class="notice-check"><input type="checkbox" id="noticeCheck"><span>위 유의사항을 확인했고, 평가 결과가 참고용임에 동의합니다.</span></label>
+    <label class="notice-check"><input type="checkbox" id="noticeCheck" autofocus><span>위 유의사항을 확인했고, 평가 결과가 참고용임에 동의합니다.</span></label>
     <p class="notice-error" id="noticeError" aria-live="polite"></p>
     <div class="notice-actions"><button type="button" class="decline" id="noticeDecline">동의하지 않음</button><button type="button" class="agree" id="noticeAgree" disabled>동의하고 지도 보기</button></div>
   </section>
-</div>
+</dialog>
 <header class="masthead">
   <a class="wordmark" id="home" href="apt-map.html" aria-label="아파트맵 처음 화면으로"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#0066FF"/><path fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/></svg>아파트맵</a>
   <nav class="captab" aria-label="가격대"><a href="apt-map.html" id="cap6">6억 이하</a><a href="apt-map.html?cap=10" id="cap10">6~10억</a><a href="apt-map.html?cap=15" id="cap15">10~15억</a><a href="apt-map.html?cap=20" id="cap20">15~20억</a><a href="apt-map.html?cap=25" id="cap25">20~25억</a><a href="apt-map.html?cap=30" id="cap30">25~30억</a><a href="apt-map.html?cap=35" id="cap35">30억 이상</a></nav>
   <span class="caption" id="asof">서울·경기·인천</span>
   <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>
-  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
 </header>
 <script src="/apt-visit-counter.js" async></script>
 <main>
@@ -368,21 +371,14 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
 
 </script>
 <script>
-const NOTICE_KEY='apt6_notice_v1';
-const noticeGate=document.getElementById('noticeGate'), noticeCheck=document.getElementById('noticeCheck'), noticeAgree=document.getElementById('noticeAgree'), noticeError=document.getElementById('noticeError');
-/* 동의 기억(2026.11.2): apt-6eok.vercel.app은 다른 도메인 iframe이라 브라우저가 iframe 저장소를 막으면 탭을 바꿀 때마다 다시 떴음.
-   ① localStorage ② 같은 iframe 안 이동에서도 유지되는 window.name ③ 바깥 페이지가 기억해 넘겨주는 ?ok=1 — 셋 중 하나라도 있으면 통과 */
-const noticeOK=()=>{ try{ if(localStorage.getItem(NOTICE_KEY)==='yes') return true; }catch(e){} return /(^|\s)apt6notice=yes(\s|$)/.test(window.name||'')||new URLSearchParams(location.search).get('ok')==='1'; };
-// ④ 저장소를 전혀 못 쓰는 브라우저 대비: 동의 뒤엔 탭·처음 화면 링크 주소에 ok=1을 붙여 넘김(2026.11.2)
-const noticeLinks=()=>{ document.querySelectorAll('.captab a, #home').forEach(a=>{ const u=new URL(a.getAttribute('href'),location.href); u.searchParams.set('ok','1'); a.setAttribute('href',u.pathname.split('/').pop()+u.search); }); };
-/* 창은 HTML에서 기본 숨김(2026.11.3): 탭을 넘길 때 스크립트 실행 전 한순간 창이 비치던 문제 → 동의 안 한 경우에만 띄움 */
-if(!noticeOK()) noticeGate.hidden=false;
-if(noticeOK()){ noticeGate.hidden=true; noticeLinks(); if(!/apt6notice=yes/.test(window.name||'')) window.name=((window.name||'')+' apt6notice=yes').trim(); }
-noticeCheck.addEventListener('change',()=>{noticeAgree.disabled=!noticeCheck.checked;noticeError.textContent='';});
-noticeAgree.addEventListener('click',()=>{if(!noticeCheck.checked)return;try{localStorage.setItem(NOTICE_KEY,'yes');}catch(e){}
-  window.name=((window.name||'')+' apt6notice=yes').trim(); try{ if(window.parent!==window) window.parent.postMessage({apt6notice:'yes'},'*'); }catch(e){}
-  noticeLinks(); noticeGate.hidden=true;});
-document.getElementById('noticeDecline').addEventListener('click',()=>{noticeCheck.checked=false;noticeAgree.disabled=true;noticeError.textContent='동의해야 지도를 볼 수 있습니다.';noticeCheck.focus();});
+const NOTICE_KEY='apt6_notice_v1', noticeGate=document.getElementById('noticeGate'), noticeCheck=document.getElementById('noticeCheck'), noticeAgree=document.getElementById('noticeAgree'), noticeError=document.getElementById('noticeError');
+let noticeSeen=false;
+try{noticeSeen=localStorage.getItem(NOTICE_KEY)==='yes';}catch{}
+if(!noticeSeen)noticeGate.showModal?.();
+noticeGate.addEventListener('cancel',e=>{if(!noticeSeen)e.preventDefault();});
+noticeCheck.onchange=()=>{noticeAgree.disabled=!noticeCheck.checked;noticeError.textContent='';};
+noticeAgree.onclick=()=>{if(!noticeCheck.checked)return;noticeSeen=true;try{localStorage.setItem(NOTICE_KEY,'yes');}catch{}noticeGate.close();};
+document.getElementById('noticeDecline').onclick=()=>{if(noticeSeen){noticeGate.close();return;}noticeCheck.checked=false;noticeCheck.onchange();noticeError.textContent='동의해야 지도를 볼 수 있습니다.';noticeCheck.focus();};
 const KAKAO_JS_KEY='106bb734e8600621686fade2de7f8afb';document.head.insertAdjacentHTML('beforeend','<style>.rmet{display:flex;flex-wrap:wrap;gap:0 9px;font-size:13px}.rmet b{color:#e5484d}.row h3{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.m3-flat-options{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}</style>');
 /* 다크모드: <html class="dk"> 토글(시스템 설정 따라가다 누르면 기억). 색 변수는 :root.dk, 여기는 고정색 덮어쓰기만 */
 
@@ -1206,7 +1202,7 @@ const FAV=(()=>{ try{ return new Set(JSON.parse(localStorage.getItem('aptFav')||
 const favSave=()=>{ try{ localStorage.setItem('aptFav',JSON.stringify([...FAV])); }catch(e){} };
 const SORTS=[['rank','추천순',null],['price','가격 낮은순',(a,b)=>a.p-b.p],['new','신축순',(a,b)=>b.year-a.year],['units','세대수 많은순',(a,b)=>unitN(b)-unitN(a)],['station','역 가까운순',(a,b)=>((a.cur&&a.cur.m)??1e9)-((b.cur&&b.cur.m)??1e9)],['ppp','평당가 낮은순',(a,b)=>a.p/a.py-b.p/b.py],['deal','거래 많은순',(a,b)=>dealN(b)-dealN(a)],['cash','필요 현금 낮은순',(a,b)=>money(a).cash-money(b).cash],['commute','통근 예상 짧은순',(a,b)=>(jobMin(a)??1e9)-(jobMin(b)??1e9)],['latest','최근 거래순',(a,b)=>String(priceEv(b)?.last||'').replace(/\D/g,'').localeCompare(String(priceEv(a)?.last||'').replace(/\D/g,''))],['peak','전고점 회복 높은순',(a,b)=>(pkR(b)??-1)-(pkR(a)??-1)],['race','최고가 대비 하락률순',(a,b)=>(a.rc??9)-(b.rc??9)],['raceAmt','최고가 대비 하락액순',(a,b)=>(a.rcAmt??1e9)-(b.rcAmt??1e9)]];
 /* 2026.11.16 리치고 차용 상세(실거래 차트 등)·하락 레이스: apt-dx.js를 처음 필요할 때만 받음(첫 화면 번들 밖) */
-const loadDx=cb=>{ if(window.APTDX) return cb(); const q=window._dxq=window._dxq||[]; q.push(cb); if(q.length>1) return; const s=document.createElement('script'); s.src='/apt-dx.js?v=19'; s.onload=()=>{ q.splice(0).forEach(f=>{ try{f();}catch(e){} }); }; document.head.appendChild(s); };
+const loadDx=(cb,fail)=>{if(window.APTDX)return cb();const q=window._dxq=window._dxq||[];q.push([cb,fail]);if(q.length>1)return;const s=document.createElement('script');s.src='/apt-dx.js?v=20';const done=()=>{if(!window.APTDX)s.remove();q.splice(0).forEach(([ok,no])=>{try{(window.APTDX?ok:no)?.();}catch(e){console.error(e);}});};s.onload=s.onerror=done;document.head.append(s);};
 const loadExtra=cb=>{if(window.AP1X)return cb();const q=window._ap1xq=window._ap1xq||[];q.push(cb);if(q.length>1)return;const s=document.createElement('script');s.src='/apt-stage1-extra.js?v=9';s.onload=()=>q.splice(0).forEach(f=>{try{f();}catch(e){console.error('extra',e);}});s.onerror=()=>{q.length=0;console.error('extra load failed');};document.head.appendChild(s);};
 const mapStage1Loader=document.getElementById('ap1xMapLazy');if(mapStage1Loader)mapStage1Loader.onclick=()=>loadExtra(()=>{mapStage1Loader.remove();window.AP1X.installLayer();document.getElementById('ap1xMapBtn')?.click();});
 const loadStage2=cb=>{if(window.APT2)return cb();const q=window._ap2q=window._ap2q||[];q.push(cb);if(q.length>1)return;const s=document.createElement('script');s.src='/apt-stage2.js?v=4';s.onload=()=>q.splice(0).forEach(fn=>{try{fn();}catch(e){console.error('stage2 callback',e);}});s.onerror=()=>{q.length=0;console.error('stage2 load failed');};document.head.appendChild(s);};
@@ -1281,7 +1277,7 @@ const SIZES=[['all','전체 평형'],['10','10평대',10,20],['20','20평대',20
    순위·점수는 그대로(전체 순위 번호 유지) — 보기만 거름 */
 // 준공 후 연식(한국부동산원 연식별 통계·시장 구분): 신축 5년 이하 / 준신축 5~10년 / 준구축 10~20년 / 구축 20~30년 / 노후 구축 30년 초과
 const AGES=[['all','전체 연식'],['new','신축 5년 이하',0,5],['semi','준신축 6~10년',6,10],['mid','준구축 11~20년',11,20],['old','구축 21~30년',21,30],['aged','노후 구축 30년 초과',31,Infinity]];
-const ageOf=d=>Number.isFinite(Number(d.year))?2026-Number(d.year):null;
+const displayYear=new Date(Date.now()+32400000).getUTCFullYear(),ageOf=d=>Number.isFinite(Number(d.year))?displayYear-Number(d.year):null;
 /* 검색용 신도시·생활권 이름(법정동 이름에 안 들어 있어 '운정'·'동탄' 등으로 검색이 안 되던 문제) */
 const TOWN=[[/^파주/,/동패동|목동동|와동동|야당동|다율동|당하동|상지석동/,'운정'],[/^화성/,/청계동|영천동|오산동|산척동|목동|송동|여울동|장지동|방교동|신동|중동|능동|반송동|석우동/,'동탄'],
   [/^수원|^용인/,/이의동|하동|원천동|상현동/,'광교'],[/^하남|^성남/,/학암동|창곡동/,'위례'],[/^김포/,/장기동|운양동|구래동|마산동|양촌읍/,'한강신도시'],[/^양주/,/옥정동|회천/,'옥정'],
@@ -1356,19 +1352,20 @@ function updateSourceStatus(){
   const el=document.getElementById('liveSourceStatus');
   if(!el)return;
   el.classList.remove('stale');
-  if(CAPT===6&&!window.LIVE_ON){
-    el.textContent='6억 이하 고정 시세 기준';
-    return;
+  if(!window.LIVEP_AT){
+    el.classList.add('stale');
+    el.textContent='실시간 시세 반영 실패 · 저장 시세로 표시 중 ';
+    const retry=document.createElement('button');retry.className='live-refresh';retry.textContent='다시 시도';retry.onclick=()=>location.reload();el.append(retry);return;
   }
   const h=aptLiveHealth;
   if(!h){
     el.textContent='시세 기준일 '+(window.LIVEP_AT||'확인 중');
     return;
   }
-  const date=window.LIVEP_AT||h.priceCalculatedAt||'미확인';
-  if(h.stale){
+  const date=window.LIVEP_AT;
+  if(h.stale||Date.now()-Date.parse(date)>3*86400000){
     el.classList.add('stale');
-    const days=Math.max(1,Math.floor((Number(h.ageHours)||0)/24));
+    const days=Math.max(1,Math.floor((Date.now()+32400000-Date.parse(date))/86400000));
     el.textContent='시세 갱신 지연: '+date+' 기준 ('+days+'일 전)';
   }else{
     el.textContent='시세 기준일 '+date;
@@ -1382,7 +1379,7 @@ function updateSourceStatus(){
   }
 }
 async function refreshAptLiveHealth(){
-  if(CAPT===6&&!window.LIVE_ON)return;
+  if(!window.LIVEP_AT)return;
   try{
     const res=await fetch('/apt-freshness.json',{cache:'no-store'});
     if(!res.ok)throw Error('price freshness endpoint unavailable');
@@ -1392,7 +1389,7 @@ async function refreshAptLiveHealth(){
   }catch(e){
     // 조회 실패를 '최신 상태'라고 오인시키지 않는다. 원래 로드된 시세 계산일 유지.
     const el=document.getElementById('liveSourceStatus');
-    if(el){el.classList.add('stale');el.textContent='시세 갱신 상태 확인 실패 · 표시 자료 '+(window.LIVEP_AT||'미확인')+' 기준 · 현재 호가를 확인하세요.';}
+    if(el&&window.LIVEP_AT){el.classList.add('stale');el.textContent='시세 갱신 상태 확인 실패 · 표시 자료 '+(window.LIVEP_AT||'미확인')+' 기준 · 현재 호가를 확인하세요.';}
   }
 }
 setTimeout(refreshAptLiveHealth,1200);
@@ -1417,6 +1414,7 @@ function listRepresentatives(matches,sort,filteredSize){
   return filteredSize&&sort==='rank'?list.sort((a,b)=>b.score-a.score||a.rank-b.rank):list.sort((a,b)=>a.rank-b.rank);
 }
 const displayRank=d=>CAPT===6&&d.score===0?'0점 동점':d.rank.toLocaleString()+'위';
+const hashOf=d=>'#'+encodeURIComponent(d.cxKey+'|'+d.py);
 function renderList(preview=false){
   const b=$('#body'), previousScroll=b.querySelector('.intro')?b.scrollTop:0;
   const filterScroll=[...b.querySelectorAll('.filters')].map(el=>el.scrollLeft);
@@ -1437,10 +1435,10 @@ function renderList(preview=false){
   ${state.q&&!viewport?`<div class="region-mode">‘${esc(state.q)}’ 검색 결과 <button type="button" id="searchReset">검색어 지우기</button>${state.q.length>=2?'<button type="button" id="searchAllCaps">다른 가격대 검색</button>':''}<div id="searchAllResults" aria-live="polite"></div></div>`:''}${viewport?'<div class="region-mode">현재 지도 범위의 단지 <button type="button" id="browseReset">전체 순위 보기</button></div>':''}
   <div class="count"><span>${(singleComplex?list.length:new Set(matches.map(complexRankKey)).size).toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div>`;
   list.slice(0,state.lim).forEach((d,li)=>{
-    h+=`<article class="row"${preview?' data-preview-key="'+esc(d.cxKey+'|'+d.py)+'"':''} data-i="${D.indexOf(d)}" data-s="1" tabindex="0" role="button" aria-label="${esc(publicComplexName(d)+' '+d.py+'평 상세보기')}">
+    h+=`<article class="row"${preview?' data-preview-key="'+esc(d.cxKey+'|'+d.py)+'"':''} data-i="${D.indexOf(d)}" data-s="1">
       <span class="rk tnum"${state.sort!=='rank'?` title="추천 ${d.rank}위"`:''}>${state.sort==='rank'&&CAPT===6&&d.score===0?'—':String(state.sort==='rank'&&!(singleComplex&&filteredSize)?d.rank:li+1).padStart(2,'0')}</span>
       <div style="min-width:0"><div class="kicker">${badgeHTML(d)}<span>${esc(d.area)}</span></div>
-        <h3>${esc(publicComplexName(d))}${sibs(d).length>1?` <small class="tp">${d.py}평</small>`:''}</h3><p>${NOUP()?`급지 ${Math.round((d.s4&&d.s4.pG)??50)} · ${unitN(d).toLocaleString()}세대${d.unitsOwn?'(매매 대상)':''}${d.unitsN>1?'(추정)':''}`:`입지 ${d.loc.toFixed(1)}`} · ${d.cur&&d.cur.n?esc(d.cur.n)+' '+fmtM(d.cur.m):d.pending?'역 계산 중':'가까운 역 없음'}</p>${(state.sort==='race'||state.sort==='raceAmt')&&d.rc!=null?`<div class="rmet"><b>최고가 대비 ${(d.rc*100).toFixed(1)}%</b>${d.rcAmt?`<b>−${eok(Math.abs(d.rcAmt))}</b>`:''}<span>최근 3개월 ${d.rcN??'—'}건</span></div>`:state.sort==='peak'&&pkR(d)!=null?`<div class="rmet"><b${pkR(d)>=1?' style="color:#0b7a4b"':''}>전고점 대비 ${pkR(d)>=1?'+':''}${((pkR(d)-1)*100).toFixed(1)}%</b></div>`:''}
+        <h3><a href="${hashOf(d)}" aria-label="${esc(publicComplexName(d)+' '+d.py+'평 상세보기')}">${esc(publicComplexName(d))}${sibs(d).length>1?` <small class="tp">${d.py}평</small>`:''}</a></h3><p>${NOUP()?`급지 ${Math.round((d.s4&&d.s4.pG)??50)} · ${unitN(d).toLocaleString()}세대${d.unitsOwn?'(매매 대상)':''}${d.unitsN>1?'(추정)':''}`:`입지 ${d.loc.toFixed(1)}`} · ${d.cur&&d.cur.n?esc(d.cur.n)+' '+fmtM(d.cur.m):d.pending?'역 계산 중':'가까운 역 없음'}</p>${(state.sort==='race'||state.sort==='raceAmt')&&d.rc!=null?`<div class="rmet"><b>최고가 대비 ${(d.rc*100).toFixed(1)}%</b>${d.rcAmt?`<b>−${eok(Math.abs(d.rcAmt))}</b>`:''}<span>최근 3개월 ${d.rcN??'—'}건</span></div>`:state.sort==='peak'&&pkR(d)!=null?`<div class="rmet"><b${pkR(d)>=1?' style="color:#0b7a4b"':''}>전고점 대비 ${pkR(d)>=1?'+':''}${((pkR(d)-1)*100).toFixed(1)}%</b></div>`:''}
       ${singleComplex?'':CAPT!==6&&sibs(d).length>1?`<p class="sibl">같은 단지 ${sibs(d).filter(x=>x!==d).sort((x,y)=>x.py-y.py).map(x=>`${x.py}평 ${short(x.p)}${x.m3?.price?.warn?' ⚠':''}`).join(' · ')}</p>`:''}</div>
       <div class="px tnum"><strong${d.m3?.price?.warn?' style="color:#b91c1c"':''}>${d.m3?.price?.warn?'추정 ':''}${short(cashOf(d))}</strong><span>${d.py}평 · ${d.opt?esc(d.opt.kind):d.reg==='free'?'비규제':'토허'}</span><b>${d.score.toFixed(1)}점</b><button type="button" class="ap1-picker" data-ap1="compare" data-i="${D.indexOf(d)}" aria-label="${esc(publicComplexName(d)+' '+d.py+'평')} 비교에 담기">+ 비교</button></div>
       ${singleComplex?m3FlatOptions(d):''}
@@ -1464,8 +1462,8 @@ function renderList(preview=false){
   }
   h+='<section class="intro"><details class="method"><summary>평가 기준 안내 '+CHEV+'</summary></details></section>';
   h+=`${RIGHTSOUT.length?`<section class="excluded"><h2>권리 확인 전 순위 제외 <small>현금청산 위험 거래 오인 방지</small></h2><ul>${RIGHTSOUT.map(e=>`<li>${esc(e[0])} · ${esc(e[1])}<b class="tnum">기준 ${esc(e[2])}</b><span>${esc(e[3])} · 개별 매물의 조합원 지위 양도 가능 여부가 확인되면 다시 평가</span></li>`).join('')}</ul></section>`:''}
-  <p class="source" id="liveSourceStatus">실거래 정보는 국토부 신고 이후 수집 및 재계산합니다. 갱신일 확인 중입니다.</p>
-  <p class="source">지역별 최신 아파트 가격동향은 <a href="https://www.reb.or.kr/r-one/portal/main/indexPage.do" target="_blank" rel="noopener noreferrer">한국부동산원 공식 통계</a>에서 확인하세요. 과거 하락률은 현재 수치가 아니므로 제외했습니다. <button type="button" class="linkbtn" id="noticeOpen">이용 유의사항</button></p>`;
+  <p class="source" id="liveSourceStatus" role="status"></p>
+  <p class="source">지역별 아파트 가격동향은 <a href="https://www.reb.or.kr/r-one/portal/main/indexPage.do" target="_blank" rel="noopener noreferrer">한국부동산원 공식 통계</a>에서 확인하세요. <button type="button" class="linkbtn" id="noticeOpen">이용 유의사항</button></p>`;
   h=publicMethodSummary(cap10Text(h));
   b.innerHTML=h;
   if(state.sort==='race'||state.sort==='raceAmt'){
@@ -1494,14 +1492,12 @@ function renderList(preview=false){
   b.querySelectorAll('.filters button[data-pb]').forEach(x=>x.onclick=()=>{state.pb=x.dataset.pb;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.filters button[data-size]').forEach(x=>x.onclick=()=>{state.size=x.dataset.size;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.filters button[data-age]').forEach(x=>x.onclick=()=>{state.age=x.dataset.age;state.lim=50;render();b.scrollTop=0;});
-  const no=b.querySelector('#noticeOpen'); if(no) no.onclick=()=>{ noticeCheck.checked=false; noticeAgree.disabled=true; noticeError.textContent=''; noticeGate.hidden=false; noticeCheck.focus(); };
+  const no=b.querySelector('#noticeOpen'); if(no) no.onclick=()=>{ noticeCheck.checked=false; noticeAgree.disabled=true; noticeError.textContent=''; noticeGate.showModal(); };
   const mb=b.querySelector('#more'); if(mb) mb.onclick=()=>{ const y=b.scrollTop; state.lim+=100; renderList(); b.scrollTop=y; };
-  b.querySelectorAll('.row').forEach(x=>{
-    x.onclick=()=>select(+x.dataset.i,true);
-    x.onkeydown=e=>{
-      if(e.target!==x)return;
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();select(+x.dataset.i,true);}
-    };
+  b.querySelectorAll('.row').forEach(x=>x.onclick=e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(e.target.closest('a'))e.preventDefault();
+    select(+x.dataset.i,true);
   });
   b.querySelectorAll('[data-flat-index]').forEach(x=>x.onclick=e=>{e.stopPropagation();select(+x.dataset.flatIndex,true);});
   b.querySelectorAll('[data-ap1]').forEach(x=>x.onclick=e=>{e.stopPropagation();loadStage1(()=>window.AP1.action(x.dataset.ap1,+x.dataset.i));});
@@ -1680,7 +1676,7 @@ function publicDetailSummary(b,d){
     const pct=ok?Math.max(0,Math.min(100,x.score/x.max*100)):0;
     return `<div class="factor-row"><div class="factor-top"><div><strong>${esc(x.label)}</strong><small>${x.desc}</small></div><span class="factor-num tnum">${ok?x.score.toFixed(1):'—'}<i> / ${x.max}</i></span></div><div class="factor-track"><b style="width:${pct.toFixed(1)}%"></b></div></div>`;
   }).join('');
-  factor.innerHTML='<h3>항목별 평가 점수 <small>세부 산식 비공개</small></h3><div class="factor-grid">'+factorRows+'</div>'
+  factor.innerHTML='<h3>항목별 평가 점수</h3><div class="factor-grid">'+factorRows+'</div>'
     +'<p class="note">학군·브랜드·초등학교 점수는 참고용이며 종합점수에 그대로 더하지 않습니다.</p>';
   (kpis||b.querySelector('.lede')||b).insertAdjacentElement('afterend',factor);
   // 같은 단지 투자포인트는 별도 확장 스크립트가 삽입하며, 해석 요약을 유지한다.
@@ -1765,7 +1761,7 @@ function renderDetail(i){
     <div class="em" style="grid-column:1/-1"><dt>⚠️ 대출 금액은 참고용</dt><dd style="font-size:13px;font-weight:600;line-height:1.55;white-space:normal;text-align:left">실제 대출 한도는 소득(DSR)·신용·보유 주택 수·지역 규제·금리에 따라 크게 달라집니다. 이 계산만 믿고 자금을 준비하지 마시고, 반드시 은행 상담으로 실제 한도를 확인하세요.</dd></div>
     <div><dt>규제</dt><dd>${d.reg==='free'?'비규제 · 전세 끼고 매수 가능':'토지거래허가 · 실거주 2년'}</dd></div></dl></section>`;
   const S=sibs(d);
-  if(S.length>1) h+=`<section class="sec"><h3>이 단지 ${CAPTXT} 평형 <small>${d.m3?"단지 순위 공유 · 평형별 점수 비교":"평형마다 따로 채점한 순위"}</small></h3><div class="cmp tnum">${S.map(x=>`<div${x===d?' class="me"':''} data-sib="${D.indexOf(x)}" style="cursor:pointer"><span class="n">${x.py}평 · ${d.m3?'단지 '+x.rank.toLocaleString()+'위 · ':x.rank.toLocaleString()+'위 · '}${x.score.toFixed(1)}점</span><span class="v">${eok(x.p)}</span>${bar(x.p,CAPHI)}</div>`).join('')}</div>${d.alt&&d.sub?`<p class="note">위 단지 소개 원고는 ${d.basePy}평 기준입니다.</p>`:''}</section>`;
+  if(S.length>1) h+=`<section class="sec"><h3>이 단지 ${CAPTXT} 평형 <small>${d.m3?"단지 순위 공유 · 평형별 점수 비교":"평형마다 따로 채점한 순위"}</small></h3><div class="cmp tnum">${S.map(x=>`<div${x===d?' class="me"':''} data-sib="${D.indexOf(x)}" role="button" tabindex="0"><span class="n">${x.py}평 · ${d.m3?'단지 '+x.rank.toLocaleString()+'위 · ':x.rank.toLocaleString()+'위 · '}${x.score.toFixed(1)}점</span><span class="v">${eok(x.p)}</span>${bar(x.p,CAPHI)}</div>`).join('')}</div>${d.alt&&d.sub?`<p class="note">위 단지 소개 원고는 ${d.basePy}평 기준입니다.</p>`:''}</section>`;
   h+=costPanel(d);
   if(d.fit&&d.fit.length) h+=`<section class="sec"><h3>이런 사람에게</h3><div class="fit">${d.fit.map(f=>`<span>${esc(f)}</span>`).join('')}</div></section>`;
   if(d.check&&d.check.length) h+=`<section class="sec"><h3>사기 전에 확인</h3><ul class="checks">${d.check.map(f=>`<li>${esc(String(f).replace(/^자동 수집 단지 · /,''))}</li>`).join('')}</ul></section>`;
@@ -1779,8 +1775,14 @@ function renderDetail(i){
     try{ if(navigator.share){ await navigator.share({title,url}); return; } await navigator.clipboard.writeText(url); sb.textContent='링크 복사됨'; }catch(e){ if(e&&e.name==='AbortError') return; prompt('링크를 복사하세요',url); }
     setTimeout(()=>{ if(sb.isConnected) sb.textContent='공유'; },2000); };
   $('#favBtn').onclick=()=>{ const k=d.cxKey, on=!FAV.has(k); on?FAV.add(k):FAV.delete(k); favSave(); const fb=$('#favBtn'); fb.textContent=on?'♥ 저장됨':'♡ 저장'; fb.style.color=on?'#e5484d':'inherit'; fb.setAttribute('aria-pressed',on); };
-  b.querySelectorAll('[data-sib]').forEach(x=>x.onclick=()=>{ const j=+x.dataset.sib; if(j!==i) select(j,false); });
-  aptLayout(b);loadDx(()=>{if(state.sel===i)APTDX(d,b);});
+  b.querySelectorAll('[data-sib]').forEach(x=>{x.onclick=()=>{const j=+x.dataset.sib;if(j!==i)select(j,false);};x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click();}};});
+  aptLayout(b);
+  const showTrades=()=>loadDx(()=>{if(state.sel===i)APTDX(d,b);},()=>{
+    if(state.sel!==i||b.querySelector('.dx-retry'))return;
+    const retry=document.createElement('button');retry.className='dx-retry';
+    retry.textContent='실거래 차트 다시 불러오기';retry.onclick=()=>{retry.remove();showTrades();};
+    b.querySelector('.identity')?.after(retry);
+  });showTrades();
   const identity=b.querySelector('.identity'), analysis=loadAnalysis();
   analysis.then(()=>{if(identity.isConnected){window.aptRenderInvest?.(i);aptLayout(b);}});
   $('#ap1DetailCompare').onclick=()=>loadStage1(()=>window.AP1.add(i));
@@ -1953,7 +1955,6 @@ function renderMap(){
 let listScrollY=0, pinTapAt=0;
 function close(){ state.sel=null; if(location.hash)history.replaceState(null,'',location.pathname+location.search); }
 /* 주소(#단지|동네|평)와 뒤로가기: 상세를 열면 기록을 하나 쌓아, 휴대폰 뒤로가기가 사이트를 나가지 않고 목록으로 돌아오게 함 */
-const hashOf=d=>'#'+encodeURIComponent(d.cxKey+'|'+d.py);
 const fromHash=()=>{ let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{return -1;} if(!h) return -1; return D.findIndex(d=>d.cxKey+'|'+d.py===h); };
 let listFocus;
 function restoreList(){const body=$('#body');body.scrollTop=listScrollY;listFocus&&body.querySelector(listFocus)?.focus({preventScroll:true});listFocus=null;}
@@ -1976,7 +1977,7 @@ addEventListener('popstate',()=>{ const i=fromHash(); if(i>=0) select(i,false,tr
 function select(i,fromList,noPush){
   if(state.sel==null){
     listScrollY=$('#body').scrollTop;
-    listFocus=fromList?'article[data-i="'+i+'"]':null;
+    listFocus=fromList?'article[data-i="'+i+'"] h3 a':null;
   }
   if(state.q&&!textMatches(D[i])){state.q='';$('#q').value='';clearTimeout(qT);}
   $('#q').blur();
@@ -1984,7 +1985,8 @@ function select(i,fromList,noPush){
   if(d0&&window.APT2)window.APT2.remember(d0);
   if(!noPush&&d0){ const st={apt:1}; if(history.state&&history.state.apt) history.replaceState(st,'',hashOf(d0)); else history.pushState(st,'',hashOf(d0)); }
   state.sel=i; render();
-  if(mobile()) snapTo(fromList?'half':'half');
+  if(mobile()) snapTo('half');
+  $('#back')?.focus({preventScroll:true});
   const d=D[i];
   if(map&&d._pos){
     if(map.getLevel()>6) map.setLevel(6);
@@ -2090,16 +2092,10 @@ render();
 document.body.dataset.aptReadyMs=String(Math.round(performance.now()-(window.__APT_LOAD_START||0)));
 setTimeout(aptCacheSave,3000);
 
-(function(){
-  // 첫 화면 미리보기가 이미 카카오 지도를 받아 두었으면 그대로 이어서 사용(2026.11.11)
-  if(window.kakao&&kakao.maps&&kakao.maps.load){ kakao.maps.load(init); return; }
-  if(window.__aptSdk){ window.__aptSdk.addEventListener('load',()=>kakao.maps.load(init)); window.__aptSdk.addEventListener('error',()=>{const m=$('#keymsg');m.style.display='flex';m.textContent='지도를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}); return; }
-  const s=document.createElement('script');
-  s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&libraries=services&autoload=false`;
-  s.onerror=()=>{const m=$('#keymsg');m.style.display='flex';m.textContent='지도를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';};
-  s.onload=()=>kakao.maps.load(init);
-  document.head.append(s);
-})();
+const startMap=()=>window.aptLoadMap(KAKAO_JS_KEY).then(init,()=>{
+  const box=$('#keymsg'), retry=box.querySelector('button');if(retry)retry.onclick=startMap;
+});
+if(window.aptLoadMap)startMap();else addEventListener('aptmap-loader',startMap,{once:true});
 }).catch(error=>{
   console.error('Apartment startup failed',error);
   const el=document.getElementById('aptLoading');

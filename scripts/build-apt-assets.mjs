@@ -184,7 +184,7 @@ export function buildAptAssets(root, output = path.join(root, 'public')) {
   const app = application[1];
   const consentEnd = app.indexOf('const KAKAO_JS_KEY=');
   if (consentEnd < 0) throw new Error('Consent script boundary changed');
-  const consent = app.slice(0, consentEnd).replace("u.pathname.split('/').pop()+u.search", "u.pathname+u.search");
+  const consent = app.slice(0, consentEnd);
   const isolated = /^apt-(?:invest\d+|s4q\d*)\.js$/;
   const peak6 = peakLoForCap6(sourceDir);
   for (const cap of [6, 10, 15, 20, 25, 30, 35]) {
@@ -245,11 +245,11 @@ export function buildAptAssets(root, output = path.join(root, 'public')) {
     }
     flush(); manifest[cap] = urls;
   }
-  const main = writeAsset(minifyKeep("window.APT_DETAIL_ASSET="+JSON.stringify(detailAssets)+"[CAPT];\n"+"if(window.__aptLoadFailed) throw new Error('Apartment data failed to load');\n"+app.slice(consentEnd), 'apt-map-app', true, {defaults:false,booleans:true,comparisons:true,conditionals:true,dead_code:true,evaluate:true,join_vars:true,sequences:true,unused:true}), ['apt-map.html:application']);
+  const main = writeAsset(minifyKeep("window.APT_DETAIL_ASSET="+JSON.stringify(detailAssets)+"[CAPT];\n"+"if(window.__aptLoadFailed) throw new Error('Apartment data failed to load');\n"+app.slice(consentEnd), 'apt-map-app', true, {defaults:false,booleans:true,collapse_vars:true,comparisons:true,conditionals:true,dead_code:true,evaluate:true,join_vars:true,properties:true,reduce_vars:true,sequences:true,unused:true}), ['apt-map.html:application']);
   for (const urls of Object.values(manifest)) urls.push(main);
   const loop = /  for\(var i=0;i<F\.length;i\+\+\) if\(F\[i\]\) document\.write\([^\n]+\);/;
   if (!loop.test(bootstrap[1])) throw new Error('Source loader changed');
-  const loader = bootstrap[1].replace(loop, `  F=${JSON.stringify(manifest)}[c];\n  window.__APT_LOAD_START=performance.now();\n  window.aptLoadError=function(s){if(/apt-(live6?|geo)/.test(s))return;window.__aptLoadFailed=1;document.getElementById('aptLoading').textContent='로드 실패 · 새로고침';};\n  for(var i=0;i<F.length;i++) document.write('<script defer src="'+F[i]+'" onerror="aptLoadError(this.src)"><\\/script>');`);
+  const loader = bootstrap[1].replace(loop, `  F=${JSON.stringify(manifest)}[c];\n  window.__APT_LOAD_START=performance.now();\n  addEventListener('error',function(e){var s=e.target;if(!s.dataset||!s.dataset.apt||/apt-(live6?|geo)/.test(s.src))return;window.__aptLoadFailed=1;document.getElementById('aptLoading').textContent='로드 실패 · 새로고침';},true);\n  for(var i=0;i<F.length;i++) document.write('<script defer data-apt=1 src="'+F[i]+'"><\\/script>');`);
   // Dev-only cap15 Richgo overlay is packed into the cap15 universe at build time.
   const packagedLoader = loader.replace(",c===15?'apt-richgo15.js':''",'');
   // Show consent and loading state before network data. Keep the global app scope intact.
@@ -340,7 +340,7 @@ export function checkPerfBudget(root, output, result) {
     let bytes = 0;
     for (const u of urls) {
       if (result.inventory[u]) { bytes += gz(fs.readFileSync(path.join(output, u))); continue; }
-      if (!budget.runtimeFiles.includes(u)) errors.push(`${cap}억 탭: 등록 안 된 런타임 파일 ${u} (perf-budget.json runtimeFiles)`);
+      if (!budget.runtimeFiles.includes(u) || !Number.isInteger(budget.runtimeGzipBytes[u])) errors.push(`${cap}억 탭: 전송량 예산 없는 런타임 파일 ${u}`);
     }
     report[cap] = bytes;
     const max = budget.gzipBytesPerTab[cap];

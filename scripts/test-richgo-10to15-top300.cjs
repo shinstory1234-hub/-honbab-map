@@ -45,7 +45,7 @@ const html=fs.readFileSync(path.join(root,'public/apt-map.html'),'utf8');
 assert.ok(html.includes("c===15?'apt-richgo15.js'"));
 assert.ok(build.includes('applyRichgo15AtBuild(code,file,root)'));
 assert.ok(build.includes("if(cap===15&&(file==='apt-univ15.js'||file==='apt-farfix.js'))"));
-assert.ok(build.includes("file === 'apt-richgo15.js' ? []"));
+assert.match(build,/if \(file === 'apt-richgo15\.js'.*\) return \[\]/);
 assert.ok(build.includes('packagedLoader'));
 assert.ok(build.includes("file==='apt-unitfix.js'"),'verified cap15 counts must override shared unitfix');
 assert.ok(build.includes("spec.farFallbackKB"),'cap15 build must fill two sourced FAR gaps');

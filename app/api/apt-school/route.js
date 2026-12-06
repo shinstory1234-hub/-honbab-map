@@ -1,3 +1,5 @@
+import schoolKeys from '../../../lib/apt-school-keys.json' with { type: 'json' };
+import { schoolKeyHash } from '../../../lib/apt-school-key.mjs';
 /* 한국교육시설안전원 2026-09-20 초등학교 통학구역 공식 SHP 대사.
  * 대표 위치 좌표와 공식 폴리곤의 공간 포함 여부를 사전 계산했다.
  * 5,340개 단지 키를 FNV-1a(UTF-8) 해시로 압축하고 후보를 개별 조회한다.
@@ -15,13 +17,10 @@ function schoolIndex() {
   index = JSON.parse(brotliDecompressSync(Buffer.concat(chunks)).toString('utf8'));
   return index;
 }
-function hashKey(key) {
-  let h = 2166136261;
-  for (const byte of Buffer.from(key, 'utf8')) h = Math.imul(h ^ byte, 16777619) >>> 0;
-  return h;
-}
 function lookup(key) {
-  const idx = schoolIndex(), a = idx.m, k = hashKey(key);
+  const k = schoolKeyHash(key);
+  if (schoolKeys[k] !== key) return null;
+  const idx = schoolIndex(), a = idx.m;
   let lo = 0, hi = a.length;
   while (lo < hi) {
     const m = (lo + hi) >> 1;
@@ -34,7 +33,7 @@ function lookup(key) {
 }
 export function GET(req) {
   const k = new URL(req.url).searchParams.get('k') || '';
-  if (k.length > 180) return Response.json({ error: 'bad key' }, { status: 400 });
+  if (k.length > 180 || !/^[^|]+\|[^|]+$/.test(k)) return Response.json({ error: 'bad key' }, { status: 400 });
   try {
     const zones = lookup(k);
     return Response.json({

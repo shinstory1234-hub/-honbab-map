@@ -132,8 +132,9 @@
   }
   function bad(t){ return t[4]||t[5]; }
   var TREND_WINDOW=90*864e5, MIN_MEDIAN_TRADES=5, INITIAL_TRADES=3;
+  function koreaToday(){return Math.floor((Date.now()+9*3600000)/864e5)*864e5;}
   function chart(rows,period){
-    var now=Date.now(), from=period==='all'?0:now-period*365.25*864e5;
+    var now=koreaToday(), from=period==='all'?0:now-period*365.25*864e5;
     var history=[], months={}, monthDays={}, R=[];
     rows.forEach(function(t){
       if(bad(t)) return;
@@ -203,7 +204,7 @@
     var floor1=Math.max(1,Math.floor(maxFloor/3)),floor2=Math.max(floor1,Math.floor(maxFloor*2/3));
     var rows=areaRows.filter(function(t){return (floorMode==='all'||(floorMode==='low'&&t[2]<=floor1)||(floorMode==='mid'&&t[2]>floor1&&t[2]<=floor2)||(floorMode==='high'&&t[2]>floor2))&&(!omitDirect||!bad(t));});
     var areaOptions=Array.from(new Set(all.map(function(t){return ab(t[1]);}))).sort(function(a,b){return a-b;});
-    var now=Date.now(), lcPy={}; (j.lc||[]).forEach(function(x){ lcPy[x[0]]=x[1]; });
+    var now=koreaToday(), lcPy={}; (j.lc||[]).forEach(function(x){ lcPy[x[0]]=x[1]; });
     var chip=function(cls,val,on,label,sub){ return '<button type="button" class="dxc1 '+cls+(on?' on':'')+'" data-v="'+val+'" aria-pressed="'+on+'">'+label+(sub?'<small>'+sub+'</small>':'')+'</button>'; };
     var h='<section class="sec" data-dx="1"><h3>실거래가 <small>'+(j.tradeKind?E(j.tradeKind)+' 신고':'국토부 신고')+' · 해제 제외</small></h3>';
     if(areaOptions.length>1||areaOptions[0]!==A) h+='<div class="dxrow" role="group" aria-label="평형">'+areaOptions.map(function(v){ return chip('dxa',v,v===A,areaChipLabel(v,lcPy,j.tradeKind),'전용 '+window.aptDxAreaText(all,v)); }).join('')+'</div>';

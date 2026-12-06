@@ -62,7 +62,8 @@ function prosCons(d){
   if(ev&&ev.n3===0)minus.push('해당 평형 최근 3개월 실거래 근거 없음');
   else if(ev&&ev.n3>0&&ev.n3<3)minus.push('해당 평형 최근 3개월 거래 '+ev.n3+'건 · 가격 근거 적음');
   if(Number.isFinite(d.conf)&&d.conf<.6)minus.push('가격 비교 근거 신뢰도가 낮음');
-  if(d.year&&2026-d.year>=30)minus.push('준공 '+(2026-d.year)+'년차 · 유지보수 및 정비사업 조건 확인');
+  const age=new Date(Date.now()+32400000).getUTCFullYear()-d.year;
+  if(d.year&&age>=30)minus.push('준공 '+age+'년차 · 유지보수 및 정비사업 조건 확인');
   if(d.locParts&&d.locParts.fut)minus.push('예정 철도는 일정과 실제 출입구 위치 확인 필요');
   if(!minus.length)minus.push('주차·관리비·향 등 개별 실거주 조건 확인 필요');
   if(!plus.length)plus.push('객관적인 장점 자료를 추가 확인해야 합니다');
@@ -78,11 +79,14 @@ function peersOf(d){
   var used=new Set();return a.filter(function(x){var k=x.cxKey;if(used.has(k))return false;used.add(k);return true;}).slice(0,3);
 }
 var tradeCache=new Map(),rentCache=new Map();
-function loadRent(k){
-  if(rentCache.has(k))return rentCache.get(k);
-  var p=fetch('/api/apt-rent?k='+encodeURIComponent(k)).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
-    .catch(function(e){rentCache.delete(k);throw e;});
-  rentCache.set(k,p);return p;
+function loadRent(k,area){
+  var id=k+'|'+area;
+  if(rentCache.has(id))return rentCache.get(id);
+  var p=fetch('/api/apt-rent?'+new URLSearchParams({k,area})).then(function(r){
+    if(!r.ok)throw Error('HTTP '+r.status);return r.json();
+  }).then(function(data){if(!data.complete)rentCache.delete(id);return data;})
+    .catch(function(e){rentCache.delete(id);throw e;});
+  rentCache.set(id,p);return p;
 }
 function loadTrade(d){
   var k=typeof window.aptLkey==='function'?window.aptLkey(d):null;
@@ -142,8 +146,8 @@ function volumeView(d,box){
     +chip('선택 평형 최근 12개월',ev&&n(ev.n)!=null?fmt(ev.n)+'건':'자료 없음','가격 근거용 거래건수')
     +'</ul><button class="ru-action" data-ru-volume>전체 단지 거래회전율 확인</button><div data-ru-volume-result aria-live="polite"></div>'
     +'<p class="ru-note">거래가 표시되지 않는 것은 거래가 0건이었다는 의미가 아닙니다. 자료 누락 여부를 별도로 확인해야 합니다.</p>';
-  box.querySelector('[data-ru-volume]').onclick=async function(){
-    var btn=this,out=box.querySelector('[data-ru-volume-result]');btn.disabled=true;out.textContent='조회 중…';
+  box.querySelector('[data-ru-volume]').onclick=async function(event){
+    var btn=event.currentTarget,out=box.querySelector('[data-ru-volume-result]');btn.disabled=true;out.textContent='조회 중…';
     if(!(await ensureDx())){out.textContent='실거래 연결을 불러올 수 없습니다.';btn.disabled=false;return;}
     var raw=await loadTrade(d);if(!box.isConnected)return;
     if(raw.error||!Array.isArray(raw.t)||!raw.t.length){out.innerHTML='<div class="ru-warning">실거래 원본이 조회되지 않습니다. 거래 없음과 데이터 누락을 구분할 수 없습니다.</div>';btn.disabled=false;return;}
@@ -247,8 +251,8 @@ function schoolView(d,box){
   var rows=box.querySelector('.ru-list').children;
   fillNearbySchool(rows[0],p,'초등학교',g.scn,elementary);
   fillNearbySchool(rows[2],p,'중학교',middleName,middle);
-  box.querySelector('[data-ru-school]').onclick=async function(){
-    var btn=this,out=box.querySelector('[data-ru-school-result]');btn.disabled=true;out.textContent='공식 학구도 대사 결과를 확인하고 있습니다…';
+  box.querySelector('[data-ru-school]').onclick=async function(event){
+    var btn=event.currentTarget,out=box.querySelector('[data-ru-school-result]');btn.disabled=true;out.textContent='공식 학구도 대사 결과를 확인하고 있습니다…';
     try{var r=await fetch('/api/apt-school?k='+encodeURIComponent(key(d)));if(!r.ok)throw Error('HTTP '+r.status);var data=await r.json();
       if(!box.isConnected)return;
       if(data.matched&&Array.isArray(data.zones)&&data.zones.length){
@@ -336,17 +340,14 @@ function rentView(d,box){
     var k=window.aptLkey(d);
     if(!k){if(out.isConnected)out.innerHTML='<div class="ru-warning">시군구·법정동·단지명 식별키가 없어 매칭을 진행할 수 없습니다.</div>';return;}
     try{
-      var v=await loadRent(k);
+      var target=Math.round(d.py*3.3058*.76*10)/10,v=await loadRent(k,target);
       if(!out.isConnected)return;
-      var target=d.py*3.3058*.76,rows=(v.rows||[]).filter(function(x){return n(x.area)!=null&&Math.abs(x.area-target)<=5;});
-      var lease=rows.filter(function(x){return x.kind==='전세';}),monthly=rows.filter(function(x){return x.kind==='월세';});
-      var prices=lease.map(function(x){return n(x.deposit);}).filter(function(x){return x>0;});
-      var med=median(prices);
+      var rows=v.rows||[],summary=v.summary||{},lease=summary.leaseCount,monthly=summary.monthlyCount,med=summary.medianDeposit;
       var sale=n(d.p),ratio=med>0&&sale>0?med/sale*100:null;
-      out.innerHTML='<ul class="ru-list">'+chip('최근 6개월 해당 평형 전세',fmt(lease.length)+'건','전세보증금 중위가격은 거래 3건 이상일 때 표시')
-        +chip('전세 실거래 중위가격',lease.length>=3?money(med):'표본 부족','보증금 단위: 만원')
-        +chip('매매 시세 대비 전세가율',lease.length>=3&&ratio!=null?ratio.toFixed(1)+'%':'계산 불가','전세 실거래 중위 ÷ 기존 아파트맵 산출 매매 시세 · 서로 다른 기준')
-        +chip('최근 6개월 해당 평형 월세',fmt(monthly.length)+'건','보증금과 월세를 분리하여 표시')+'</ul>'
+      out.innerHTML='<ul class="ru-list">'+chip('최근 6개월 해당 평형 전세',fmt(lease)+'건','전세보증금 중위가격은 거래 3건 이상일 때 표시')
+        +chip('전세 실거래 중위가격',summary.leaseSample>=3?money(med):'표본 부족','보증금 단위: 만원')
+        +chip('매매 시세 대비 전세가율',summary.leaseSample>=3&&ratio!=null?ratio.toFixed(1)+'%':'계산 불가','전세 실거래 중위 ÷ 기존 아파트맵 산출 매매 시세 · 서로 다른 기준')
+        +chip('최근 6개월 해당 평형 월세',fmt(monthly)+'건','보증금과 월세를 분리하여 표시')+'</ul>'
         +(rows.length?'<table class="ru-table"><thead><tr><th>계약일·면적</th><th>구분</th><th>보증금 / 월세</th></tr></thead><tbody>'
            +rows.slice(0,12).map(function(x){return '<tr><td>'+esc(x.date)+'<br>'+esc(x.area)+'㎡ · '+esc(x.floor||'?')+'층</td><td>'+esc(x.kind)+(x.contractType?' <small>'+esc(x.contractType)+'</small>':'')+'</td><td>'+money(x.deposit)+(x.monthlyRent?'<br>월 '+fmt(x.monthlyRent)+'만원':'')+'</td></tr>';}).join('')+'</tbody></table>':
         '<p class="ru-empty">일치하는 전세·월세 계약을 찾지 못했습니다. 단지명 변경·미신고·자료 누락 가능성이 있습니다.</p>')

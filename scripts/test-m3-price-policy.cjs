@@ -95,7 +95,7 @@ assert.equal(master.raw.Q,100,'신축 자체 품질 점수는 급지 때문에 �
 assert.equal(M3.compute(example,10,aggregate).raw.U,aggregate.U,'6~10억의 기존 M3 규모점수 보호');
 assert.equal(M3.compute(example,20,aggregate).raw.U,aggregate.U,'15~20억의 기존 M3 규모점수 보호');
 const frontend=fs.readFileSync(path.resolve(__dirname,'../public/apt-map.html'),'utf8');
-assert.ok(frontend.includes("if(d.p>=60000)"),'6억 이상 임의 주담대 칸 숨김 유지');
+assert.ok(frontend.includes("if(d.p>=60000&&k[1])k[1].remove()"),'6억 이상 임의 주담대 칸 숨김 유지');
 assert.ok(frontend.includes('public-factor-scores'),'신축/학군/대단지/브랜드/역세권 점수 안내 유지');
-assert.ok(frontend.includes('세부 산식 비공개'),'구체적인 가중치 공개 금지');
+assert.ok(frontend.includes('항목별 평가 점수'),'화면에 표시되는 항목별 점수의 제목 유지');
 console.log('PASS: 3/5/7점 신뢰도, K-apt 통합단지 급지 연동, 일반 신축 품질 및 타 가격대 보호, 주담대 노출 금지, 단지 항목별 점수');

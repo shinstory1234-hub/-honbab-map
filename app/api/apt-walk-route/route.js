@@ -1,3 +1,4 @@
+import { limitRequest } from '../../../lib/apt-request.mjs';
 /* 선택 단지 1곳의 보행 경로 및 15분 영역을 도로망 기준으로 조회한다.
  * OpenStreetMap Valhalla 공용 서버에 무차별 전수 요청하지 않으며 사용자 요청만 캐시.
  */
@@ -62,6 +63,8 @@ const isoCache = unstable_cache(async (a) => {
   return { rings, source: 'OpenStreetMap Valhalla' };
 }, ['apt-walk-iso-v1'], { revalidate: 604800 });
 export async function GET(req) {
+  const limited = limitRequest(req, 'walk', 50);
+  if (limited) return limited;
   const u = new URL(req.url), a = point(u.searchParams.get('a')),
     b = point(u.searchParams.get('b')), iso = u.searchParams.get('iso') === '1';
   if (!a || (!iso && !b) || (!iso && distance(a, b) > 3500))

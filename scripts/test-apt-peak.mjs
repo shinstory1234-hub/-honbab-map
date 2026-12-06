@@ -19,7 +19,7 @@ console.log('PASS: actual scorer missing/invalid/threshold/linear/saturation rat
 context.window.PEAK={};context.window.PEAK_PEER_BASE={};context.SIB={};context.hav=()=>500;context.stOf=()=>0;
 const target={n:'신축',area:'서울 검증구 검증동',year:2023,py:20,units:1000,g:{lat:37,lng:127},cxKey:'target'};
 function donor(n,r){const x={...target,n,year:2020,cxKey:n};context.window.PEAK_PEER_BASE[n+'|검증동']=[r,2020,20];context.SIB[n]=[x,{...x,py:22}];return x;}
-context.target=target;const peer=()=>vm.runInContext('s4PeerPeak(target)',context);
+context.target=target;const peer=()=>vm.runInContext('window.__RCV=(window.__RCV||0)+1;s4PeerPeak(target)',context);
 assert.equal(peer(),null);
 donor('상승',1.2);assert.equal(peer().peers.length,1);assert.ok(Math.abs(peer().bonus-5/3)<1e-10);
 donor('하락',.8);assert.equal(peer().peers.length,2);assert.ok(Math.abs(peer().r-1)<1e-10);assert.equal(peer().bonus,0);

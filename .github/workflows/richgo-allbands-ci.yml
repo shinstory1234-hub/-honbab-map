@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: node scripts/test-richgo-allbands-integration.cjs
-      - run: node scripts/test-richgo-under6-full.cjs
-      - run: node scripts/test-richgo-10to15-full1114.cjs
       - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run test:audit
       - run: npm run build

@@ -1,3 +1,4 @@
+import { limitRequest } from '../../../lib/apt-request.mjs';
 // K-apt 공동주택 목록→기본·상세정보. 검증된 단지코드로만 주차·난방 수치 제공.
 import { unstable_cache } from 'next/cache';
 import { govtGet, nameKey, validKey, safeJson } from '../../../lib/apt-openapi.mjs';
@@ -32,6 +33,8 @@ function selectCandidate(list,key){
   return local;
 }
 export async function GET(req){
+  const limited = limitRequest(req, 'kapt', 30);
+  if (limited) return limited;
   const u=new URL(req.url),key=validKey(u.searchParams.get('k'));
   if(!key)return safeJson({error:'단지 식별키가 올바르지 않습니다.'},400);
   try{
