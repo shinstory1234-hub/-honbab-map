@@ -125,9 +125,9 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
 .empty-results p{margin:8px 0 14px;color:var(--text-secondary)}
 .empty-results button{min-height:40px;padding:8px 18px;border:1px solid var(--border);border-radius:5px;background:var(--bg);font-weight:650}
 
-.row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;padding:18px 24px;border-bottom:1px solid var(--border-soft);cursor:pointer;transition:background .15s}
+.row{display:grid;grid-template-columns:minmax(22px,max-content) minmax(0,1fr) auto;gap:12px;padding:18px 24px;border-bottom:1px solid var(--border-soft);cursor:pointer;transition:background .15s}
 .row:hover{background:var(--bg-subtle)}
-.row .rk{font-size:12px;color:var(--text-faint);padding-top:3px}
+.row .rk{font-size:12px;color:var(--text-faint);padding-top:3px;white-space:nowrap}
 .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:12px;color:var(--text-tertiary);white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 7px;border-radius:3px;font-size:11.5px;font-weight:650;color:var(--text);background:color-mix(in srgb,var(--chip) 14%,transparent);flex:none}
 .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--chip)}
@@ -1488,7 +1488,7 @@ function renderList(preview=false){
     render();b.scrollTop=0;syncMapViewUrl();
   };
   b.querySelectorAll('.filters button[data-f]').forEach(x=>x.onclick=()=>{state.f=state.f===x.dataset.f?'all':x.dataset.f;state.lim=50;render();b.scrollTop=0;});
-  b.querySelectorAll('.fsel').forEach(x=>x.onclick=()=>{ const k=x.dataset.k, L=PICKMENU[k]; pickSheet(L[0],L[1](),state[k]||'all',x,v=>{ state[k]=v; state.lim=50; if(k==='sort'){ renderList(); b.scrollTop=b.querySelector('.count').offsetTop; } else { render(); b.scrollTop=0; } }); });
+  b.querySelectorAll('.fsel').forEach(x=>x.onclick=()=>{ const k=x.dataset.k, L=PICKMENU[k]; pickSheet(L[0],L[1](),state[k]||'all',x,v=>{ state[k]=v; state.lim=50; if(k==='sort'){ renderList(); b.scrollTop=0; } else { render(); b.scrollTop=0; } }); });
   b.querySelectorAll('.filters button[data-pb]').forEach(x=>x.onclick=()=>{state.pb=x.dataset.pb;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.filters button[data-size]').forEach(x=>x.onclick=()=>{state.size=x.dataset.size;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.filters button[data-age]').forEach(x=>x.onclick=()=>{state.age=x.dataset.age;state.lim=50;render();b.scrollTop=0;});
