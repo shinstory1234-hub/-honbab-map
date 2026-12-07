@@ -117,3 +117,55 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.aptPinFit=function(o,r,placed,H,level,selected){o.mode='';const fit=t=>!placed.some(q=>t[0]<q[2]&&t[2]>q[0]&&t[1]<q[3]&&t[3]>q[1]);if(selected||fit(r))return true;if(level>5)return false;const y=r[3]+12,t=[r[0],y,r[2],y+r[3]-r[1]];if(t[3]<=H&&fit(t)){r.splice(0,4,...t);o.mode='below';}else{r.splice(0,4,0,0,0,0);o.mode='dot';}return true;};
 window.aptPinMode=o=>{o.el.classList.toggle('below',o.mode==='below');o.el.classList.toggle('dot',o.mode==='dot');};
 window.aptMapCount=(n,m,q)=>(q?'파란색=검색 단지 · ':'')+`지도 범위 ${n}개 단지`+(m<n?` · ${m}개 표시`:'');
+
+/* Consistent site-owned selectors. Preserve native values and change events for feature logic. */
+;(function(){
+const style=document.createElement('style');
+style.textContent=`
+select.apt-choice-native{display:none!important}
+.apt-choice-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--text);font:inherit;font-size:13px;font-weight:650;text-align:left;cursor:pointer}
+.apt-choice-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apt-choice-trigger svg{flex:none;width:14px;height:14px;color:var(--text-secondary)}
+.apt-choice-trigger:disabled{opacity:.5;cursor:default}
+#apt-choice-layer{position:fixed;inset:0;z-index:2147483000;background:transparent}
+#apt-choice-menu{position:absolute;display:flex;flex-direction:column;max-width:calc(100vw - 24px);max-height:340px;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);box-shadow:0 8px 28px #10182826;padding:5px;font:inherit}
+#apt-choice-menu .apt-choice-search{width:100%;min-height:38px;padding:7px 9px;margin-bottom:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-subtle);color:var(--text);font-size:16px}
+#apt-choice-menu .apt-choice-options{overflow:auto;overscroll-behavior:contain;min-height:0}
+#apt-choice-menu .apt-choice-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:4px;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
+#apt-choice-menu .apt-choice-option[aria-selected=true]{background:var(--primary-soft-bg);color:var(--primary-soft-fg);font-weight:750}
+#apt-choice-menu .apt-choice-option:focus-visible,#apt-choice-menu .apt-choice-option:hover{outline:1px solid var(--primary);outline-offset:-1px}
+#apt-choice-menu .apt-choice-option:disabled{opacity:.4;cursor:default}
+#apt-choice-menu .apt-choice-option svg{flex:none;width:15px;height:15px}
+#apt-choice-menu .apt-choice-empty{padding:12px 10px;color:var(--text-secondary);font-size:13px}
+`;
+document.head.append(style);
+const check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>';
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const widgets=new WeakMap();let opened=null;
+function close(focus=true){if(!opened)return;const {layer,trigger}=opened;opened=null;layer.remove();trigger.setAttribute('aria-expanded','false');if(focus&&trigger.isConnected)trigger.focus({preventScroll:true});}
+function open(select,trigger){
+ if(opened){const same=opened.trigger===trigger;close(false);if(same)return;}
+ if(select.disabled||!select.isConnected)return;
+ const layer=document.createElement('div');layer.id='apt-choice-layer';
+ const menu=document.createElement('div');menu.id='apt-choice-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',trigger.getAttribute('aria-label')||'항목 선택');
+ const options=document.createElement('div');options.className='apt-choice-options';options.setAttribute('role','listbox');
+ let search;
+ if(select.options.length>10){search=document.createElement('input');search.className='apt-choice-search';search.type='search';search.placeholder='항목 검색';search.setAttribute('aria-label','항목 검색');menu.append(search);}
+ menu.append(options);layer.append(menu);document.body.append(layer);opened={layer,trigger,select};trigger.setAttribute('aria-expanded','true');
+ function draw(){options.replaceChildren();const q=(search?.value||'').trim().toLocaleLowerCase();Array.from(select.options).forEach((o,i)=>{if(q&&!o.text.toLocaleLowerCase().includes(q))return;const b=document.createElement('button');b.type='button';b.className='apt-choice-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===select.selectedIndex));b.disabled=o.disabled||!!o.parentElement?.disabled;b.textContent=o.text;if(i===select.selectedIndex)b.insertAdjacentHTML('beforeend',check);b.onclick=()=>{const changed=select.selectedIndex!==i;select.selectedIndex=i;close();sync(select);if(changed){select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}};options.append(b);});if(!options.childElementCount){const e=document.createElement('div');e.className='apt-choice-empty';e.textContent='일치하는 항목이 없습니다.';options.append(e);}}
+ draw();if(search)search.oninput=draw;
+ const rect=trigger.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;const w=Math.min(vw-24,Math.max(rect.width,208));menu.style.width=w+'px';menu.style.left=Math.max(12,Math.min(rect.left,vw-w-12))+'px';const below=vh-rect.bottom-12,above=rect.top-12;const down=below>=Math.min(menu.offsetHeight,170)||below>=above;menu.style.maxHeight=Math.min(340,Math.max(100,down?below:above))+'px';menu.style.top=(down?rect.bottom+5:Math.max(12,rect.top-menu.offsetHeight-5))+'px';
+ layer.onclick=e=>{if(e.target===layer)close();};
+ layer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const list=[...options.querySelectorAll('button:not(:disabled)')];if(!list.length)return;const i=list.indexOf(document.activeElement);list[Math.max(0,Math.min(list.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus();}else if(e.key==='Tab'){const list=[...(search?[search]:[]),...options.querySelectorAll('button:not(:disabled)')];if(list.length&&(e.shiftKey?document.activeElement===list[0]:document.activeElement===list.at(-1))){e.preventDefault();(e.shiftKey?list.at(-1):list[0]).focus();}}});
+ const selected=options.querySelector('[aria-selected=true]:not(:disabled)');(selected||options.querySelector('button:not(:disabled)')||search)?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest'});
+}
+function sync(select){const b=widgets.get(select);if(!b)return;const val=select.options[select.selectedIndex]?.text||'선택';if(b.firstElementChild.textContent!==val)b.firstElementChild.textContent=val;b.disabled=select.disabled;}
+function enhance(select){
+ if(select.hidden||select.multiple||select.size>1||select.classList.contains('apt-choice-native')){sync(select);return;}
+ const b=document.createElement('button');b.type='button';b.className='apt-choice-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');const label=select.getAttribute('aria-label')||select.labels?.[0]?.textContent?.trim()||'항목 선택';b.setAttribute('aria-label',label);b.innerHTML='<span></span>'+arrow;b.onclick=()=>open(select,b);select.classList.add('apt-choice-native');select.after(b);widgets.set(select,b);sync(select);select.addEventListener('change',()=>sync(select));
+}
+function scan(node){if(node.nodeType!==1)return;if(node.matches('select'))enhance(node);else node.querySelectorAll('select').forEach(enhance);}
+function start(){scan(document.body);new MutationObserver(records=>{for(const m of records){const s=m.target.nodeType===1?m.target.closest('select'):null;if(s)sync(s);for(const n of m.addedNodes||[])scan(n);}if(opened&&!opened.select.isConnected)close(false);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+addEventListener('resize',()=>close(false));
+})();
