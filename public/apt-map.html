@@ -2074,6 +2074,7 @@ function snapTo(name){ if(!mobile())return; calcSnaps(); cur=name; setY(snaps[na
 aptCacheLoad().then(()=>recomputeAsync()).then(()=>{
 const input=$('#q');
 input.value=input.value||new URLSearchParams(location.search).get('q')||'';
+Object.assign(state,window.__aptPreviewState);
 state.q=input.value.trim();
 if(state.q)state.browse=false;
 {

@@ -19,12 +19,12 @@ const CAPS = new Set([6, 10, 15, 20, 25, 30, 35]);
 const inputs = cap => Promise.all([loadGeoFeed(), cap > 6 ? loadLiveFeed() : loadLive6Data()]);
 async function buildPreview(cap) {
   const [geo, live] = await inputs(cap);
-  const { html, pins, key } = previewHTML(path.join(process.cwd(), 'public'), cap, { geo, live, withPins: true, withSearch: false });
-  return previewScript(html, pins, key);
+  const { html, pins, key, early } = previewHTML(path.join(process.cwd(), 'public'), cap, { geo, live, withPins: true, withSearch: false, withEarly: true });
+  return previewScript(html, pins, key, early);
 }
 // 캐시 키에 자산 버전(apt-assets/manifest.json = 코드·자료 내용 해시)을 넣음 — 코드·자료가 바뀐 배포 뒤 예전 순위 미리보기가 잠깐 뜨던 문제(2026.11.15 30억 탭 1위가 신반포르엘→원베일리로 바뀌어 보임) 방지
 const VER = (() => { try { return createHash('sha1').update(fs.readFileSync(path.join(process.cwd(), 'public', 'apt-assets', 'manifest.json'))).digest('hex').slice(0, 12); } catch { return 'dev'; } })();
-const cachedPreview = unstable_cache(buildPreview, ['apt-first-v12', VER], { revalidate: 300 });
+const cachedPreview = unstable_cache(buildPreview, ['apt-first-v14', VER], { revalidate: 300 });
 
 const cachedSearchRows = unstable_cache(async cap => {
   const [geo, live] = await inputs(cap);
