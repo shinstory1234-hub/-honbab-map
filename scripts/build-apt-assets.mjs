@@ -252,7 +252,7 @@ export function buildAptAssets(root, output = path.join(root, 'public')) {
     }
     flush(); manifest[cap] = urls;
   }
-  const main = writeAsset(minifyKeep("window.APT_DETAIL_ASSET="+JSON.stringify(detailAssets)+"[CAPT];\n"+"if(window.__aptLoadFailed) throw new Error('Apartment data failed to load');\n"+app.slice(consentEnd), 'apt-map-app', true, {defaults:false,booleans:true,collapse_vars:true,comparisons:true,conditionals:true,dead_code:true,evaluate:true,if_return:true,join_vars:true,properties:true,reduce_vars:true,sequences:true,side_effects:true,unused:true,passes:2}), ['apt-map.html:application']);
+  const main = writeAsset(minifyKeep("window.APT_DETAIL_ASSET="+JSON.stringify(detailAssets)+"[CAPT];\n"+"if(window.__aptLoadFailed) throw new Error('Apartment data failed to load');\n"+app.slice(consentEnd), 'apt-map-app', true, {defaults:false,booleans:true,collapse_vars:true,comparisons:true,conditionals:true,dead_code:true,evaluate:true,if_return:true,join_vars:true,properties:true,reduce_vars:true,sequences:true,side_effects:true,unused:true,typeofs:true,negate_iife:true,computed_props:true,inline:1,passes:3}), ['apt-map.html:application']);
   for (const urls of Object.values(manifest)) urls.push(main);
   const loop = /  for\(var i=0;i<F\.length;i\+\+\) if\(F\[i\]\) document\.write\([^\n]+\);/;
   if (!loop.test(bootstrap[1])) throw new Error('Source loader changed');
