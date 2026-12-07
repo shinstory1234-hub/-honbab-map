@@ -18,6 +18,8 @@ const selection = el('selection');
 const headline = el('headline');
 const [headlineBudget, headlineArea] = headline.children;
 const initialHeadline = [headlineBudget.textContent, headlineArea.textContent];
+const budgetAmount = document.createElement('span');
+budgetAmount.className = 'budget-amount';
 const description = el('description');
 const reset = el('reset-map');
 const browse = el('browse-budget');
@@ -132,7 +134,8 @@ function renderSelection() {
     const [budget, band] = bands[currentCap];
     const shortArea = isPyeongchon(item);
     const budgetUrl = '/?cap=' + currentCap;
-    headlineBudget.textContent = budget + '이면';
+    budgetAmount.textContent = budget;
+    headlineBudget.replaceChildren(budgetAmount, '이면');
     headlineArea.textContent = shortArea ? '평촌' : item.area;
     headlineArea.classList.toggle('address', !shortArea);
     el('rank').textContent = band + ' 1위';
