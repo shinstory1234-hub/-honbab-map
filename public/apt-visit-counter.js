@@ -169,3 +169,63 @@ function start(){scan(document.body);new MutationObserver(records=>{for(const m 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 addEventListener('resize',()=>close(false));
 })();
+
+/* Mobile detail is an independent reading surface; retain all underlying data. */
+;(function(){
+const style=document.createElement('style');
+style.textContent=`
+@media(max-width:767px){
+ #sheet:has(#body>.identity){position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;transform:none!important;transition:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:40;background:var(--bg)}
+ #sheet:has(#body>.identity)>.sheet-head{display:none!important}
+ #sheet:has(#body>.identity) #body{height:100%;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #body:has(>.identity)>.phead{position:sticky;top:0;z-index:9;min-height:50px;background:var(--bg);padding:3px 12px;border-bottom:1px solid var(--border)}
+ #body:has(>.identity)>.phead button{min-height:44px;padding:0 7px;font-size:13px}
+ #body:has(>.identity)>.phead .tnum{font-size:12px;white-space:nowrap}
+ #body>.identity{padding:17px 18px 0!important;margin:0!important}
+ #body>.identity .cat{font-size:12px!important;line-height:1.4;font-weight:650}
+ #body>.identity h2{font-size:27px!important;line-height:1.2!important;letter-spacing:-.045em!important;margin:6px 0 7px!important;font-weight:820!important}
+ #body>.identity .meta{font-size:12px!important;line-height:1.5!important;gap:3px 8px!important}
+ #body>.identity #ap1DetailCompare{margin-top:6px!important;padding:4px 0!important;min-height:30px;font-size:12px!important;border:0!important}
+ #body:has(>.identity)>dl.kpis{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(80px,auto)!important;gap:0!important;margin:12px 18px 0!important;border-top:1px solid var(--border)!important;border-bottom:1px solid var(--border)!important;padding:0!important}
+ #body:has(>.identity)>dl.kpis>div{display:block!important;min-width:0!important;padding:11px 0!important;border:0!important;grid-column:1/-1!important;text-align:left!important}
+ #body:has(>.identity)>dl.kpis>div:first-child{grid-column:1!important;grid-row:1!important;padding-right:10px!important}
+ #body:has(>.identity)>dl.kpis>div.apt-detail-score{grid-column:2!important;grid-row:1!important;text-align:right!important;padding-left:10px!important;border-left:1px solid var(--border-soft)!important}
+ #body:has(>.identity)>dl.kpis>div:not(:first-child):not(.apt-detail-score){border-top:1px solid var(--border-soft)!important}
+ #body:has(>.identity)>dl.kpis dt{font-size:12px!important;font-weight:650!important;line-height:1.4!important;color:var(--text-secondary)!important}
+ #body:has(>.identity)>dl.kpis dd{font-size:clamp(23px,6.4vw,30px)!important;line-height:1.25!important;letter-spacing:-.04em!important;margin:4px 0!important;font-weight:810!important;white-space:normal!important;overflow-wrap:anywhere}
+ #body:has(>.identity)>dl.kpis dd i{font-size:13px!important;letter-spacing:0!important}
+ #body:has(>.identity)>dl.kpis .apt-detail-score dd{font-size:27px!important;white-space:nowrap!important}
+ #body:has(>.identity)>dl.kpis small{font-size:11px!important;line-height:1.5!important;color:var(--text-secondary)!important;margin:3px 0 0!important;white-space:normal!important}
+ #body:has(>.identity)>.sec{margin-inline:18px!important;padding-top:22px!important}
+ #body:has(>.identity)>.sec>h3{font-size:17px!important;line-height:1.45!important}
+ #body:has(>.identity)>.lede{margin:14px 18px 0!important;padding:12px!important}
+ #body:has(>.identity) .dxbox .dxhero .big{font-size:27px!important}
+ #body:has(>.identity) .apt-detail-fold:not(.apt-detail-open)>:not(h3):not(.apt-detail-toggle){display:none!important}
+ #body:has(>.identity) .apt-detail-fold>h3{margin-bottom:4px!important}
+ #body:has(>.identity) .apt-detail-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 0;border-bottom:1px solid var(--border);color:var(--primary-soft-fg);font-size:13px;font-weight:650;text-align:left}
+ #body:has(>.identity) .apt-detail-toggle svg{width:16px;height:16px;flex:none}
+ #body:has(>.identity) .apt-detail-open>.apt-detail-toggle svg{transform:rotate(180deg)}
+}
+@media(min-width:768px){.apt-detail-toggle{display:none!important}}
+`;
+document.head.append(style);
+function init(){
+ const b=document.getElementById('body');if(!b)return;
+ let queued=false;
+ function apply(){
+  queued=false;if(!b.querySelector(':scope>.identity'))return;
+  b.querySelectorAll(':scope>dl.kpis>div').forEach(el=>{el.classList.toggle('apt-detail-score',el.querySelector('dt')?.textContent.trim()==='종합 평가 점수');});
+  b.querySelectorAll(':scope>section.public-factor-scores').forEach(sec=>{
+   if(sec.classList.contains('apt-detail-fold'))return;
+   sec.classList.add('apt-detail-fold');
+   const button=document.createElement('button');button.type='button';button.className='apt-detail-toggle';button.setAttribute('aria-expanded','false');
+   const update=()=>{const open=sec.classList.contains('apt-detail-open');button.setAttribute('aria-expanded',String(open));button.innerHTML=(open?'세부 점수 접기':'학군·교통·상품성 등 세부 점수 보기')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';};
+   button.onclick=()=>{sec.classList.toggle('apt-detail-open');update();};
+   sec.querySelector('h3')?.after(button);update();
+  });
+ }
+ new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(apply);}}).observe(b,{childList:true,subtree:true});
+ apply();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

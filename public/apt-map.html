@@ -339,7 +339,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
 </header>
-<script src="/apt-visit-counter.js?v=atlas7" async></script>
+<script src="/apt-visit-counter.js?v=detail1" async></script>
 <main>
   <div class="mapwrap"><button type="button" id="apt2MapLazy" style="position:absolute;z-index:5;right:12px;top:147px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 11px;border-radius:5px;font-size:13px;font-weight:740">지도 도구</button><button type="button" id="ap1xMapLazy" style="position:absolute;z-index:6;right:12px;top:104px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:13px;font-weight:750">호재 지도</button><div id="mapcount" class="mapcount"></div><div id="map"></div><div id="keymsg"></div></div>
   <aside id="sheet">
@@ -1956,7 +1956,7 @@ function close(){ state.sel=null; if(location.hash)history.replaceState(null,'',
 /* 주소(#단지|동네|평)와 뒤로가기: 상세를 열면 기록을 하나 쌓아, 휴대폰 뒤로가기가 사이트를 나가지 않고 목록으로 돌아오게 함 */
 const fromHash=()=>{ let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{return -1;} if(!h) return -1; return D.findIndex(d=>d.cxKey+'|'+d.py===h); };
 let listFocus;
-function restoreList(){const body=$('#body');body.scrollTop=listScrollY;listFocus&&body.querySelector(listFocus)?.focus({preventScroll:true});listFocus=null;}
+function restoreList(){if(mobile())snapTo('peek');const body=$('#body');body.scrollTop=listScrollY;listFocus&&body.querySelector(listFocus)?.focus({preventScroll:true});listFocus=null;}
 function backToList(){ if(history.state&&history.state.apt) history.back(); else { close(); render(); restoreList(); history.replaceState(null,'',location.pathname+location.search); } }
 let homeB=null;
 function goHome(){                                                     // 로고: 필터·검색·선택을 모두 지우고 처음 화면(전체 목록·수도권 전체 지도)으로
@@ -1984,7 +1984,7 @@ function select(i,fromList,noPush){
   if(d0&&window.APT2)window.APT2.remember(d0);
   if(!noPush&&d0){ const st={apt:1}; if(history.state&&history.state.apt) history.replaceState(st,'',hashOf(d0)); else history.pushState(st,'',hashOf(d0)); }
   state.sel=i; render();
-  if(mobile()) snapTo('half');
+  if(mobile()) snapTo('full');
   $('#back')?.focus({preventScroll:true});
   const d=D[i];
   if(map&&d._pos){
@@ -2029,7 +2029,7 @@ function snapTo(name){ if(!mobile())return; calcSnaps(); cur=name; setY(snaps[na
   let sy=0,sx=0,sp=0,ly=0,lt=0,vel=0,drag=false,fromBody=false,moved=0;
   const body=$('#body'), head=$('#head');
   const down=(e,fb)=>{
-    if(!mobile())return;
+    if(!mobile()||body.querySelector('.phead'))return;
     if(document.activeElement===$('#q'))$('#q').blur();
     const t=e.touches[0];drag=true;fromBody=fb;sx=t.clientX;sy=ly=t.clientY;
     sp=y;lt=performance.now();vel=0;moved=0;sheet.classList.remove('anim');
