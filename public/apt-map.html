@@ -1996,14 +1996,14 @@ function select(i,fromList,noPush){
   }
 }
 function pinHTML(d){ return `<div><span class="sc">${d.rank.toLocaleString()}위</span><span><b>${short(cashOf(d))}</b><small>${esc(d.s)}</small></span></div>`; }
-function updatePins(){ sortedPins=null;pins.forEach(o=>{ if(!o.el) return; const d=D[o.i]; o.el.style.setProperty('--chip',d.tier.c); o.el.innerHTML=pinHTML(d); o.el.dataset.rankBand=d.rank<=30?'top':d.rank<=150?'upper':'other'; o.el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');o.ov.setZIndex(d.score); }); }
+function updatePins(){ sortedPins=null;pins.forEach(o=>{ if(!o.el) return; const d=D[o.i]; o.el.style.setProperty('--chip',d.tier.c); o.el.innerHTML=pinHTML(d); o.el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');o.ov.setZIndex(d.score); }); }
 // 수천 개의 숨겨진 지도 DOM을 미리 만들지 않고 화면에 표시될 때 생성한다.
 function addPin(i){ const o={i,ov:null,el:null,on:false}; pins.push(o); pinOf.set(i,o); sortedPins=null; }
 function materializePin(o){ const i=o.i;
   const d=D[i], el=document.createElement('div');
   el.className='mk'; el.style.setProperty('--chip',d.tier.c);
   el.setAttribute('role','button');el.tabIndex=0;
-  el.dataset.rankBand=d.rank<=30?'top':d.rank<=150?'upper':'other'; el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');
+  el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');
   el.innerHTML=pinHTML(d);
   // 2026.11.15: 핀 위에서 끌어도 지도가 움직이게(clickable:false) — 대신 끌다 놓은 건 탭으로 보지 않음
   let px=0,py=0; el.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;});
