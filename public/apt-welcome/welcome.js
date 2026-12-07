@@ -8,6 +8,8 @@ const bands = {
 const el = id => document.getElementById(id);
 const atlas = el('atlas');
 const scene = el('scene');
+const districtBoundary = el('district-boundary');
+const riverName = el('river-name');
 const selection = el('selection');
 const headline = el('headline');
 const [headlineBudget, headlineArea] = headline.children;
@@ -26,6 +28,9 @@ const mercator = lat => Math.asinh(Math.tan(lat * Math.PI / 180));
 const mercatorNorth = mercator(north), mercatorSouth = mercator(south);
 const initialCap = Number(new URLSearchParams(location.search).get('budget'));
 let currentCap = leaders.has(initialCap) ? initialCap : null;
+let riverAnchors = [];
+let districts;
+let loadingDistricts = false;
 
 function project(lat, lng) {
   return {
@@ -93,13 +98,40 @@ function renderMap() {
   scene.style.width = imageWidth + 'px';
   scene.style.height = imageHeight + 'px';
   scene.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')';
+  const pinPositions = [];
   for (const point of points) {
     const { button, cap, item, label, x, y } = point;
     const selected = point === active;
-    place(button, left + x * scale, top + y * scale);
+    const screenX = left + x * scale;
+    const screenY = top + y * scale;
+    place(button, screenX, screenY);
+    pinPositions.push([screenX, screenY]);
     button.setAttribute('aria-pressed', String(selected));
     button.setAttribute('aria-label', bands[cap][1] + ' 1위 ' + item.name + ' · ' + item.area);
     label.textContent = selected ? (isPyeongchon(item) ? '평촌' : item.area.trim().split(/\s+/).at(-1)) : (cap === 35 ? '30억+' : bands[cap][0]);
+  }
+  const area = active?.item.area.trim().split(/\s+/).slice(0, -1).join(' ');
+  districtBoundary.setAttribute('d', districts?.[area] ?? '');
+  const riverAnchor = riverAnchors
+    .map(([x, y]) => [left + x * scale, top + y * scale])
+    .find(([x, y]) => x > xStart && x < xEnd && y > yStart && y < yEnd &&
+      pinPositions.every(([pinX, pinY]) => Math.abs(pinX - x) > 43 || Math.abs(pinY - y) > 41));
+  riverName.hidden = !riverAnchor;
+  if (riverAnchor) place(riverName, ...riverAnchor);
+}
+
+async function loadDistricts() {
+  if (districts || loadingDistricts) return;
+  loadingDistricts = true;
+  try {
+    const response = await fetch('/apt-welcome/districts.json');
+    if (!response.ok) return;
+    districts = (await response.json()).paths;
+    renderMap();
+  } catch {
+    // The pins and satellite view remain usable without the optional outlines.
+  } finally {
+    loadingDistricts = false;
   }
 }
 
@@ -122,6 +154,7 @@ function renderSelection() {
     el('as-of').textContent = item.asOf ? '추정 시세 · ' + item.asOf.slice(5).replace('-', '.') + ' 기준' : '추정 시세';
     el('go-map').href = budgetUrl + '#' + encodeURIComponent(item.key);
     browse.href = budgetUrl;
+    loadDistricts();
   } else {
     headlineBudget.textContent = initialHeadline[0];
     headlineArea.textContent = initialHeadline[1];
@@ -174,4 +207,13 @@ for (const link of document.querySelectorAll('[data-enter]')) link.addEventListe
 new ResizeObserver(renderMap).observe(atlas);
 renderSelection();
 requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
+fetch('/apt-welcome/river.json')
+  .then(response => response.ok ? response.json() : null)
+  .then(data => {
+    if (!data) return;
+    riverAnchors = data.anchors;
+    el('river-line').setAttribute('d', data.path);
+    renderMap();
+  })
+  .catch(() => {});
 window.addEventListener('load', () => setTimeout(refreshLeaders, 100), { once: true });

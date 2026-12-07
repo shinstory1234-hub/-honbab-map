@@ -18,8 +18,13 @@
         <source media="(max-width: 760px)" srcset="/apt-welcome/satellite-small.webp">
         <img src="/apt-welcome/satellite.webp" alt="" width="1320" height="1420" fetchpriority="high">
       </picture>
+      <svg class="geography" viewBox="0 0 1320 1420" aria-hidden="true">
+        <path class="district-boundary" id="district-boundary"></path>
+        <path class="river-line" id="river-line"></path>
+      </svg>
     </div>
     <div class="map-shade"></div>
+    <span class="river-name" id="river-name" aria-hidden="true" hidden>한강</span>
     <div class="pins" id="pins" role="group" aria-label="예산별 1위 단지"></div>
   </div>
   <header class="masthead">
@@ -64,6 +69,11 @@
       </div>
     </section>
   </main>
-  <div class="credit"><a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a><span>Contains modified Copernicus Sentinel data 2016</span><a href="https://creativecommons.org/licenses/by/4.0/" class="license">CC BY 4.0</a></div>
+  <div class="credit">
+    <a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><span>Contains modified Copernicus Sentinel data 2016</span>
+    <div class="map-credit">
+      <a href="https://sgis.kostat.go.kr">통계청 SGIS</a> · <a href="https://github.com/vuski/admdongkor/blob/master/LICENSE-DATA">admdongkor (CC BY 4.0)</a> · <a href="https://www.data.go.kr/data/15165046/fileData.do">기후에너지환경부</a>
+    </div>
+  </div>
 </body>
 </html>

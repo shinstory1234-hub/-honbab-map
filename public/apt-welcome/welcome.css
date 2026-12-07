@@ -25,6 +25,15 @@ button { font: inherit; color: inherit; cursor: pointer }
 .atlas { position: absolute; inset: 0; overflow: hidden; user-select: none; pointer-events: none }
 .scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform var(--camera) }
 .scene picture, .scene img { display: block; width: 100%; height: 100% }
+.geography { position: absolute; inset: 0; width: 100%; height: 100% }
+.district-boundary {
+  fill: #c2d8cb2c; fill-rule: evenodd; stroke: #d3e1d6cf; stroke-width: 1.5;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.river-line {
+  fill: #588da294; fill-rule: evenodd; stroke: #a2c4cf82; stroke-width: .9;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
 .map-shade {
   position: absolute; inset: 0;
   background:
@@ -32,6 +41,12 @@ button { font: inherit; color: inherit; cursor: pointer }
     linear-gradient(90deg, #0a1012e8 0%, #0a1012b0 31%, #0c13162b 59%, #11171a18 100%);
 }
 .pins { position: absolute; inset: 0 }
+.river-name {
+  position: absolute; transform: translate(-50%, -105%); color: #c8e0e8;
+  font-size: 12px; font-weight: 640; letter-spacing: .09em; white-space: nowrap;
+  text-shadow: 0 1px 4px #101a20, 0 1px 8px #101a20;
+  transition: left var(--camera), top var(--camera);
+}
 .pin {
   position: absolute; transition: left var(--camera), top var(--camera); white-space: nowrap;
   width: 38px; height: 44px; border: 0; padding: 0; background: transparent;
@@ -123,7 +138,6 @@ h1 .address { font-size: .79em; line-height: 1.13 }
   text-align: right; font-size: 10px; font-weight: 480; line-height: 1.35; text-shadow: 0 1px 5px #101717;
 }
 .credit span { margin-left: 5px }
-.license { margin-left: 5px }
 @media (max-width: 760px) {
   .masthead, .screen { width: calc(100% - 40px) }
   .masthead { min-height: 62px }
@@ -146,14 +160,13 @@ h1 .address { font-size: .79em; line-height: 1.13 }
   .property p { font-size: 12px }
   .credit { text-align: left; margin: 0 20px max(10px,env(safe-area-inset-bottom)); font-size: 9px; line-height: 1.35 }
   .credit span { margin-left: 0; display: block }
-  .license { margin-left: 0 }
 }
 @media (max-height: 710px) and (max-width: 760px) {
   .screen { padding-top: 28px }
   .controls { margin-top: 164px }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene, .pin, .budgets button { transition: none }
+  .scene, .pin, .river-name, .budgets button { transition: none }
   .pin[aria-pressed="true"]::before { animation: none }
 }
-.atlas:not([data-ready]) :is(.scene, .pin) { transition: none }
+.atlas:not([data-ready]) :is(.scene, .pin, .river-name) { transition: none }
