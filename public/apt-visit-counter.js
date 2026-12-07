@@ -2,13 +2,7 @@
 (function(){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();function init(){(function(){const wrap=document.querySelector('.mapwrap');if(!wrap)return;const bind=()=>{const b=wrap.querySelector('button[aria-label="현재 위치로 이동"]');if(!b)return false;const tidy=()=>{if(b.textContent.startsWith('◎ '))b.textContent=b.textContent.slice(2);};new MutationObserver(tidy).observe(b,{childList:true,characterData:true,subtree:true});tidy();return true;};if(!bind()){const obs=new MutationObserver(()=>{if(bind())obs.disconnect();});obs.observe(wrap,{childList:true});}})();}})();
 
 (function(){
-const label=document.getElementById('aptVisitors'),key='aptVisitSnapV3',day=Math.floor((Date.now()+32400000)/86400000);
-const show=(today,total)=>{label.textContent='방문 오늘 '+today+' · 누적 '+total;};
-try{const cached=JSON.parse(localStorage.getItem(key));if(cached?.d===day)show(cached.t,cached.a);}catch{}
-fetch('/api/apt-visit',{method:'POST'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(j=>{
-  if(!Number.isFinite(j.t)||!Number.isFinite(j.a))throw Error();
-  show(j.t,j.a);try{localStorage.setItem(key,JSON.stringify({t:j.t,a:j.a,d:day}));}catch{}
-}).catch(()=>{if(label.textContent==='방문자 집계 중')label.textContent='방문 집계 확인 중';});
+const label=document.getElementById('aptVisitors');if(label)label.textContent='미리보기';
 })();
 
 (function(){let p;window.aptLoadMarket=()=>window.APTMarket?Promise.resolve(window.APTMarket):p||(p=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='/apt-market.js?v=5';s.onload=()=>{if(window.APTMarket)ok(window.APTMarket);else{p=null;fail(Error('시장차트 초기화 실패'));}};s.onerror=()=>{p=null;s.remove();fail(Error('시장차트 로드 실패'));};document.head.append(s);}));
@@ -61,4 +55,44 @@ dispatchEvent(new Event('aptmap-loader'));
   let pending=false;const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;sync();});}};new MutationObserver(schedule).observe(root,{childList:true});schedule();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+(function(){
+if(new URLSearchParams(location.search).get('engine')!=='1')return;
+const style=document.createElement('style');style.textContent=`
+html[data-new-view] .masthead{display:none!important}
+html[data-new-view=map] main{width:100%;height:100dvh;display:flex!important}
+html[data-new-view=map] #sheet{position:absolute!important;visibility:hidden!important;pointer-events:none!important;width:1px!important}
+html[data-new-view=map] .mapwrap{display:block!important;width:100%;height:100%}
+html[data-new-view=detail] main,html[data-new-view=tools] main{width:100%;height:100dvh;display:flex!important}
+html[data-new-view=detail] .mapwrap,html[data-new-view=tools] .mapwrap{position:absolute!important;visibility:hidden!important;pointer-events:none!important;width:1px!important}
+html[data-new-view=detail] #sheet,html[data-new-view=tools] #sheet{position:relative!important;transform:none!important;inset:auto!important;width:100%!important;height:100%!important;flex:1!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-new-view=detail] #head,html[data-new-view=tools] #head{display:none!important}
+html[data-new-view=detail] #body>.identity,html[data-new-view=detail] #body>.kpis,html[data-new-view=detail] #body>.phead{display:none!important}
+html[data-new-view=detail] #body{background:var(--bg);--detail-gutter:clamp(18px,4vw,42px);--detail-section-space:36px}
+html[data-new-view=detail] #body>.apt-detail-nav{position:sticky;top:0;background:var(--bg);z-index:10;padding:6px 0;margin:0 var(--detail-gutter);border-bottom:1px solid var(--border)}
+html[data-new-view=detail] #body>.apt-detail-nav button{min-height:44px;font-size:13px}
+html[data-new-view=detail] #body:has(>.identity) :is(.sec,.ru-root,.ru-summary)>h3{font-size:21px;line-height:1.4}
+`;document.head.append(style);
+let lastSelected=null;
+function ready(){return !!document.body?.dataset.aptReadyMs;}
+function record(d){
+ const nd=need(d), ev=priceEv(d);
+ return {i:D.indexOf(d),key:d.cxKey+'|'+d.py,complex:d.cxKey,name:publicComplexName(d),area:d.area,rank:d.rank,score:d.score,price:cashOf(d),priceLabel:short(cashOf(d)),fullPrice:eok(d.p),py:d.py,year:d.year,units:unitN(d),station:d.cur?.n||'',distance:d.cur?.m==null?'':fmtM(d.cur.m),loc:d.loc,need:nd.l,needValue:eok(nd.v),needNote:nd.x,warning:!!d.m3?.price?.warn||!!m3PriceWarning(d,true),evidence:priceEvTxt(d),reg:d.reg==='free'?'비규제':'토허',opt:d.opt?.kind||'',fav:FAV.has(d.cxKey),tags:cardFeatures(d).map(k=>FEATURE_META[k]?.label||k),n3:ev?.n3??null,peak:pkR(d),types:sibs(d).map(x=>({i:D.indexOf(x),py:x.py,price:short(cashOf(x)),rank:x.rank,warning:!!x.m3?.price?.warn}))};
+}
+function apply(opts){for(const k of ['q','f','pb','size','age','sort'])if(typeof opts[k]==='string')state[k]=opts[k];state.browse=false;}
+function list(opts={}){
+ apply(opts);
+ const matches=ORDER.filter(d=>visible(d)&&(!['race','raceAmt'].includes(state.sort)||!window.RACE||Number(d.rcN||0)>=Number(state.raceMin||3)));
+ const single=!!(window.APT_M3&&CAPT>6),fs=state.size!=='all';
+ const items=single?listRepresentatives(matches,state.sort==='rankLow'?'rank':state.sort,fs):matches;
+ const sorter=(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[2];
+ if(state.sort==='rankLow')items.reverse();else if(sorter)items.sort((a,b)=>sorter(a,b)||a.rank-b.rank);
+ if(['race','raceAmt'].includes(state.sort)&&!window.RACE)loadDx(()=>{APTRACE();window.parent.postMessage({type:'aptnew-refresh'},location.origin);});
+ return {total:items.length,complexes:new Set(matches.map(complexRankKey)).size,types:matches.length,rows:items.slice(0,opts.limit||50).map(record)};
+}
+function mode(v){document.documentElement.dataset.newView=v;if(v!=='map'){try{if(mobile())snapTo('full');}catch(e){}}if(v==='map'){close();lastSelected=null;render();setTimeout(()=>{try{if(map){map.relayout();queueMap();if(state.q)fitSearch();}}catch(e){}},100);}}
+window.APTNew={ready,list,record(i){return D[i]?record(D[i]):null;},menus(){return Object.fromEntries(Object.entries(PICKMENU).map(([k,v])=>[k,v[1]().map(x=>[x[0],x[1]])]));},date(){return document.getElementById('asof')?.textContent||'';},mode,detail(i){if(!D[i])return;mode('detail');lastSelected=i;select(i,false,true);try{snapTo('full');}catch(e){}document.getElementById('body').scrollTop=0;},favorite(i){const d=D[i];if(!d)return false;if(FAV.has(d.cxKey))FAV.delete(d.cxKey);else FAV.add(d.cxKey);favSave();return FAV.has(d.cxKey);},mapFilter(opts){apply(opts);mode('map');},tools(key){mode('tools');close();render();document.getElementById('body').querySelector('[data-ap1="'+key+'"],[data-ap2="'+key+'"]')?.click();},market(){mode('map');document.getElementById('aptMarketBtn')?.click();},method(){mode('tools');close();render();const t=document.querySelector('.method');if(t){t.open=true;t.scrollIntoView();}}};
+function observe(){const root=document.getElementById('body');if(!root)return;new MutationObserver(()=>{if(!ready()||document.documentElement.dataset.newView!=='map')return;if(state.sel!=null&&state.sel!==lastSelected){lastSelected=state.sel;window.parent.postMessage({type:'aptnew-select',i:state.sel},location.origin);}}).observe(root,{childList:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe,{once:true});else observe();
 })();
