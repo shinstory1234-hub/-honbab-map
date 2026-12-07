@@ -1930,9 +1930,13 @@ function renderMap(){
         if(o.i!==state.sel)cand++;
         if(o.i===state.sel||((!far||cand<=300)&&shownN<400)){
           const r=[p.x-pw/2,p.y-ph-6,p.x+pw/2,p.y-6];
-          if(o.i===state.sel||!placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])){
-            placed.push(r);on=true;shownN++;visibleComplexes.add(key);
+          const fit=t=>!placed.some(q=>t[0]<q[2]&&t[2]>q[0]&&t[1]<q[3]&&t[3]>q[1]);
+          let mode='';
+          if(o.i!==state.sel&&!fit(r)){
+            if(!far&&map.getLevel()<=5){const t=[r[0],p.y+6,r[2],p.y+ph+6];if(t[3]<=H&&fit(t)){r[1]=t[1];r[3]=t[3];mode='below';}else mode='dot';}
+            else mode='hide';
           }
+          if(mode!=='hide'){if(mode!=='dot')placed.push(r);o.mode=mode;on=true;shownN++;visibleComplexes.add(key);}
         }
       }
     }
@@ -1941,7 +1945,7 @@ function renderMap(){
     if(on){
       o.el.classList.toggle('sel',o.i===state.sel);
       o.el.classList.toggle('match',highlights.has(o.i)&&o.i!==state.sel);
-      o.el.classList.toggle('far',far);
+      o.el.classList.toggle('far',far);o.el.classList.toggle('below',o.mode==='below');o.el.classList.toggle('dot',o.mode==='dot');
     }
   });
   const c=$('#mapcount'); if(c){
