@@ -1,3 +1,4 @@
+import { enterMap, warmMap } from './enter-map.js?v=1';
 import initialLeaders from './leaders.js';
 
 const bands = {
@@ -31,6 +32,7 @@ let currentCap = leaders.has(initialCap) ? initialCap : null;
 let initialDistricts = {};
 let districts;
 let loadingDistricts = false;
+let welcomeActive = true, entering = false;
 
 function project(lat, lng) {
   return {
@@ -147,6 +149,7 @@ function placePinLabels(points, frame, activeCap) {
 }
 
 function renderMap() {
+  if (!welcomeActive) return;
   const width = atlas.clientWidth, height = atlas.clientHeight;
   if (!width || !height) return;
   const points = pins.flatMap(pin => {
@@ -222,6 +225,7 @@ async function loadDistricts() {
 }
 
 function renderSelection() {
+  if (!welcomeActive) return;
   const item = leaders.get(currentCap);
   const isSelected = Boolean(item);
   description.hidden = isSelected;
@@ -266,8 +270,10 @@ async function refreshLeaders() {
 }
 
 function selectBudget(cap) {
+  if (!welcomeActive || entering) return;
   if (currentCap === cap) return;
   currentCap = cap;
+  if (cap !== null) warmMap().catch(() => {});
   const url = new URL(location.href);
   url.searchParams.set('welcome', '1');
   if (cap === null) url.searchParams.delete('budget');
@@ -287,17 +293,29 @@ reset.addEventListener('click', () => {
   selectBudget(null);
   activeBudget?.focus({ preventScroll: true });
 });
-for (const link of document.querySelectorAll('[data-enter]')) link.addEventListener('click', () => {
-  document.cookie = 'aptmap_welcome_seen=1; Max-Age=31536000; Path=/; SameSite=Lax';
+const mapObserver = new ResizeObserver(renderMap);
+mapObserver.observe(atlas);
+for (const link of document.querySelectorAll('[data-enter]')) link.addEventListener('click', async event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (entering) return;
+  entering = true;
+  const href = link.href;
+  document.body.dataset.entering = '1';
+  try {
+    await enterMap(href, () => { welcomeActive = false; mapObserver.disconnect(); });
+  } catch {
+    document.cookie = 'aptmap_welcome_seen=1; Max-Age=31536000; Path=/; SameSite=Lax';
+    location.replace(href);
+  }
 });
-new ResizeObserver(renderMap).observe(atlas);
 document.fonts.ready.then(renderMap);
 renderSelection();
 requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
 fetch('/apt-welcome/overview-map.json')
   .then(response => response.ok ? response.json() : null)
   .then(data => {
-    if (!data) return;
+    if (!data || !welcomeActive) return;
     initialDistricts = data.districts;
     el('map-land').setAttribute('d', data.land);
     el('map-seoul').setAttribute('d', data.seoul);
