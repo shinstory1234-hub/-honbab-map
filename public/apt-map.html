@@ -339,7 +339,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
 </header>
-<script src="/apt-visit-counter.js?v=atlas3" async></script>
+<script src="/apt-visit-counter.js?v=atlas4" async></script>
 <main>
   <div class="mapwrap"><button type="button" id="apt2MapLazy" style="position:absolute;z-index:5;right:12px;top:147px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 11px;border-radius:5px;font-size:13px;font-weight:740">지도 도구</button><button type="button" id="ap1xMapLazy" style="position:absolute;z-index:6;right:12px;top:104px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:13px;font-weight:750">호재 지도</button><div id="mapcount" class="mapcount"></div><div id="map"></div><div id="keymsg"></div></div>
   <aside id="sheet">
@@ -2020,7 +2020,7 @@ const sheet=$('#sheet'); let snaps={},cur='peek',y=0;
 function calcSnaps(){
   sheet.style.height=Math.max(0,innerHeight-$('.masthead').offsetHeight-8)+'px';
   const H=sheet.offsetHeight;
-  const peek=Math.max(0,H-132);
+  const peek=Math.max(0,H-196);
   snaps={full:0,half:Math.min(peek,Math.round(H*0.45)),peek};
 }
 function setY(v,anim){ y=Math.max(0,Math.min(snaps.peek,v)); sheet.classList.toggle('anim',!!anim); sheet.style.setProperty('--y',y+'px'); }
