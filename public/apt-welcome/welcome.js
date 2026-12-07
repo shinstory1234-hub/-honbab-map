@@ -16,15 +16,22 @@ const atlas = el('atlas');
 const scene = el('scene');
 const selection = el('selection');
 const headline = el('headline');
+const [headlineBudget, headlineArea] = headline.children;
+const initialHeadline = [headlineBudget.textContent, headlineArea.textContent];
+const description = el('description');
+const reset = el('reset-map');
+const browse = el('browse-budget');
 const controls = document.querySelector('.controls');
 const buttons = [...document.querySelectorAll('.budgets button')];
 const leaders = new Map(Object.entries(initialLeaders).map(([cap, item]) => [Number(cap), item]));
 const mobile = matchMedia('(max-width: 760px)');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const west = 126.40, east = 127.57, south = 36.98, north = 37.98;
 const imageWidth = 1320, imageHeight = 1420;
 const mercator = lat => Math.asinh(Math.tan(lat * Math.PI / 180));
 const mercatorNorth = mercator(north), mercatorSouth = mercator(south);
-let currentCap = null;
+const initialCap = Number(new URLSearchParams(location.search).get('budget'));
+let currentCap = leaders.has(initialCap) ? initialCap : null;
 
 function project(lat, lng) {
   return {
@@ -118,20 +125,29 @@ function renderMap() {
 
 function renderSelection() {
   const item = leaders.get(currentCap);
-  if (!item) return;
-  const [budget, band] = bands[currentCap];
-  headline.firstElementChild.textContent = budget + '이면';
-  headline.lastElementChild.textContent = isPyeongchon(item) ? '평촌' : item.area;
-  headline.lastElementChild.classList.toggle('address', !isPyeongchon(item));
-  el('description').hidden = true;
-  el('rank').textContent = band + ' 1위';
-  el('property-name').textContent = item.name;
-  el('property-location').textContent = item.area + ' · ' + item.py + '평';
-  el('property-price').textContent = (item.price / 10_000).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억';
-  el('as-of').textContent = item.asOf ? '추정 시세 · ' + item.asOf.slice(5).replace('-', '.') + ' 기준' : '추정 시세';
-  el('go-map').href = '/?cap=' + currentCap + '#' + encodeURIComponent(item.key);
+  const isSelected = Boolean(item);
+  description.hidden = isSelected;
+  selection.hidden = reset.hidden = browse.hidden = !isSelected;
+  if (item) {
+    const [budget, band] = bands[currentCap];
+    const shortArea = isPyeongchon(item);
+    const budgetUrl = '/?cap=' + currentCap;
+    headlineBudget.textContent = budget + '이면';
+    headlineArea.textContent = shortArea ? '평촌' : item.area;
+    headlineArea.classList.toggle('address', !shortArea);
+    el('rank').textContent = band + ' 1위';
+    el('property-name').textContent = item.name;
+    el('property-location').textContent = item.area + ' · ' + item.py + '평';
+    el('property-price').textContent = (item.price / 10_000).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억';
+    el('as-of').textContent = item.asOf ? '추정 시세 · ' + item.asOf.slice(5).replace('-', '.') + ' 기준' : '추정 시세';
+    el('go-map').href = budgetUrl + '#' + encodeURIComponent(item.key);
+    browse.href = budgetUrl;
+  } else {
+    headlineBudget.textContent = initialHeadline[0];
+    headlineArea.textContent = initialHeadline[1];
+    headlineArea.classList.remove('address');
+  }
   for (const pin of pins) pin.budget.setAttribute('aria-pressed', String(pin.cap === currentCap));
-  selection.hidden = false;
   renderMap();
 }
 
@@ -151,15 +167,31 @@ async function refreshLeaders() {
 }
 
 function selectBudget(cap) {
+  if (currentCap === cap) return;
   currentCap = cap;
+  const url = new URL(location.href);
+  url.searchParams.set('welcome', '1');
+  if (cap === null) url.searchParams.delete('budget');
+  else url.searchParams.set('budget', String(cap));
+  history.replaceState(history.state, '', url);
   renderSelection();
+  if (reduceMotion.matches) return;
+  const frames = [{ opacity: .6, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }];
+  const timing = { duration: 260, easing: 'ease-out' };
+  headline.animate(frames, timing);
+  if (cap !== null) selection.animate(frames, timing);
 }
 
 for (const { cap, budget } of pins) budget.addEventListener('click', () => selectBudget(cap));
+reset.addEventListener('click', () => {
+  const activeBudget = pins.find(pin => pin.cap === currentCap)?.budget;
+  selectBudget(null);
+  activeBudget?.focus({ preventScroll: true });
+});
 for (const link of document.querySelectorAll('[data-enter]')) link.addEventListener('click', () => {
   document.cookie = 'aptmap_welcome_seen=1; Max-Age=31536000; Path=/; SameSite=Lax';
 });
 new ResizeObserver(renderMap).observe(atlas);
-renderMap();
+renderSelection();
 requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
 window.addEventListener('load', () => setTimeout(refreshLeaders, 100), { once: true });
