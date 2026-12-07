@@ -7,7 +7,8 @@ const MAIN = 'aptmap-kr.vercel.app'   // 대표 주소(2026.11.3, 사이트 이�
 const SERVE = [MAIN, 'undervalued-map.vercel.app']
 const WELCOME_HOST = '(?:aptmap-(?:market|onboard|compare)-preview\\.vercel\\.app|[^.]+-shinstory1234-hubs-projects\\.vercel\\.app|localhost|127\\.0\\.0\\.1)';
 const previewHost = { type: 'host', value: WELCOME_HOST };
-const welcomeHost = process.env.VERCEL_ENV === 'production' ? { type: 'host', value: 'aptmap-kr.vercel.app' } : previewHost;
+const STAGING = process.env.APTMAP_STAGING === '1';
+const welcomeHost = STAGING ? { type: 'host', value: '(?:aptmap-dev\\.vercel\\.app|[^.]+-shinstory1234-hubs-projects\\.vercel\\.app|localhost|127\\.0\\.0\\.1)' } : process.env.VERCEL_ENV === 'production' ? { type: 'host', value: 'aptmap-kr.vercel.app' } : previewHost;
 const welcomeRules = [
   { source: '/', has: [welcomeHost, { type: 'query', key: 'welcome', value: '1' }], destination: '/apt-welcome/index.html' },
   { source: '/', has: [welcomeHost], missing: [
@@ -55,9 +56,9 @@ const nextConfig = {
         { source: '/apt-map.html', has: [{ type: 'host', value: h }], destination: `https://${MAIN}/`, permanent: true },
         { source: '/:path*', has: [{ type: 'host', value: h }], destination: `https://${MAIN}/:path*`, permanent: true },
       ]),
-      { source: '/apt-map-v1.html', destination: `https://${MAIN}/`, permanent: true },
+      { source: '/apt-map-v1.html', destination: STAGING ? '/' : `https://${MAIN}/`, permanent: !STAGING },
       // 지도 페이지를 직접 열면 짧은 주소(/?cap=)로
-      ...SERVE.map((h) => ({ source: '/apt-map.html', has: [{ type: 'host', value: h }], destination: '/?map=1', permanent: false })),
+      ...(STAGING ? [...SERVE, 'aptmap-dev.vercel.app'] : SERVE).map((h) => ({ source: '/apt-map.html', has: [{ type: 'host', value: h }], destination: '/?map=1', permanent: false })),
     ]
   },
   async headers() {
@@ -70,6 +71,7 @@ const nextConfig = {
       {
         source: '/(.*)',
         headers: [
+          ...(STAGING ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : []),
           {
             key: 'Content-Security-Policy',
             value: `default-src 'self'; script-src 'self' 'unsafe-hashes' ${scriptHashes()} ${KAKAO}; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' ${KAKAO} https://api.open-meteo.com; img-src 'self' data: blob: ${KAKAO}; frame-src 'self' *.kakao.com; frame-ancestors 'self'; base-uri 'none'; object-src 'none';`,

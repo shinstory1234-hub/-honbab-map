@@ -10,6 +10,8 @@ const json = (body, status = 200) => Response.json(body, {
 });
 
 export async function POST(request) {
+  // Staging never writes to the production analytics database.
+  if (process.env.APTMAP_STAGING === '1') return json({ t: 0, a: 0 });
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(request.url).origin) return json({}, 403);
   const limited = limitRequest(request, 'visit', 24);
