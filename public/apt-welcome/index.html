@@ -9,8 +9,8 @@
   <title>아파트맵 | 예산으로 집 찾기</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-  <link rel="stylesheet" href="/apt-welcome/welcome.css">
-  <script type="module" src="/apt-welcome/welcome.js"></script>
+  <link rel="stylesheet" href="/apt-welcome/welcome.css?v=spa1">
+  <script type="module" src="/apt-welcome/welcome.js?v=spa1"></script>
 </head>
 <body>
   <div class="atlas" id="atlas" role="region" aria-label="수도권 예산별 단지 지도">
@@ -56,7 +56,6 @@
       </div>
       <div class="budget-title">
         <span>매매 예산</span>
-        <a id="browse-budget" href="/?map=1" data-enter hidden>이 예산 단지 더 보기 <span aria-hidden="true">→</span></a>
       </div>
       <div class="budgets" role="group" aria-label="매매 예산">
         <button type="button" data-cap="6" aria-pressed="false">6억</button>
@@ -67,6 +66,7 @@
         <button type="button" data-cap="30" aria-pressed="false">30억</button>
         <button type="button" data-cap="35" aria-pressed="false" aria-label="30억 이상">30억+</button>
       </div>
+      <a id="browse-budget" class="enter-budget" href="/?map=1" data-enter hidden>이 예산의 아파트 둘러보기 <span aria-hidden="true">→</span></a>
     </section>
   </main>
   <div class="credit">
