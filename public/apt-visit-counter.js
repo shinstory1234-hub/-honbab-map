@@ -73,6 +73,9 @@ function boot(){
  function setMode(mode,doSnap=true){body.dataset.apvMode=mode;for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));if(isMobile()&&doSnap){snap(mode==='list'?'full':'peek');if(mode==='map')root.scrollTop=0;}}
  function addSwitch(target,extra){const s=document.createElement('div');s.className='apv-switch '+extra;s.setAttribute('role','group');s.setAttribute('aria-label','화면 보기');for(const [mode,label] of [['map','지도'],['list','목록']]){const b=document.createElement('button');b.type='button';b.dataset.mode=mode;b.innerHTML=icon(mode)+label;b.onclick=()=>setMode(mode);s.append(b);buttons.push(b);}target.append(s);}
  addSwitch(budget,'');addSwitch(main,'apv-mobile-switch');setMode('map',false);
+ // Maintain the engine's scroll state when explicit full-list mode is active.
+ if(typeof window.snapTo==='function'){const original=window.snapTo;window.snapTo=function(name){return original.call(this,isMobile()&&body.dataset.apvMode==='list'?'full':name);};}
+ if(typeof window.setY==='function'){const original=window.setY;window.setY=function(value,anim){return original.call(this,isMobile()&&body.dataset.apvMode==='list'?0:value,anim);};}
  document.getElementById('q')?.addEventListener('focus',()=>{if(isMobile())setMode('list');});
  // Preserve engine gestures: if the user drags the sheet open, the existing map remains visible.
  let currentMapWidth=0;const mapWrap=main.querySelector('.mapwrap');
@@ -82,13 +85,13 @@ function boot(){
   if(detail&&!lastDetail){priorMode=body.dataset.apvMode;if(isMobile())setMode('list');}
   if(!detail&&lastDetail&&isMobile())setMode(priorMode);
   lastDetail=detail;
-  const f=root.querySelector(':scope > .filters'),c=root.querySelector(':scope > .count');
+  const f=root.querySelector(':scope > .filters');
   if(f&&!root.querySelector(':scope > .apv-heading')){
    const h=document.createElement('section');h.className='apv-heading';
-   h.innerHTML='<div class="apv-heading-top"><span class="apv-region">서울 · 경기 · 인천</span><span class="apv-mode-label">단지 탐색</span></div><h1></h1><p>같은 가격대의 단지를 비교해 보세요.</p>';
+   h.innerHTML='<div class="apv-heading-top"><span class="apv-region">서울 · 경기 · 인천</span><span class="apv-mode-label">단지 탐색</span></div><h1></h1>';
    h.querySelector('h1').textContent=(nav.querySelector('[aria-current=page]')?.textContent||window.CAPTXT||'6억 이하')+' 아파트';
    f.before(h);
-   if(c)h.querySelector('p').textContent=c.querySelector('span')?.textContent||'같은 가격대의 단지를 비교해 보세요.';
+
   }
   if(f&&!f.querySelector('.apv-toolrow')){
    const items=[...f.querySelectorAll(':scope > button')];if(items.length>4){const tr=document.createElement('div');tr.className='apv-toolrow';for(const b of items.slice(4))tr.append(b);f.append(tr);}
@@ -104,3 +107,5 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+
+(function(){const s=document.createElement('style');s.textContent='@media(max-width:767px){body.apv3:not([data-apv-mode=list]) .apv-mobile-switch{bottom:auto;top:12px;left:12px;transform:none}body.apv3 .mapwrap #mapcount{top:58px!important;left:12px!important;max-width:calc(100% - 140px)}body.apv3 #body>.row>.px.apv-prices{grid-template-rows:24px auto auto auto}}';document.head.append(s);})();
