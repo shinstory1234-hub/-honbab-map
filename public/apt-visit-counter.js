@@ -11,7 +11,7 @@ fetch('/api/apt-visit',{method:'POST'}).then(r=>{if(!r.ok)throw Error();return r
 }).catch(()=>{if(label.textContent==='방문자 집계 중')label.textContent='방문 집계 확인 중';});
 })();
 
-(function(){let p;window.aptLoadMarket=()=>window.APTMarket?Promise.resolve(window.APTMarket):p||(p=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='/apt-market.js?v=4';s.onload=()=>{if(window.APTMarket)ok(window.APTMarket);else{p=null;fail(Error('시장차트 초기화 실패'));}};s.onerror=()=>{p=null;s.remove();fail(Error('시장차트 로드 실패'));};document.head.append(s);}));
+(function(){let p;window.aptLoadMarket=()=>window.APTMarket?Promise.resolve(window.APTMarket):p||(p=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='/apt-market.js?v=5';s.onload=()=>{if(window.APTMarket)ok(window.APTMarket);else{p=null;fail(Error('시장차트 초기화 실패'));}};s.onerror=()=>{p=null;s.remove();fail(Error('시장차트 로드 실패'));};document.head.append(s);}));
 function install(){const a=document.getElementById('apt2MapLazy');if(!a||document.getElementById('aptMarketBtn'))return;const b=a.cloneNode(false);b.id='aptMarketBtn';b.textContent='시장차트';b.style.top='190px';b.onclick=()=>{if(!document.body.dataset.aptReadyMs){alert('지도 자료가 준비된 후 다시 열어 주세요.');return;}b.disabled=true;window.aptLoadMarket().then(m=>m.open()).catch(()=>alert('시장차트 로드 실패. 다시 시도해 주세요.')).finally(()=>b.disabled=false);};a.after(b);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();})();
 
