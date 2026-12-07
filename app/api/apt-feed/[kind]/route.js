@@ -14,7 +14,7 @@ export async function GET(_request, { params }) {
   try {
     return new Response(await feeds[kind](), { headers: {
       'Content-Type': 'application/javascript; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
+      'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
     } });
   } catch (error) {
     console.error('Apartment feed unavailable', kind, error.message);

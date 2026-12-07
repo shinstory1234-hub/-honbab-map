@@ -1,4 +1,4 @@
-import { enterMap, warmMap, makeMapHandoff } from './enter-map.js?v=4';
+import { enterMap, warmMap, makeMapHandoff } from './enter-map.js?v=5';
 import initialLeaders from './leaders.js';
 
 const bands = {

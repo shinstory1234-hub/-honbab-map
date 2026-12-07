@@ -30,12 +30,15 @@ function scriptHashes() {
   return [...handlers, ...scripts].join(' ');
 }
 const KAKAO = '*.kakao.com *.kakaocdn.net *.daumcdn.net';
+const brAccept = {type:'header',key:'accept-encoding',value:'(?:.*,\\s*)?br(?:\\s*,.*)?'};
+const brHeaders = [{key:'Content-Type',value:'application/javascript; charset=utf-8'},{key:'Content-Encoding',value:'br'},{key:'Vary',value:'Accept-Encoding'},{key:'Cache-Control',value:'public, max-age=31536000, immutable'}];
 const nextConfig = {
   // 첫 화면 미리보기 API가 서버에서 지도와 같은 계산 코드를 실행하도록 생성된 자료 파일을 함께 배포
   outputFileTracingIncludes: { '/api/apt-first': ['./public/apt-map-fast.html', './public/apt-assets/**/*', './public/apt-*.js'], '/api/apt-live6': ['./public/apt-*.js'], '/api/apt-school': ['./lib/apt-schoolzone-202609.br.part*'] },
   async rewrites() {
     return {
       beforeFiles: [
+        {source:'/apt-assets/:file.js',has:[brAccept],destination:'/apt-br/:file.js'},
         ...welcomeRules,
         ...SERVE.map((h) => ({ source: '/', has: [{ type: 'host', value: h }], destination: '/apt-map-fast.html' })),
         // 고정 입지 데이터: 같은 출처로 프록시(CSP script-src 'self' 유지)
@@ -67,7 +70,9 @@ const nextConfig = {
         source: '/', has: [welcomeHost],
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       }]),
-      { source: '/apt-assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/apt-assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },{key:'Vary',value:'Accept-Encoding'}] },
+      {source:'/apt-assets/:file.js',has:[brAccept],headers:brHeaders},
+      {source:'/apt-br/:file.js',headers:brHeaders},
       {
         source: '/(.*)',
         headers: [
