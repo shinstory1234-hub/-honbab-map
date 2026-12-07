@@ -164,7 +164,7 @@ function s4ScoreDetail(d){ if(d.m3&&window.APT_M3)return APT_M3.detail(d); const
   if((window.S4CFG||{}).model==='m2') { const z=s.za||{sm:0,pp:0}, dn=s.density||{pen:0}, zt=(z.sm?` − 소형 ${z.sm.toFixed(1)}`:'')+(z.pp?` ${z.pp>0?'+':'−'} 단지 내 평당가 ${Math.abs(z.pp).toFixed(1)}(큰 평형보다 평당가 ${z.ppr>=1?'+':''}${((z.ppr-1)*100).toFixed(0)}%, 같은 크기 평형 보통 ${z.ppx>=1?'+':''}${(((z.ppx||1)-1)*100).toFixed(0)}%)`:'')+(dn.pen?` − 고밀도 ${dn.pen.toFixed(1)}(용적률 ${Math.round(dn.far)}%)`:'');
     const ta=s.ta||{h:0,w:0}, tt=(ta.h?` − 언덕 ${ta.h.toFixed(1)}(주변 대비 +${Math.round(ta.R)}m)`:'')+(ta.w?` − 역 거리 ${ta.w.toFixed(1)}(${ta.wm!=null?`도보 ${Math.round(ta.wm)}분`:'3km 안에 역 없음'})`:'')+(ta.mb?` + 초대형 단지 ${ta.mb.toFixed(1)}`:'');
     return `종합 ${(zt||tt?d.score:s.modelComp).toFixed(1)}점 = 세대수 ${s.pU.toFixed(0)}×${f(w.u)} + 장기 급지 ${(s.pG??50).toFixed(0)}×${f(w.g)}${w.q?` + 상품성 ${(s.pQ??50).toFixed(0)}${s.qrb?'(재건축 대상, 감가 멈춤)':''}×${f(w.q)}`:''}${s.transport?` + 교통 ${s.transport.score.toFixed(1)}×0.05`:''}${zt||tt?` (${s.modelComp.toFixed(1)})`+zt+tt:''} · 입지·재건축 사업성은 참고 표시, 순위 미반영`; }
-  return `종합 ${s.modelComp.toFixed(1)}점 = 세대수 ${s.pU.toFixed(0)}${d.uGate?`(원래 ${d.uGate.raw.toFixed(0)}, 입지 약해 대단지 가점 ${Math.round(d.uGate.g*100)}%만 인정)`:''}×${f(w.u)} + 입지 ${s.pLoc.toFixed(0)}×${f(w.l)} + 적정가 대비 ${s.pUp.toFixed(0)}×${f(w.p)}${w.g?` + 장기 급지 ${(s.pG??50).toFixed(0)}×${f(w.g)}`:''}${s.dp?` − 구축 감점 ${s.dp.toFixed(1)}`:''}${s.peakBonus?` + ${s.peakPeer?'주변 추정 가점':'전고점 가점'} ${s.peakBonus.toFixed(1)}`:''}${s.jb6?` − 주상복합 ${s.jb6}`:''}${s.pk6?` − 전고점 미회복 ${s.pk6.toFixed(1)}(22년 고점 대비 ${s.pk6r}%${typeof peakLoIsEst==='function'&&peakLoIsEst(d)?', 주변 단지 추정':''})`:''}`;
+  return `${window.CAPT===6&&Number.isFinite(d.rawScore)?`종합 ${d.score.toFixed(1)}점 (원점수 ${d.rawScore.toFixed(1)}점, 고정 범위 환산) · 원점수`:`종합 ${s.modelComp.toFixed(1)}점`} = 세대수 ${s.pU.toFixed(0)}${d.uGate?`(원래 ${d.uGate.raw.toFixed(0)}, 입지 약해 대단지 가점 ${Math.round(d.uGate.g*100)}%만 인정)`:''}×${f(w.u)} + 입지 ${s.pLoc.toFixed(0)}×${f(w.l)} + 적정가 대비 ${s.pUp.toFixed(0)}×${f(w.p)}${w.g?` + 장기 급지 ${(s.pG??50).toFixed(0)}×${f(w.g)}`:''}${s.dp?` − 구축 감점 ${s.dp.toFixed(1)}`:''}${s.peakBonus?` + ${s.peakPeer?'주변 추정 가점':'전고점 가점'} ${s.peakBonus.toFixed(1)}`:''}${s.jb6?` − 주상복합 ${s.jb6}`:''}${s.pk6?` − 전고점 미회복 ${s.pk6.toFixed(1)}(22년 고점 대비 ${s.pk6r}%${typeof peakLoIsEst==='function'&&peakLoIsEst(d)?', 주변 단지 추정':''})`:''}`;
 }
 /* 종합 */
 /* 6억 초과 탭 평형 보정(2026.11.3, 판단) — m2 종합(세대수 + 장기 급지)은 평형을 안 봐서 상급지 소형이 자동으로 상위에 오던 문제.
@@ -305,8 +305,12 @@ function s4Score(d){ const Q=S4Q, C=window.S4CFG||{factors:['U7','A','E','J'],lo
      입지 백분위만으로 상위 100위에 4개 평형씩 올라왔음. 6억 탭에서만 종합 −20점. 6억 초과 탭은 apt-m3.js 주상복합 감점 그대로 */
   const jb6=(window.CAPT===6&&typeof isJubok==='function'&&isJubok(d))?(C.jb6??20):0; d.s4.jb6=jb6;
   const pk6r=window.CAPT===6?peakLoRatio(d):null, pk6=Number.isFinite(pk6r)?35*clamp01((100-pk6r)/25):0; d.s4.pk6=pk6; d.s4.pk6r=pk6r;
-  d.s4.ta=ta; const adj=Math.max(0,Math.min(100,comp-za.sm+za.pp-ta.h-ta.w+mb-density.pen-jb6-pk6));
-  const pc=s4Pct(Q.COMP,adj); d.score=adj; d.comp=comp;                     // 0~100, 모든 단지 공통 산식
+  d.s4.ta=ta;
+  // 6억 이하: 중간·최종 하한 적용 전 원점수를 보존하고 고정 이론 범위(-85~100)를 0~100으로 환산한다.
+  const raw6=window.CAPT===6?base-dp+Math.max(0,peakBonus||0)-za.sm+za.pp-ta.h-ta.w+mb-density.pen-jb6-pk6:null;
+  const adj=raw6==null?Math.max(0,Math.min(100,comp-za.sm+za.pp-ta.h-ta.w+mb-density.pen-jb6-pk6)):100*clamp01((raw6+85)/185);
+  if(raw6!=null)d.rawScore=raw6;
+  const pc=s4Pct(Q.COMP,raw6==null?adj:raw6); d.score=adj; d.comp=comp; // 기존 백분위 기준은 원점수 눈금 유지
   d.top=Math.max(.1,Math.round((100-pc)*10)/10);                                   // 상위 x%
   d.urank=Math.max(1,Math.round((100-pc)/100*((C.complexes)||4708))); }           // 약 N위/4,708단지
 const s4RankTxt=d=>{ const byComplex=!!d.m3, n=byComplex?((typeof NCX!=='undefined'&&NCX)||1):((typeof D!=='undefined'&&D.length)||1), r=d.rank||d.urank||0, t=Math.max(.1,r/n*100); return `이 화면 상위 ${t<1?t.toFixed(1):Math.max(1,Math.round(t))}% · ${r.toLocaleString()}위/${n.toLocaleString()}개 ${byComplex?'단지':'평형'}`; };
