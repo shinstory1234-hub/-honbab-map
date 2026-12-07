@@ -166,7 +166,8 @@ function renderMap() {
   const xStart = mobile.matches ? 40 : width * .46;
   const xEnd = width - 40;
   const yStart = mobile.matches ? headline.parentElement.getBoundingClientRect().bottom - mapTop + 46 : height * .33;
-  const yEnd = mobile.matches ? controls.getBoundingClientRect().top - mapTop - 16 : height * .77;
+  const panelTop = mobile.matches ? controls.getBoundingClientRect().top - mapTop : null;
+  const yEnd = panelTop === null ? height * .77 : panelTop - 16;
   const cover = Math.max(width / imageWidth, height / imageHeight);
   const fit = Math.min((xEnd - xStart) / Math.max(1, maxX - minX), (yEnd - yStart) / Math.max(1, maxY - minY));
   const scale = Math.max(cover, Math.min(fit, cover * (active ? 1.46 : 1.04)));
@@ -181,6 +182,7 @@ function renderMap() {
   scene.style.width = imageWidth + 'px';
   scene.style.height = imageHeight + 'px';
   scene.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')';
+  if (panelTop !== null) atlas.style.setProperty('--panel-start', panelTop + 'px');
   const displayed = points.map(point => {
     const { button, cap, item, area, x, y } = point;
     const selected = point === active;

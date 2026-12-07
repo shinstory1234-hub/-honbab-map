@@ -193,22 +193,24 @@ h1 .address { font-size: .79em; line-height: 1.15; word-spacing: .07em }
   text-align: right; font-size: 10px; font-weight: 480; line-height: 1.35;
 }
 @media (max-width: 760px) {
-  .screen { width: calc(100% - 40px) }
   .masthead { min-height: 60px; padding-inline: 16px }
   .brand { font-size: 27px }
   .skip, .reset { font-size: 13px }
-  .screen { min-height: 0; padding: clamp(39px, 7.8svh, 76px) 0 10px }
-  .intro { max-width: 100% }
+  .screen { width: 100%; min-height: 0; padding: clamp(39px, 7.8svh, 76px) 0 10px }
+  .intro { max-width: calc(100% - 40px); margin-inline: 20px }
   h1 { font-size: clamp(37px, 11.6vw, 68px) }
   .intro p { font-size: 14px; margin-top: 14px }
   .map-shade {
-    background:
-      linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb,var(--bg) 54%,transparent) 26%, transparent 43%, transparent 66%, var(--bg) 92%);
+    background: linear-gradient(
+      to bottom, var(--bg), color-mix(in srgb, var(--bg) 54%, transparent) 26%,
+      transparent 43%, transparent calc(var(--panel-start, 74svh) - 52px),
+      var(--bg) var(--panel-start, 74svh)
+    );
   }
-  .controls { margin-top: clamp(140px, 27svh, 250px) }
+  .controls { width: 100%; margin-top: clamp(140px, 27svh, 250px); padding-inline: 20px; background: var(--bg) }
   .budget-title { font-size: 12px }
   .budgets button { font-size: clamp(12px, 3.65vw, 15px); min-height: 43px }
-  .result { margin-bottom: 8px; padding: 13px 0 5px }
+  .result { margin-bottom: 8px; padding: 13px 0 5px; border-top: 0; background: transparent }
   .rank { font-size: 12px }
   .property p { font-size: 12px }
   .credit { text-align: left; margin: 0 20px max(10px,env(safe-area-inset-bottom)); font-size: 9px; line-height: 1.35 }
