@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <script>if(location.hash.length>1){var u=new URL(location.href);u.searchParams.delete("welcome");u.searchParams.delete("budget");u.searchParams.set("map","1");location.replace(u.pathname+u.search+u.hash)}</script>
   <script>try{var t=localStorage.aptTheme;if(t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.className="dk"}catch(e){}</script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -28,10 +29,10 @@
     <div class="pins" id="pins" role="group" aria-label="예산별 1위 단지"></div>
   </div>
   <header class="masthead">
-    <a class="brand" href="/?welcome=1"><img src="/icon.svg" alt="" width="24" height="24">아파트맵</a>
+    <a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">아파트맵</a>
     <div class="map-actions">
-      <button type="button" class="reset" id="reset-map" hidden>지도 전체 보기</button>
-      <a class="skip" href="/?map=1" data-enter>건너뛰기</a>
+      <button type="button" class="reset" id="reset-map" hidden>예산 전체 보기</button>
+      <a class="skip" href="/?map=1" data-enter>아파트 지도</a>
     </div>
   </header>
   <main class="screen">

@@ -11,9 +11,8 @@ const welcomeHost = process.env.VERCEL_ENV === 'production' ? { type: 'host', va
 const welcomeRules = [
   { source: '/', has: [welcomeHost, { type: 'query', key: 'welcome', value: '1' }], destination: '/apt-welcome/index.html' },
   { source: '/', has: [welcomeHost], missing: [
-    { type: 'cookie', key: 'aptmap_welcome_seen', value: '1' },
     { type: 'query', key: 'map' }, { type: 'query', key: 'cap' },
-    { type: 'query', key: 'q' }, { type: 'query', key: 'vlat' },
+    { type: 'query', key: 'q' }, { type: 'query', key: 'vlat' }, { type: 'query', key: 's2' },
   ], destination: '/apt-welcome/index.html' },
   { source: '/', has: [welcomeHost], destination: '/apt-map-fast.html' },
 ];
@@ -58,14 +57,14 @@ const nextConfig = {
       ]),
       { source: '/apt-map-v1.html', destination: `https://${MAIN}/`, permanent: true },
       // 지도 페이지를 직접 열면 짧은 주소(/?cap=)로
-      ...SERVE.map((h) => ({ source: '/apt-map.html', has: [{ type: 'host', value: h }], destination: '/', permanent: false })),
+      ...SERVE.map((h) => ({ source: '/apt-map.html', has: [{ type: 'host', value: h }], destination: '/?map=1', permanent: false })),
     ]
   },
   async headers() {
     return [
       ...(!welcomeRules.length ? [] : [{
         source: '/', has: [welcomeHost],
-        headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'Vary', value: 'Cookie' }],
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       }]),
       { source: '/apt-assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       {
