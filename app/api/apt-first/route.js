@@ -62,7 +62,7 @@ export async function GET(request) {
   const params = new URL(request.url).searchParams;
   const cap = Number(params.get('cap')) || 6;
   const lead = params.get('lead');
-  if (process.env.VERCEL_ENV !== 'production' && (lead === '1' || lead === 'all')) {
+  if (lead === '1' || lead === 'all') {
     if (lead === '1' && !CAPS.has(cap)) return Response.json({ leader: null }, { status: 400 });
     const limited = limitRequest(request, 'welcome', 30);
     if (limited) return limited;
