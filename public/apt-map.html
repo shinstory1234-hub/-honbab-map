@@ -1926,7 +1926,7 @@ function renderMap(){
     if(vis){
       const p=proj.containerPointFromCoords(d._pos);
       // 화면 밖 상위 순위 단지가 이 화면의 표시 개수 한도를 소진하지 않도록 한다.
-      if(p.x>-pw&&p.x<W+pw&&p.y>-ph&&p.y<H+ph*2){
+      if(p.x>=pw/2+3&&p.x<=W-pw/2-3&&p.y>=ph+6&&p.y<=H+6){
         if(o.i!==state.sel)cand++;
         if(o.i===state.sel||((!far||cand<=300)&&shownN<400)){
           const r=[p.x-pw/2,p.y-ph-6,p.x+pw/2,p.y-6];
@@ -2020,7 +2020,7 @@ const sheet=$('#sheet'); let snaps={},cur='peek',y=0;
 function calcSnaps(){
   sheet.style.height=Math.max(0,innerHeight-$('.masthead').offsetHeight-8)+'px';
   const H=sheet.offsetHeight;
-  const peek=Math.max(0,H-132);
+  const peek=Math.max(0,H-176);
   snaps={full:0,half:Math.min(peek,Math.round(H*0.45)),peek};
 }
 function setY(v,anim){ y=Math.max(0,Math.min(snaps.peek,v)); sheet.classList.toggle('anim',!!anim); sheet.style.setProperty('--y',y+'px'); }
