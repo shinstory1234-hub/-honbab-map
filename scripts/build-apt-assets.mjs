@@ -290,6 +290,22 @@ export function buildAptAssets(root, output = path.join(root, 'public')) {
     .replace('<link rel="apple-touch-icon"','<link rel=apple-touch-icon');
   // Concise equivalent browser tab title reduces first-paint compressed bytes.
   html=html.replace('<title>아파트맵 · 수도권 아파트 단지 순위</title>','<title>아파트맵 · 아파트 순위</title>');
+  // Precompress immutable assets at build time. The normal JS files remain
+  // available for clients without Brotli and the server-side scoring VM.
+  const brDir = path.join(output, 'apt-br');
+  fs.mkdirSync(brDir, {recursive:true});
+  const brStats = {};
+  for (const name of Object.keys(inventory)) {
+    const raw = fs.readFileSync(path.join(output,name));
+    const packed = zlib.brotliCompressSync(raw,{params:{
+      [zlib.constants.BROTLI_PARAM_QUALITY]:raw.length>=100000?10:6,
+      [zlib.constants.BROTLI_PARAM_MODE]:zlib.constants.BROTLI_MODE_TEXT
+    }});
+    if(!zlib.brotliDecompressSync(packed).equals(raw)) throw Error('Brotli roundtrip mismatch '+name);
+    fs.writeFileSync(path.join(brDir,path.basename(name)),packed);
+    brStats[name]=packed.length;
+  }
+  console.log('Brotli static bytes by tab',JSON.stringify(Object.fromEntries(Object.entries(manifest).map(([cap,urls])=>[cap,urls.reduce((sum,u)=>sum+(brStats[u]||0),0)]))));
   fs.writeFileSync(path.join(output, 'apt-map-fast.html'), html);
   fs.writeFileSync(path.join(assets, 'manifest.json'), JSON.stringify({manifest, detailAssets, inventory}, null, 2));
   return {manifest, detailAssets, inventory, html};

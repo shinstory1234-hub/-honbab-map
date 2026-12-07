@@ -3,7 +3,7 @@
 let shellPromise, warmTimer;
 const warmed=new Set();
 function preloadScript(url,priority='auto'){if(warmed.has(url))return;warmed.add(url);const link=document.createElement('link');link.rel='preload';link.as='script';link.fetchPriority=priority;link.href=url;link.onerror=()=>{warmed.delete(url);link.remove();};document.head.append(link);}
-function warmAssets(html,cap){const match=html.match(new RegExp('(?:\\{|,)"?'+Number(cap)+'"?:(\\[[^\\]]+\\])'));if(!match)return;try{for(const file of JSON.parse(match[1]))if(/^apt-assets\/[a-f0-9]+\.js$/.test(file))preloadScript('/'+file,'low');}catch{}}
+function warmAssets(html,cap){const match=html.match(new RegExp('(?:\\{|,)"?'+Number(cap)+'"?:(\\[[^\\]]+\\])'));if(!match)return;try{for(const file of JSON.parse(match[1]))if(/^apt-assets\/[a-f0-9]+\.js$/.test(file)||/^(apt-live6?|apt-geo)\.js$/.test(file))preloadScript('/'+file,'low');}catch{}}
 export function warmMap(cap){
   if(!shellPromise) shellPromise=fetch('/apt-map-fast.html',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Map shell unavailable');return r.text();}).catch(e=>{shellPromise=null;throw e;});
   if(cap!=null){clearTimeout(warmTimer);warmTimer=setTimeout(()=>{shellPromise?.then(html=>{const m=html.match(/<link[^>]*rel="preload"[^>]*href="([^"]*maps\/sdk\.js[^\"]*)"/);if(m)preloadScript(m[1].replaceAll('&amp;','&'));preloadScript('/api/apt-first?cap='+encodeURIComponent(cap),'high');if(!navigator.connection?.saveData)warmAssets(html,cap);}).catch(()=>{});},180);}
