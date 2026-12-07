@@ -229,3 +229,11 @@ h1 .address { font-size: .79em; line-height: 1.15; word-spacing: .07em }
   .pin[aria-pressed="true"]::before { animation: none }
 }
 .atlas:not([data-ready]) :is(.scene, .pin) { transition: none }
+
+/* Preserve the welcome layout; strengthen only the selected budget action. */
+.enter-budget{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:10px;padding:10px 13px;border-radius:6px;background:var(--primary);color:#fff;font-size:14px;font-weight:720;letter-spacing:-.015em}
+.enter-budget:hover{background:#005bea}
+.enter-budget span{font-size:18px;line-height:1}
+body[data-entering] [data-enter]{cursor:progress}
+body[data-entering] .enter-budget{opacity:.75}
+@media(max-width:760px){.enter-budget{min-height:42px;margin-top:9px;font-size:13px}}
