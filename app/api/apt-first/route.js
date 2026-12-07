@@ -31,6 +31,11 @@ const cachedSearchRows = unstable_cache(async cap => {
   return previewHTML(path.join(process.cwd(), 'public'), cap, { geo, live, searchOnly: true });
 }, ['apt-search-v1', VER], { revalidate: 300 });
 
+const cachedLeader = unstable_cache(async cap => {
+  const [geo, live] = await inputs(cap);
+  return previewHTML(path.join(process.cwd(), 'public'), cap, { geo, live, withLeader: true });
+}, ['apt-welcome-leader-v1', VER], { revalidate: 300 });
+
 async function searchBands(query, cap) {
   const term = query.replace(/\s+/g, '').toLocaleLowerCase();
   if (term.length < 2 || term.length > 80) return Response.json({ results: [], partial: false }, { status: 400 });
@@ -55,6 +60,20 @@ async function searchBands(query, cap) {
 export async function GET(request) {
   const params = new URL(request.url).searchParams;
   const cap = Number(params.get('cap')) || 6;
+  if (process.env.VERCEL_ENV !== 'production' && params.get('lead') === '1') {
+    if (!CAPS.has(cap)) return Response.json({ leader: null }, { status: 400 });
+    const limited = limitRequest(request, 'welcome', 30);
+    if (limited) return limited;
+    try {
+      const leader = await cachedLeader(cap);
+      if (leader) return Response.json({ leader }, {
+        headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' },
+      });
+    } catch (error) {
+      console.error('Apartment welcome recommendation unavailable', cap, error.message);
+    }
+    return Response.json({ leader: null }, { status: 503 });
+  }
   if (params.has('q')) {
     const limited = limitRequest(request, 'search', 30);
     return limited || searchBands(params.get('q'), CAPS.has(cap) ? cap : 6);

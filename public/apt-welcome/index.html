@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#071a1b">
+  <title>예산별 아파트 찾기 | 아파트맵</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="/apt-welcome/welcome.css">
+  <script type="module" src="/apt-welcome/welcome.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/?welcome=1"><img src="/icon.svg" alt="" width="28" height="28">아파트맵</a>
+    <a class="skip" href="/?map=1" data-enter>건너뛰기</a>
+  </header>
+  <main class="screen">
+    <section class="intro" aria-label="예산별 아파트 찾기">
+      <h1 id="headline"><span>어떤 지역에서</span><strong>살고 싶어요?</strong></h1>
+      <p id="description">예산을 골라 가격대별 1위 단지를 확인해 보세요.</p>
+    </section>
+    <div class="atlas" id="atlas" role="region" aria-label="수도권 지형과 추천 단지 위치">
+      <div class="scene" id="scene"><img src="/apt-welcome/terrain.webp" alt="" width="980" height="1080" fetchpriority="high"><div id="places"></div><div id="marker" class="marker" hidden><span id="map-place"></span></div></div>
+      <div class="map-shade"></div>
+      <div class="map-scale">수도권</div>
+      <div class="compass" aria-hidden="true"><i></i>N</div>
+      <a class="credit" href="https://registry.opendata.aws/terrain-tiles/">지형 · Mapzen Terrain Tiles</a>
+    </div>
+    <section class="controls" aria-label="매매 예산 선택">
+      <div class="budget-title">매매 예산</div>
+      <div class="budgets" role="group" aria-label="매매 예산">
+        <button type="button" data-cap="6" aria-pressed="true">6억</button>
+        <button type="button" data-cap="10" aria-pressed="false">10억</button>
+        <button type="button" data-cap="15" aria-pressed="false">15억</button>
+        <button type="button" data-cap="20" aria-pressed="false">20억</button>
+        <button type="button" data-cap="25" aria-pressed="false">25억</button>
+        <button type="button" data-cap="30" aria-pressed="false">30억</button>
+        <button type="button" data-cap="35" aria-pressed="false" aria-label="30억 이상">30억+</button>
+      </div>
+      <section class="result" aria-live="polite" aria-atomic="true">
+        <div class="result-top"><span class="rank" id="rank">6억 이하 1위</span><span id="as-of">12.04 기준</span></div>
+        <div class="result-main">
+          <div class="property"><h2 id="property-name">평촌센텀퍼스트</h2><p id="property-location">안양 동안구 호계동 · 14평</p></div>
+          <div class="money"><b id="property-price">5.34억</b><small>순위용 추정 시세</small></div>
+        </div>
+      </section>
+      <a class="enter" id="go-map" href="/?cap=6#%ED%8F%89%EC%B4%8C%EC%84%BC%ED%85%80%ED%8D%BC%EC%8A%A4%ED%8A%B8%7C%EC%95%88%EC%96%91%20%EB%8F%99%EC%95%88%EA%B5%AC%20%ED%98%B8%EA%B3%84%EB%8F%99%7C14" data-enter>지도에서 이 단지 보기</a>
+    </section>
+  </main>
+</body>
+</html>

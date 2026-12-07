@@ -5,6 +5,18 @@ import { createHash } from 'node:crypto';
 const MAIN = 'aptmap-kr.vercel.app'   // 대표 주소(2026.11.3, 사이트 이름 아파트맵). 카카오 지도 키 SDK 도메인에 https://aptmap-kr.vercel.app 등록 필요
 // 옛 주소: 카카오 등록이 끝나기 전까지 지도가 끊기지 않게 undervalued-map은 그대로 지도를 보여줌 — Vercel에서 도메인을 떼면 이 줄은 자연히 쓰이지 않음
 const SERVE = [MAIN, 'undervalued-map.vercel.app']
+const WELCOME_HOST = '(?:aptmap-market-preview\\.vercel\\.app|aptmap-onboard-preview\\.vercel\\.app|[^.]+-shinstory1234-hubs-projects\\.vercel\\.app|localhost|127\\.0\\.0\\.1)';
+const previewHost = { type: 'host', value: WELCOME_HOST };
+const welcomeRules = process.env.VERCEL_ENV === 'production' ? [] : [
+  { source: '/', has: [previewHost, { type: 'query', key: 'welcome', value: '1' }], destination: '/apt-welcome/index.html' },
+  { source: '/', has: [previewHost], missing: [
+    { type: 'cookie', key: 'aptmap_welcome_seen', value: '1' },
+    { type: 'query', key: 'map' }, { type: 'query', key: 'cap' },
+    { type: 'query', key: 'q' }, { type: 'query', key: 'vlat' },
+  ], destination: '/apt-welcome/index.html' },
+  { source: '/', has: [previewHost], destination: '/apt-map-fast.html' },
+];
+
 function scriptHashes() {
   const sha = value => "'sha256-" + createHash('sha256').update(value).digest('base64') + "'";
   const handlers = [sha("this.media='all'")];
@@ -23,6 +35,7 @@ const nextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        ...welcomeRules,
         ...SERVE.map((h) => ({ source: '/', has: [{ type: 'host', value: h }], destination: '/apt-map-fast.html' })),
         // 고정 입지 데이터: 같은 출처로 프록시(CSP script-src 'self' 유지)
         { source: '/apt-geo.js', destination: '/api/apt-feed/geo' },
@@ -49,6 +62,10 @@ const nextConfig = {
   },
   async headers() {
     return [
+      ...(!welcomeRules.length ? [] : [{
+        source: '/', has: [previewHost],
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'Vary', value: 'Cookie' }],
+      }]),
       { source: '/apt-assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       {
         source: '/(.*)',
