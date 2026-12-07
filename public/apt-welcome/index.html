@@ -2,9 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <script>try{var t=localStorage.aptTheme;if(t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.className="dk"}catch(e){}</script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#101717">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
   <title>아파트맵 | 예산으로 집 찾기</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
@@ -27,7 +29,7 @@
     <div class="pins" id="pins" role="group" aria-label="예산별 1위 단지"></div>
   </div>
   <header class="masthead">
-    <a class="brand" href="/?welcome=1">아파트맵</a>
+    <a class="brand" href="/?welcome=1"><img src="/icon.svg" alt="" width="24" height="24">아파트맵</a>
     <div class="map-actions">
       <button type="button" class="reset" id="reset-map" hidden>지도 전체 보기</button>
       <a class="skip" href="/?map=1" data-enter>건너뛰기</a>

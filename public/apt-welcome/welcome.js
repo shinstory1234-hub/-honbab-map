@@ -48,23 +48,26 @@ function districtName(item) {
 }
 
 const overview = project(37.50, 126.965);
+const svgNS = 'http://www.w3.org/2000/svg';
 const pins = buttons.map(budget => {
   const cap = Number(budget.dataset.cap);
   const button = document.createElement('button');
   const label = document.createElement('span');
   const amount = document.createElement('span');
   const area = document.createElement('strong');
-  const leaderLine = document.createElement('span');
+  const connector = document.createElementNS(svgNS, 'svg');
+  const leaderLine = document.createElementNS(svgNS, 'path');
   button.type = 'button';
   button.className = 'pin';
   button.dataset.cap = cap;
   label.className = 'pin-label';
   amount.className = 'pin-amount';
   amount.textContent = budget.textContent;
-  leaderLine.className = 'pin-leader';
-  leaderLine.setAttribute('aria-hidden', 'true');
+  connector.setAttribute('class', 'pin-leader');
+  connector.setAttribute('aria-hidden', 'true');
+  connector.append(leaderLine);
   label.append(amount, area);
-  button.append(label, leaderLine);
+  button.append(label, connector);
   button.addEventListener('click', () => selectBudget(cap));
   el('pins').append(button);
   return { cap, button, label, area, leaderLine, budget };
@@ -76,8 +79,8 @@ function place(element, x, y) {
   element.style.top = Math.round(y) + 'px';
 }
 
-const labelDirections = [[0,-1], [-1,-1], [1,-1], [-1,0], [1,0], [0,1], [-1,1], [1,1]];
-const labelGaps = [12, 23, 37, 54, 75, 100];
+const labelDirections = [[0,-1], [-1,0], [1,0], [0,1], [-1,-1], [1,-1], [-1,1], [1,1]];
+const labelGaps = [10, 19, 31, 46, 62, 82];
 
 function overlap(a, b, margin = 0) {
   const width = Math.min(a.x + a.width + margin, b.x + b.width) - Math.max(a.x - margin, b.x);
@@ -85,39 +88,61 @@ function overlap(a, b, margin = 0) {
   return Math.max(width, 0) * Math.max(height, 0);
 }
 
+function connectorRoute(x, y, box, obstacles) {
+  const endX = clamp(x, box.x, box.x + box.width) - x;
+  const endY = clamp(y, box.y, box.y + box.height) - y;
+  const horizontal = { x: x + Math.min(0, endX), y: y - 1, width: Math.abs(endX), height: 2 };
+  const vertical = { x: x - 1, y: y + Math.min(0, endY), width: 2, height: Math.abs(endY) };
+  const options = [
+    { path: 'M0 0H' + endX + 'V' + endY, segments: [horizontal, { ...vertical, x: vertical.x + endX }] },
+    { path: 'M0 0V' + endY + 'H' + endX, segments: [vertical, { ...horizontal, y: horizontal.y + endY }] },
+  ];
+  for (const option of options) {
+    option.segments = option.segments.filter(segment => segment.width > 0 && segment.height > 0);
+    option.collisions = option.segments.reduce((total, segment) =>
+      total + obstacles.reduce((sum, obstacle) => sum + overlap(segment, obstacle), 0), 0);
+  }
+  return options[0].collisions <= options[1].collisions ? options[0] : options[1];
+}
+
 function placePinLabels(points, frame, activeCap) {
-  const anchors = points.map(point => ({ x: point.x - 8, y: point.y - 8, width: 16, height: 16 }));
+  const anchors = points.map(point => ({ cap: point.cap, x: point.x - 8, y: point.y - 8, width: 16, height: 16 }));
   const placed = [];
+  const previousLines = [];
   const ordered = [...points].sort((a, b) => Number(b.cap === activeCap) - Number(a.cap === activeCap) || a.y - b.y);
 
   for (const point of ordered) {
     const { x, y, label, leaderLine } = point;
     const { width, height } = label.getBoundingClientRect();
+    const obstacles = [...placed, ...previousLines, ...anchors.filter(anchor => anchor.cap !== point.cap)];
     let box;
+    let route;
     let best = Infinity;
     for (const gap of labelGaps) {
       for (const [index, [dx, dy]] of labelDirections.entries()) {
         const rect = {
-          x: clamp(x + dx * (width / 2 + gap) - width / 2, frame.left, frame.right - width),
-          y: clamp(y + dy * (height / 2 + gap) - height / 2, frame.top, frame.bottom - height),
+          x: Math.round(clamp(x + dx * (width / 2 + gap) - width / 2, frame.left, frame.right - width)),
+          y: Math.round(clamp(y + dy * (height / 2 + gap) - height / 2, frame.top, frame.bottom - height)),
           width, height,
         };
         const labelOverlap = placed.reduce((sum, other) => sum + overlap(rect, other, 5), 0);
         const pinOverlap = anchors.reduce((sum, anchor) => sum + overlap(rect, anchor, 2), 0);
+        const lineOverlap = previousLines.reduce((sum, line) => sum + overlap(rect, line, 2), 0);
+        const candidate = connectorRoute(x, y, rect, obstacles);
         const distance = Math.hypot(rect.x + width / 2 - x, rect.y + height / 2 - y);
-        const score = 70 * labelOverlap + 90 * pinOverlap + distance + index * 2;
+        const score = 70 * labelOverlap + 90 * pinOverlap + 65 * lineOverlap +
+          32 * candidate.collisions + distance + index * 2 + (candidate.segments.length > 1 ? 12 : 0);
         if (score < best) {
           best = score;
           box = rect;
+          route = candidate;
         }
       }
     }
     placed.push(box);
+    previousLines.push(...route.segments);
     place(label, box.x - x, box.y - y);
-    const endX = clamp(x, box.x + 2, box.x + width - 2) - x;
-    const endY = clamp(y, box.y + 2, box.y + height - 2) - y;
-    leaderLine.style.width = Math.hypot(endX, endY) + 'px';
-    leaderLine.style.transform = 'rotate(' + Math.atan2(endY, endX) + 'rad)';
+    leaderLine.setAttribute('d', route.path);
   }
 }
 
@@ -264,6 +289,7 @@ for (const link of document.querySelectorAll('[data-enter]')) link.addEventListe
   document.cookie = 'aptmap_welcome_seen=1; Max-Age=31536000; Path=/; SameSite=Lax';
 });
 new ResizeObserver(renderMap).observe(atlas);
+document.fonts.ready.then(renderMap);
 renderSelection();
 requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
 fetch('/apt-welcome/overview-map.json')
