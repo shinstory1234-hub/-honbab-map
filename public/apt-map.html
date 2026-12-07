@@ -333,8 +333,8 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   </section>
 </dialog>
 <header class="masthead">
-  <a class="wordmark" id="home" href="apt-map.html" aria-label="아파트맵 처음 화면으로"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#0066FF"/><path fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/></svg><span><span style="letter-spacing:-.025em">아파</span>트맵</span></a>
-  <nav class="captab" aria-label="가격대"><a href="apt-map.html" id="cap6">6억 이하</a><a href="apt-map.html?cap=10" id="cap10">6~10억</a><a href="apt-map.html?cap=15" id="cap15">10~15억</a><a href="apt-map.html?cap=20" id="cap20">15~20억</a><a href="apt-map.html?cap=25" id="cap25">20~25억</a><a href="apt-map.html?cap=30" id="cap30">25~30억</a><a href="apt-map.html?cap=35" id="cap35">30억 이상</a></nav>
+  <a class="wordmark" id="home" href="/?welcome=1" aria-label="아파트맵 처음 화면으로"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#0066FF"/><path fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/></svg><span><span style="letter-spacing:-.025em">아파</span>트맵</span></a>
+  <nav class="captab" aria-label="가격대"><a href="apt-map.html?cap=6" id="cap6">6억 이하</a><a href="apt-map.html?cap=10" id="cap10">6~10억</a><a href="apt-map.html?cap=15" id="cap15">10~15억</a><a href="apt-map.html?cap=20" id="cap20">15~20억</a><a href="apt-map.html?cap=25" id="cap25">20~25억</a><a href="apt-map.html?cap=30" id="cap30">25~30억</a><a href="apt-map.html?cap=35" id="cap35">30억 이상</a></nav>
   <span class="caption" id="asof">서울·경기·인천</span>
   <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
@@ -366,7 +366,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
     'apt-farplan.js','apt-mixhi.js','apt-cur.js','apt-price-evidence.js',T?'apt-price-quality.js':'',T?'apt-livefix.js':'apt-curlive.js','apt-trn.js','apt-small.js', T?'apt-s4q'+dataCap+'.js':'apt-s4q.js','apt-peak.js','apt-gjl.js', T?'apt-gjc.js':'',T?'apt-transport.js':'','apt-s4.js','apt-redevelopment-evidence.js',T?'apt-m3.js':'','apt-band.js','apt-plat.js','apt-farfix.js',T?'apt-far-normalize.js':'',c===15?'apt-richgo15.js':'',c===35?'apt-r35.js':'','apt-dem.js', T?'apt-dem10.js':'', T?'apt-dem15.js':'', T?'apt-dem20.js':'', T?'apt-dem30.js':'', T?'apt-demadd.js':'','apt-walk.js','apt-geo.js'];
   for(var i=0;i<F.length;i++) if(F[i]) document.write('<script src="'+F[i]+'"><\/script>');
   if(T) document.title='아파트맵 · '+CAPTXT+' 아파트';
-  var t6=document.getElementById('cap'+x); if(t6){ t6.setAttribute('aria-current','page'); try{ t6.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} } var hm=document.getElementById('home'); if(hm&&T) hm.href='apt-map.html?cap='+x;
+  var t6=document.getElementById('cap'+x); if(t6){ t6.setAttribute('aria-current','page'); try{ t6.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
 })();
 
 </script>
@@ -1771,7 +1771,7 @@ function renderDetail(i){
   if(CAPT>6&&window.APT_TRANSPORT)h=h.replace('<section class="sec">',APT_TRANSPORT.panel(d)+'<section class="sec">');
   const b=$('#body'); b.innerHTML=h; publicDetailSummary(b,d); b.scrollTop=0;
   $('#back').onclick=backToList;
-  $('#shareBtn').onclick=async()=>{ const url=location.origin+location.pathname+(CAPT!==6?'?cap='+CAPT:'')+hashOf(d), title=publicComplexName(d)+' '+d.py+'평 · 아파트맵', sb=$('#shareBtn');
+  $('#shareBtn').onclick=async()=>{ const url=location.origin+location.pathname+('?cap='+CAPT)+hashOf(d), title=publicComplexName(d)+' '+d.py+'평 · 아파트맵', sb=$('#shareBtn');
     try{ if(navigator.share){ await navigator.share({title,url}); return; } await navigator.clipboard.writeText(url); sb.textContent='링크 복사됨'; }catch(e){ if(e&&e.name==='AbortError') return; prompt('링크를 복사하세요',url); }
     setTimeout(()=>{ if(sb.isConnected) sb.textContent='공유'; },2000); };
   $('#favBtn').onclick=()=>{ const k=d.cxKey, on=!FAV.has(k); on?FAV.add(k):FAV.delete(k); favSave(); const fb=$('#favBtn'); fb.textContent=on?'♥ 저장됨':'♡ 저장'; fb.style.color=on?'#e5484d':'inherit'; fb.setAttribute('aria-pressed',on); };
@@ -1972,7 +1972,7 @@ function goHome(){                                                     // 로고
   restoreFullBoundsOnReady=!homeB;
   if(map&&homeB){ map.setBounds(homeB,60,40,mobile()?150:40,40);restoreFullBoundsOnReady=false; }
   if(mobile()) snapTo('half'); }
-$('#home').addEventListener('click',e=>{ e.preventDefault(); goHome(); });
+// The brand link returns to the budget homepage by normal navigation.
 addEventListener('popstate',()=>{ const i=fromHash(); if(i>=0) select(i,false,true); else { close(); render(); restoreList(); } });
 function select(i,fromList,noPush){
   if(state.sel==null){
