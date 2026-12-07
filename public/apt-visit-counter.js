@@ -229,3 +229,22 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* Start the requested real map before the preview API or scoring bundles finish. */
+;(function(){
+function start(){
+ const q=new URLSearchParams(location.search),lat=Number(q.get('vlat')),lng=Number(q.get('vlng')),level=Number(q.get('vlevel'))||6;
+ if(location.hash||q.has('q')||!q.has('vlat')||!q.has('vlng')||lat<=36.85||lat>=38.3||lng<=126.3||lng>=127.95)return;
+ const el=document.getElementById('map'),sdk=document.querySelector('link[href*="maps/sdk.js"]');
+ if(!el||!sdk||window.__preMap||window.__aptEngineMap)return;
+ const key=new URL(sdk.href).searchParams.get('appkey');if(!key)return;
+ window.aptLoadMap(key).then(()=>{
+  if(window.__preMap||window.__aptEngineMap||!el.isConnected)return;
+  const map=new kakao.maps.Map(el,{center:new kakao.maps.LatLng(lat,lng),level:Math.max(1,Math.min(14,level))});let moved=false,settled=false;
+  const mark=()=>{moved=true;},zoom=()=>{if(settled)mark();},idle=()=>{settled=true;};
+  kakao.maps.event.addListener(map,'dragstart',mark);kakao.maps.event.addListener(map,'zoom_changed',zoom);kakao.maps.event.addListener(map,'idle',idle);
+  window.__preMap={map,early:true,moved:()=>moved,clear(){kakao.maps.event.removeListener(map,'dragstart',mark);kakao.maps.event.removeListener(map,'zoom_changed',zoom);kakao.maps.event.removeListener(map,'idle',idle);}};
+ }).catch(()=>{});
+}
+if(document.getElementById('map'))start();else if(document.readyState==='loading'){const obs=new MutationObserver(()=>{if(document.getElementById('map')){obs.disconnect();start();}});obs.observe(document.body||document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',()=>{obs.disconnect();start();},{once:true});}
+})();

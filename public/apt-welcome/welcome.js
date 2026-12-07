@@ -1,4 +1,4 @@
-import { enterMap, warmMap, makeMapHandoff } from './enter-map.js?v=3';
+import { enterMap, warmMap, makeMapHandoff } from './enter-map.js?v=4';
 import initialLeaders from './leaders.js';
 
 const bands = {
@@ -311,7 +311,7 @@ for (const link of document.querySelectorAll('[data-enter]')) link.addEventListe
   document.body.dataset.entering = '1';
   try {
     const pin = link.id === 'browse-budget' || link.id === 'go-map' ? pins.find(p => p.cap === currentCap)?.button : null;
-    const handoff = makeMapHandoff(atlas, pin);
+    const handoff = null; // Do not clone the overview SVG on the critical click path.
     await enterMap(href, () => { welcomeActive = false; mapObserver.disconnect(); }, handoff);
   } catch {
     document.cookie = 'aptmap_welcome_seen=1; Max-Age=31536000; Path=/; SameSite=Lax';

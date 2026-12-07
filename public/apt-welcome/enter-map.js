@@ -2,10 +2,11 @@
 // The map retains its own bundles, direct links and normal navigation fallback.
 let shellPromise, warmTimer;
 const warmed=new Set();
-function preloadScript(url){if(warmed.has(url))return;warmed.add(url);const link=document.createElement('link');link.rel='preload';link.as='script';link.href=url;document.head.append(link);}
+function preloadScript(url,priority='auto'){if(warmed.has(url))return;warmed.add(url);const link=document.createElement('link');link.rel='preload';link.as='script';link.fetchPriority=priority;link.href=url;link.onerror=()=>{warmed.delete(url);link.remove();};document.head.append(link);}
+function warmAssets(html,cap){const match=html.match(new RegExp('(?:\\{|,)"?'+Number(cap)+'"?:(\\[[^\\]]+\\])'));if(!match)return;try{for(const file of JSON.parse(match[1]))if(/^apt-assets\/[a-f0-9]+\.js$/.test(file))preloadScript('/'+file,'low');}catch{}}
 export function warmMap(cap){
   if(!shellPromise) shellPromise=fetch('/apt-map-fast.html',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Map shell unavailable');return r.text();}).catch(e=>{shellPromise=null;throw e;});
-  if(cap!=null){clearTimeout(warmTimer);warmTimer=setTimeout(()=>{shellPromise?.then(html=>{const m=html.match(/<link[^>]*rel="preload"[^>]*href="([^"]*maps\/sdk\.js[^\"]*)"/);if(m)preloadScript(m[1].replaceAll('&amp;','&'));preloadScript('/api/apt-first?cap='+encodeURIComponent(cap));}).catch(()=>{});},180);}
+  if(cap!=null){clearTimeout(warmTimer);warmTimer=setTimeout(()=>{shellPromise?.then(html=>{const m=html.match(/<link[^>]*rel="preload"[^>]*href="([^"]*maps\/sdk\.js[^\"]*)"/);if(m)preloadScript(m[1].replaceAll('&amp;','&'));preloadScript('/api/apt-first?cap='+encodeURIComponent(cap),'high');if(!navigator.connection?.saveData)warmAssets(html,cap);}).catch(()=>{});},180);}
   return shellPromise;
 }
 const scriptFrom=(source)=>{
@@ -53,6 +54,7 @@ export async function enterMap(target,leaveWelcome,handoff){
   const url=new URL(target,location.href);
   if(url.origin!==location.origin)throw Error('Map URL must be same origin');
   const html=await warmMap();
+  warmAssets(html,url.searchParams.get('cap')||6);
   const next=new DOMParser().parseFromString(html,'text/html');
   const bodyScripts=[...next.body.querySelectorAll('script')],headScripts=[...next.head.querySelectorAll('script')];
   const boot=bodyScripts.find(s=>s.textContent.includes('document.write')&&s.textContent.includes('__APT_LOAD_START'));
@@ -69,7 +71,8 @@ export async function enterMap(target,leaveWelcome,handoff){
   addEventListener('popstate',e=>{if(e.state?.aptWelcome){e.stopImmediatePropagation();location.reload();}},true);
   document.cookie='aptmap_welcome_seen=1; Max-Age=31536000; Path=/; SameSite=Lax';
   document.body.removeAttribute('data-entering');
-  document.head.replaceChildren(...(link?[link]:[]),...copiedHead);
+  const inFlight=[...document.head.querySelectorAll('link[rel="preload"][as="script"]')].filter(n=>!copiedHead.some(c=>c.tagName==='LINK'&&c.getAttribute('href')===n.getAttribute('href')));
+  document.head.replaceChildren(...(link?[link]:[]),...copiedHead,...inFlight);
   document.documentElement.removeAttribute('class');
   document.body.replaceChildren(...next.body.childNodes);
   if(handoff){document.body.append(handoff.overlay);const {artwork,x,y,w,h,active}=handoff;artwork.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(active?(w/2-x):0)+'px,'+(active?(h*.45-y):0)+'px) scale('+(active?1.65:1.08)+')'}],{duration:180,easing:'ease-out',fill:'forwards'});}
