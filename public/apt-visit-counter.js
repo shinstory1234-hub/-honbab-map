@@ -113,3 +113,7 @@ dispatchEvent(new Event('resize'));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+
+window.aptPinFit=function(o,r,placed,H,level,selected){o.mode='';const fit=t=>!placed.some(q=>t[0]<q[2]&&t[2]>q[0]&&t[1]<q[3]&&t[3]>q[1]);if(selected||fit(r))return true;if(level>5)return false;const y=r[3]+12,t=[r[0],y,r[2],y+r[3]-r[1]];if(t[3]<=H&&fit(t)){r.splice(0,4,...t);o.mode='below';}else{r.splice(0,4,0,0,0,0);o.mode='dot';}return true;};
+window.aptPinMode=o=>{o.el.classList.toggle('below',o.mode==='below');o.el.classList.toggle('dot',o.mode==='dot');};
+window.aptMapCount=(n,m,q)=>(q?'파란색=검색 단지 · ':'')+`지도 범위 ${n}개 단지`+(m<n?` · ${m}개 표시`:'');

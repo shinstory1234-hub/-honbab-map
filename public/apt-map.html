@@ -1930,13 +1930,9 @@ function renderMap(){
         if(o.i!==state.sel)cand++;
         if(o.i===state.sel||((!far||cand<=300)&&shownN<400)){
           const r=[p.x-pw/2,p.y-ph-6,p.x+pw/2,p.y-6];
-          const fit=t=>!placed.some(q=>t[0]<q[2]&&t[2]>q[0]&&t[1]<q[3]&&t[3]>q[1]);
-          let mode='';
-          if(o.i!==state.sel&&!fit(r)){
-            if(!far&&map.getLevel()<=5){const t=[r[0],p.y+6,r[2],p.y+ph+6];if(t[3]<=H&&fit(t)){r[1]=t[1];r[3]=t[3];mode='below';}else mode='dot';}
-            else mode='hide';
+          if(window.aptPinFit?.(o,r,placed,H,map.getLevel(),o.i===state.sel)??(o.i===state.sel||!placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))){
+            placed.push(r);on=true;shownN++;visibleComplexes.add(key);
           }
-          if(mode!=='hide'){if(mode!=='dot')placed.push(r);o.mode=mode;on=true;shownN++;visibleComplexes.add(key);}
         }
       }
     }
@@ -1945,15 +1941,14 @@ function renderMap(){
     if(on){
       o.el.classList.toggle('sel',o.i===state.sel);
       o.el.classList.toggle('match',highlights.has(o.i)&&o.i!==state.sel);
-      o.el.classList.toggle('far',far);o.el.classList.toggle('below',o.mode==='below');o.el.classList.toggle('dot',o.mode==='dot');
+      o.el.classList.toggle('far',far);window.aptPinMode?.(o);
     }
   });
   const c=$('#mapcount'); if(c){
     const inV=new Set(pins.filter(o=>{ if(!visible(D[o.i],false)) return false;
       const p=proj.containerPointFromCoords(D[o.i]._pos); return p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H;
     }).map(o=>complexRankKey(D[o.i]))).size;
-    const searched=query&&D.some(d=>textMatches(d,query))?'파란색=검색 단지 · ':'';
-    c.textContent=searched+(shownN<inV?`지도 범위 ${inV}개 단지 · ${shownN}개 표시`:`지도 범위 ${inV}개 단지`);
+    c.textContent=window.aptMapCount?.(inV,shownN,query&&D.some(d=>textMatches(d,query)))??`지도 범위 ${inV}개 단지`;
   }
 }
 let listScrollY=0, pinTapAt=0;
