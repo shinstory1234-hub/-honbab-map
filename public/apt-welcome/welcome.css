@@ -31,8 +31,8 @@ button { font: inherit; color: inherit; cursor: pointer }
     linear-gradient(180deg, #0a1014b8 0%, #0b111426 35%, transparent 64%, #0a0f11e8 100%),
     linear-gradient(90deg, #0a1012e8 0%, #0a1012b0 31%, #0c13162b 59%, #11171a18 100%);
 }
-.places { position: absolute; inset: 0 }
-.place, .marker { position: absolute; transition: left var(--camera), top var(--camera), opacity 350ms ease; white-space: nowrap }
+.places, .pins { position: absolute; inset: 0 }
+.place, .pin { position: absolute; transition: left var(--camera), top var(--camera), opacity 350ms ease; white-space: nowrap }
 .place {
   display: flex; align-items: center; gap: 7px;
   transform: translate(-3px,-50%);
@@ -42,14 +42,28 @@ button { font: inherit; color: inherit; cursor: pointer }
 .place::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #efeee1a8 }
 .place.feature { font-size: 15px; font-weight: 710; color: var(--paper) }
 .place.feature::before { width: 7px; height: 7px; margin-left: -1px; background: #f1e2c7; border: 1px solid #514c41 }
-.marker { width: 11px; height: 11px; border: 2px solid var(--paper); background: #30372d; transform: translate(-50%,-50%); border-radius: 50%; box-shadow: 0 0 0 2px #30372d87; z-index: 1 }
-.marker::before { content: ""; position: absolute; height: 18px; width: 1px; background: #f6f2eab0; left: 3px; bottom: 10px }
-.marker span {
-  position: absolute; left: 4px; bottom: 26px;
-  transform: translateX(-50%);
-  border-radius: 4px; background: #f6f2eaf0; color: #19201d;
-  padding: 5px 9px; font-size: 13px; font-weight: 730; letter-spacing: -.025em;
+.pin {
+  width: 38px; height: 44px; border: 0; padding: 0; background: transparent;
+  transform: translate(-50%, -32px);
+  pointer-events: none;
 }
+.pin::before, .pin::after, .pin span { position: absolute; left: 50% }
+.pin::before, .pin span { pointer-events: auto }
+.pin::before {
+  content: ""; top: 32px; width: 8px; height: 8px;
+  border: 1px solid #f6f2eae0; border-radius: 50%; background: #19221c;
+  box-shadow: 0 0 0 2px #131b17a0; transform: translate(-50%, -50%);
+}
+.pin::after { content: ""; top: 23px; width: 1px; height: 6px; background: #f6f2ea90 }
+.pin span {
+  top: 0; transform: translateX(-50%); display: grid; min-height: 24px; align-content: center;
+  border: 1px solid #f6f2ea54; border-radius: 4px; padding: 3px 5px;
+  background: #17211bea; color: #f3efe3; font-size: 12px; font-weight: 670; line-height: 1.1;
+}
+.pin:hover, .pin:focus-visible, .pin[aria-pressed="true"] { z-index: 1 }
+.pin:hover span, .pin:focus-visible span, .pin[aria-pressed="true"] span { background: var(--paper); color: #19201d }
+.pin[aria-pressed="true"]::before { width: 12px; height: 12px; border: 2px solid var(--paper) }
+.pin[aria-pressed="true"] span { top: 0; padding: 4px 8px; font-weight: 760 }
 .masthead, .screen, .credit { position: relative; z-index: 2 }
 .masthead {
   display: flex; align-items: center; justify-content: space-between;
@@ -69,6 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer }
 h1 { margin: 0; font-size: clamp(62px, 7.3vw, 108px); font-weight: 770; line-height: 1.02; letter-spacing: -.078em; word-break: keep-all }
 h1 span { display: block }
 h1 span + span { margin-top: 3px }
+h1 .address { font-size: .79em; line-height: 1.13 }
 .intro p { margin: 19px 0 0; color: var(--secondary); font-size: clamp(15px,1.3vw,18px); font-weight: 510; line-height: 1.45; word-break: keep-all }
 .controls { margin-top: 140px; width: min(100%, 540px); pointer-events: auto }
 .budget-title { display: block; color: var(--secondary); font-size: 13px; margin-bottom: 7px }
@@ -122,7 +137,6 @@ h1 span + span { margin-top: 3px }
   }
   .place { font-size: 11px }
   .place.feature { font-size: 12px }
-  .marker span { font-size: 12px }
   .controls { margin-top: clamp(140px, 27svh, 250px) }
   .budget-title { font-size: 12px; margin-bottom: 5px }
   .budgets button { font-size: clamp(12px, 3.65vw, 15px); min-height: 43px }
@@ -135,10 +149,10 @@ h1 span + span { margin-top: 3px }
 }
 @media (max-height: 710px) and (max-width: 760px) {
   .screen { padding-top: 28px }
-  .controls { margin-top: 124px }
+  .controls { margin-top: 164px }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene, .place, .marker, .budgets button { transition: none }
+  .scene, .place, .pin, .budgets button { transition: none }
   .result { animation: none }
 }
-.atlas:not([data-ready]) .scene, .atlas:not([data-ready]) .place { transition: none }
+.atlas:not([data-ready]) :is(.scene, .place, .pin) { transition: none }

@@ -35,6 +35,7 @@ const cachedLeader = unstable_cache(async cap => {
   const [geo, live] = await inputs(cap);
   return previewHTML(path.join(process.cwd(), 'public'), cap, { geo, live, withLeader: true });
 }, ['apt-welcome-leader-v1', VER], { revalidate: 300 });
+const leaderCache = { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' };
 
 async function searchBands(query, cap) {
   const term = query.replace(/\s+/g, '').toLocaleLowerCase();
@@ -60,15 +61,22 @@ async function searchBands(query, cap) {
 export async function GET(request) {
   const params = new URL(request.url).searchParams;
   const cap = Number(params.get('cap')) || 6;
-  if (process.env.VERCEL_ENV !== 'production' && params.get('lead') === '1') {
-    if (!CAPS.has(cap)) return Response.json({ leader: null }, { status: 400 });
+  const lead = params.get('lead');
+  if (process.env.VERCEL_ENV !== 'production' && (lead === '1' || lead === 'all')) {
+    if (lead === '1' && !CAPS.has(cap)) return Response.json({ leader: null }, { status: 400 });
     const limited = limitRequest(request, 'welcome', 30);
     if (limited) return limited;
+    if (lead === 'all') {
+      const results = await Promise.allSettled([...CAPS].map(band => cachedLeader(band)));
+      const leaders = results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
+      return Response.json({ leaders }, {
+        status: leaders.length ? 200 : 503,
+        headers: leaders.length === CAPS.size ? leaderCache : { 'Cache-Control': 'no-store' },
+      });
+    }
     try {
       const leader = await cachedLeader(cap);
-      if (leader) return Response.json({ leader }, {
-        headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' },
-      });
+      if (leader) return Response.json({ leader }, { headers: leaderCache });
     } catch (error) {
       console.error('Apartment welcome recommendation unavailable', cap, error.message);
     }
