@@ -1,8 +1,6 @@
 :root {
   color-scheme: dark;
   --paper: #f6f2ea;
-  --active: #edd8ac;
-  --ink: #1d221a;
   --secondary: #c4c8c2;
   --night: #101717;
   --camera: 850ms cubic-bezier(.19,.72,.25,1);
@@ -63,20 +61,16 @@ button { font: inherit; color: inherit; cursor: pointer }
   background: #17211bea; color: #f3efe3; font-size: 12px; font-weight: 670; line-height: 1.1;
 }
 .pin:hover, .pin:focus-visible, .pin[aria-pressed="true"] { z-index: 1 }
-.pin:hover span, .pin:focus-visible span { background: var(--paper); color: var(--ink) }
+.pin:hover span, .pin:focus-visible span, .pin[aria-pressed="true"] span { background: var(--paper); color: #19201d }
 .pin[aria-pressed="true"]::before {
-  width: 12px; height: 12px; border: 2px solid var(--active);
+  width: 12px; height: 12px; border: 2px solid var(--paper);
   animation: pin-activate 680ms ease-out;
 }
 @keyframes pin-activate {
-  from { box-shadow: 0 0 0 1px #edd8ac9c }
-  to { box-shadow: 0 0 0 11px #edd8ac00 }
+  from { box-shadow: 0 0 0 1px #f6f2ea9c }
+  to { box-shadow: 0 0 0 11px #f6f2ea00 }
 }
-.pin[aria-pressed="true"]::after { background: var(--active) }
-.pin[aria-pressed="true"] span {
-  padding: 4px 8px; border-color: var(--active); background: var(--active); color: var(--ink);
-  font-weight: 760;
-}
+.pin[aria-pressed="true"] span { top: 0; padding: 4px 8px; font-weight: 760 }
 .masthead, .screen, .credit { position: relative; z-index: 2 }
 .masthead {
   display: flex; align-items: center; justify-content: space-between;
@@ -96,50 +90,43 @@ button { font: inherit; color: inherit; cursor: pointer }
 }
 .intro { max-width: min(760px, 66vw); align-self: flex-start }
 h1 { margin: 0; font-size: clamp(62px, 7.3vw, 108px); font-weight: 770; line-height: 1.02; letter-spacing: -.078em; word-break: keep-all }
-h1 > span { display: block }
-h1 > span + span { margin-top: 3px }
-h1 .budget-amount { color: var(--active); font-weight: inherit }
+h1 span { display: block }
+h1 span + span { margin-top: 3px }
 h1 .address { font-size: .79em; line-height: 1.13 }
 .intro p { margin: 19px 0 0; color: var(--secondary); font-size: clamp(15px,1.3vw,18px); font-weight: 510; line-height: 1.45; word-break: keep-all }
 .controls { margin-top: 140px; width: min(100%, 540px); pointer-events: auto }
 .budget-title {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  color: var(--secondary); font-size: 13px; min-height: 24px; margin-bottom: 5px;
+  color: var(--secondary); font-size: 13px; min-height: 24px; margin-bottom: 3px;
 }
 .budget-title a { color: var(--paper); display: inline-flex; align-items: center; gap: 5px; min-height: 24px; font-weight: 630 }
-.budget-title a:hover { color: var(--active); text-decoration: underline; text-underline-offset: 3px }
+.budget-title a:hover { text-decoration: underline; text-underline-offset: 3px }
 .budgets {
   display: grid; grid-template-columns: repeat(6,minmax(0,1fr)) minmax(0,1.1fr);
-  gap: 2px; padding: 3px; border: 1px solid #f6f2ea38; border-radius: 9px;
-  background: #101514e6;
+  border-block: 1px solid #f6f2ea35; padding: 4px 0;
+  background: #101514c4;
 }
 .budgets button {
-  min-width: 0; min-height: 44px; border: 0; border-radius: 5px; padding: 0;
-  font-size: 16px; font-weight: 630; font-variant-numeric: tabular-nums; white-space: nowrap;
-  background: transparent; color: #d6d8d2;
+  min-width: 0; min-height: 43px; border: 0; border-radius: 0; padding: 0;
+  font-size: 16px; font-weight: 630; white-space: nowrap; background: transparent; color: #d6d8d2;
   transition: background 170ms ease, color 170ms ease;
 }
 .budgets button:hover { background: #f5f4eb15; color: var(--paper) }
-.budgets button[aria-pressed="true"] { background: var(--active); color: var(--ink); font-weight: 770 }
-.budgets button:focus-visible { outline-offset: -2px }
-.budgets button[aria-pressed="true"]:focus-visible { outline-color: var(--ink) }
+.budgets button[aria-pressed="true"] { background: var(--paper); color: #171e18; font-weight: 770 }
 .result {
   display: flex; justify-content: space-between; align-items: end; gap: 14px;
-  padding: 15px 0 12px; margin-bottom: 14px; border-top: 1px solid #f6f2ea4f;
+  padding: 15px 0 13px; margin-bottom: 15px; border-top: 1px solid #f6f2ea56;
   text-shadow: 0 2px 12px #0d1717;
 }
 .property { min-width: 0; align-self: end }
-.rank { color: var(--active); font-size: 13px; line-height: 1.2; font-weight: 650 }
-.property h2 {
-  margin: 4px 0 0; font-size: clamp(23px, 2.4vw, 38px); font-weight: 760; line-height: 1.12;
-  letter-spacing: -.059em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
-}
+.rank { color: #e3d5bb; font-size: 13px; line-height: 1.2; font-weight: 650 }
+.property h2 { margin: 4px 0 0; font-size: clamp(24px, 2.4vw, 38px); font-weight: 760; line-height: 1.08; letter-spacing: -.059em; word-break: keep-all; overflow-wrap: anywhere }
 .property p { margin: 6px 0 0; font-size: 13px; line-height: 1.2; color: var(--secondary) }
 .money { flex: none; text-align: right; line-height: 1 }
-.money b { display: block; margin-bottom: 4px; font-size: clamp(25px,3vw,40px); font-weight: 750; letter-spacing: -.064em; font-variant-numeric: tabular-nums }
+.money b { display: block; margin-bottom: 4px; font-size: clamp(25px,3vw,40px); font-weight: 750; letter-spacing: -.064em }
 .money small { display: block; color: var(--secondary); font-size: 11px; line-height: 1.2 }
 .detail { display: inline-block; margin-top: 9px; font-size: 13px; font-weight: 660; text-decoration: underline; text-underline-offset: 4px }
-.result:hover .detail { color: var(--active) }
+.result:hover .detail { color: #e8d2aa }
 .credit {
   color: #d0d1c8; margin: 0 max(56px,calc((100% - 1420px) / 2)) max(14px,env(safe-area-inset-bottom));
   text-align: right; font-size: 10px; font-weight: 480; line-height: 1.35; text-shadow: 0 1px 5px #101717;
@@ -164,17 +151,13 @@ h1 .address { font-size: .79em; line-height: 1.13 }
   .place.feature { font-size: 12px }
   .controls { margin-top: clamp(140px, 27svh, 250px) }
   .budget-title { font-size: 12px }
-  .budgets button { font-size: clamp(11px, 3.65vw, 15px) }
-  .result { gap: 12px; margin-bottom: 8px; padding: 13px 0 5px }
+  .budgets button { font-size: clamp(12px, 3.65vw, 15px); min-height: 43px }
+  .result { margin-bottom: 8px; padding: 13px 0 5px }
   .rank { font-size: 12px }
   .property p { font-size: 12px }
   .credit { text-align: left; margin: 0 20px max(10px,env(safe-area-inset-bottom)); font-size: 9px; line-height: 1.35 }
   .credit span { margin-left: 0; display: block }
   .license { margin-left: 0 }
-}
-@media (max-width: 360px) {
-  .property h2 { font-size: 20px }
-  .result { gap: 8px }
 }
 @media (max-height: 710px) and (max-width: 760px) {
   .screen { padding-top: 28px }
