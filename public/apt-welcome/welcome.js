@@ -8,8 +8,8 @@ const bands = {
 const el = id => document.getElementById(id);
 const atlas = el('atlas');
 const scene = el('scene');
+const comparisonBoundaries = el('comparison-boundaries');
 const districtBoundary = el('district-boundary');
-const riverName = el('river-name');
 const selection = el('selection');
 const headline = el('headline');
 const [headlineBudget, headlineArea] = headline.children;
@@ -28,7 +28,7 @@ const mercator = lat => Math.asinh(Math.tan(lat * Math.PI / 180));
 const mercatorNorth = mercator(north), mercatorSouth = mercator(south);
 const initialCap = Number(new URLSearchParams(location.search).get('budget'));
 let currentCap = leaders.has(initialCap) ? initialCap : null;
-let riverAnchors = [];
+let initialDistricts = {};
 let districts;
 let loadingDistricts = false;
 
@@ -43,24 +43,82 @@ function isPyeongchon(item) {
   return item.cap === 6 && item.name.startsWith('평촌') && item.area.startsWith('안양 동안구');
 }
 
+function districtName(item) {
+  return item.area.trim().split(/\s+/).slice(0, -1).join(' ');
+}
+
 const overview = project(37.50, 126.965);
 const pins = buttons.map(budget => {
   const cap = Number(budget.dataset.cap);
   const button = document.createElement('button');
   const label = document.createElement('span');
+  const amount = document.createElement('span');
+  const area = document.createElement('strong');
+  const leaderLine = document.createElement('span');
   button.type = 'button';
   button.className = 'pin';
   button.dataset.cap = cap;
-  button.append(label);
+  label.className = 'pin-label';
+  amount.className = 'pin-amount';
+  amount.textContent = budget.textContent;
+  leaderLine.className = 'pin-leader';
+  leaderLine.setAttribute('aria-hidden', 'true');
+  label.append(amount, area);
+  button.append(label, leaderLine);
   button.addEventListener('click', () => selectBudget(cap));
   el('pins').append(button);
-  return { cap, button, label, budget };
+  return { cap, button, label, area, leaderLine, budget };
 });
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
 function place(element, x, y) {
   element.style.left = Math.round(x) + 'px';
   element.style.top = Math.round(y) + 'px';
+}
+
+const labelDirections = [[0,-1], [-1,-1], [1,-1], [-1,0], [1,0], [0,1], [-1,1], [1,1]];
+const labelGaps = [12, 23, 37, 54, 75, 100];
+
+function overlap(a, b, margin = 0) {
+  const width = Math.min(a.x + a.width + margin, b.x + b.width) - Math.max(a.x - margin, b.x);
+  const height = Math.min(a.y + a.height + margin, b.y + b.height) - Math.max(a.y - margin, b.y);
+  return Math.max(width, 0) * Math.max(height, 0);
+}
+
+function placePinLabels(points, frame, activeCap) {
+  const anchors = points.map(point => ({ x: point.x - 8, y: point.y - 8, width: 16, height: 16 }));
+  const placed = [];
+  const ordered = [...points].sort((a, b) => Number(b.cap === activeCap) - Number(a.cap === activeCap) || a.y - b.y);
+
+  for (const point of ordered) {
+    const { x, y, label, leaderLine } = point;
+    const { width, height } = label.getBoundingClientRect();
+    let box;
+    let best = Infinity;
+    for (const gap of labelGaps) {
+      for (const [index, [dx, dy]] of labelDirections.entries()) {
+        const rect = {
+          x: clamp(x + dx * (width / 2 + gap) - width / 2, frame.left, frame.right - width),
+          y: clamp(y + dy * (height / 2 + gap) - height / 2, frame.top, frame.bottom - height),
+          width, height,
+        };
+        const labelOverlap = placed.reduce((sum, other) => sum + overlap(rect, other, 5), 0);
+        const pinOverlap = anchors.reduce((sum, anchor) => sum + overlap(rect, anchor, 2), 0);
+        const distance = Math.hypot(rect.x + width / 2 - x, rect.y + height / 2 - y);
+        const score = 70 * labelOverlap + 90 * pinOverlap + distance + index * 2;
+        if (score < best) {
+          best = score;
+          box = rect;
+        }
+      }
+    }
+    placed.push(box);
+    place(label, box.x - x, box.y - y);
+    const endX = clamp(x, box.x + 2, box.x + width - 2) - x;
+    const endY = clamp(y, box.y + 2, box.y + height - 2) - y;
+    leaderLine.style.width = Math.hypot(endX, endY) + 'px';
+    leaderLine.style.transform = 'rotate(' + Math.atan2(endY, endX) + 'rad)';
+  }
 }
 
 function renderMap() {
@@ -98,26 +156,27 @@ function renderMap() {
   scene.style.width = imageWidth + 'px';
   scene.style.height = imageHeight + 'px';
   scene.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')';
-  const pinPositions = [];
-  for (const point of points) {
-    const { button, cap, item, label, x, y } = point;
+  const displayed = points.map(point => {
+    const { button, cap, item, area, x, y } = point;
     const selected = point === active;
-    const screenX = left + x * scale;
-    const screenY = top + y * scale;
+    const screenX = Math.round(left + x * scale);
+    const screenY = Math.round(top + y * scale);
     place(button, screenX, screenY);
-    pinPositions.push([screenX, screenY]);
     button.setAttribute('aria-pressed', String(selected));
     button.setAttribute('aria-label', bands[cap][1] + ' 1위 ' + item.name + ' · ' + item.area);
-    label.textContent = selected ? (isPyeongchon(item) ? '평촌' : item.area.trim().split(/\s+/).at(-1)) : (cap === 35 ? '30억+' : bands[cap][0]);
-  }
-  const area = active?.item.area.trim().split(/\s+/).slice(0, -1).join(' ');
-  districtBoundary.setAttribute('d', districts?.[area] ?? '');
-  const riverAnchor = riverAnchors
-    .map(([x, y]) => [left + x * scale, top + y * scale])
-    .find(([x, y]) => x > xStart && x < xEnd && y > yStart && y < yEnd &&
-      pinPositions.every(([pinX, pinY]) => Math.abs(pinX - x) > 43 || Math.abs(pinY - y) > 41));
-  riverName.hidden = !riverAnchor;
-  if (riverAnchor) place(riverName, ...riverAnchor);
+    area.textContent = isPyeongchon(item) ? '평촌' : item.area.trim().split(/\s+/).at(-1);
+    return { ...point, x: screenX, y: screenY };
+  });
+  placePinLabels(displayed, {
+    left: mobile.matches ? 15 : Math.max(20, xStart - 50),
+    right: width - (mobile.matches ? 15 : 24),
+    top: mobile.matches ? yStart - 33 : height * .18,
+    bottom: mobile.matches ? yEnd : height * .88,
+  }, currentCap);
+  const paths = districts || initialDistricts;
+  districtBoundary.setAttribute('d', active ? paths[districtName(active.item)] || '' : '');
+  const mappedAreas = new Set(points.map(point => districtName(point.item)));
+  comparisonBoundaries.setAttribute('d', active ? '' : [...mappedAreas].map(area => paths[area] || '').join(''));
 }
 
 async function loadDistricts() {
@@ -154,7 +213,7 @@ function renderSelection() {
     el('as-of').textContent = item.asOf ? '추정 시세 · ' + item.asOf.slice(5).replace('-', '.') + ' 기준' : '추정 시세';
     el('go-map').href = budgetUrl + '#' + encodeURIComponent(item.key);
     browse.href = budgetUrl;
-    loadDistricts();
+    if (!initialDistricts[districtName(item)]) loadDistricts();
   } else {
     headlineBudget.textContent = initialHeadline[0];
     headlineArea.textContent = initialHeadline[1];
@@ -207,12 +266,15 @@ for (const link of document.querySelectorAll('[data-enter]')) link.addEventListe
 new ResizeObserver(renderMap).observe(atlas);
 renderSelection();
 requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
-fetch('/apt-welcome/river.json')
+fetch('/apt-welcome/overview-map.json')
   .then(response => response.ok ? response.json() : null)
   .then(data => {
     if (!data) return;
-    riverAnchors = data.anchors;
-    el('river-line').setAttribute('d', data.path);
+    initialDistricts = data.districts;
+    el('map-land').setAttribute('d', data.land);
+    el('map-seoul').setAttribute('d', data.seoul);
+    el('municipal-boundaries').setAttribute('d', data.municipalities);
+    el('river-line').setAttribute('d', data.river);
     renderMap();
   })
   .catch(() => {});
