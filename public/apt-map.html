@@ -339,7 +339,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
 </header>
-<script src="/apt-visit-counter.js?v=atlas2" async></script>
+<script src="/apt-visit-counter.js?v=atlas3" async></script>
 <main>
   <div class="mapwrap"><button type="button" id="apt2MapLazy" style="position:absolute;z-index:5;right:12px;top:147px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 11px;border-radius:5px;font-size:13px;font-weight:740">지도 도구</button><button type="button" id="ap1xMapLazy" style="position:absolute;z-index:6;right:12px;top:104px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:13px;font-weight:750">호재 지도</button><div id="mapcount" class="mapcount"></div><div id="map"></div><div id="keymsg"></div></div>
   <aside id="sheet">
@@ -1909,7 +1909,7 @@ let shownN=0;
 function renderMap(){
   if(!map) return;
   const proj=map.getProjection(), W=$('#map').clientWidth, H=$('#map').clientHeight, placed=[];
-  const far=map.getLevel()>8, pw=far?76:106, ph=far?27:34;
+  const far=map.getLevel()>8, pw=far?96:128, ph=far?30:42;
   const query=(state.q||'').trim().toLocaleLowerCase();
   const highlights=new Set(query?pins.filter(o=>textMatches(D[o.i],query)).map(o=>o.i):[]);
   // 검색한 단지는 먼저 배치하고 파란색으로 표시하지만, 다른 단지 핀을 숨기지는 않는다.
@@ -1996,14 +1996,14 @@ function select(i,fromList,noPush){
   }
 }
 function pinHTML(d){ return `<div><span class="sc">${d.rank.toLocaleString()}위</span><span><b>${short(cashOf(d))}</b><small>${esc(d.s)}</small></span></div>`; }
-function updatePins(){ sortedPins=null;pins.forEach(o=>{ if(!o.el) return; const d=D[o.i]; o.el.style.setProperty('--chip',d.tier.c); o.el.innerHTML=pinHTML(d); o.el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');o.ov.setZIndex(d.score); }); }
+function updatePins(){ sortedPins=null;pins.forEach(o=>{ if(!o.el) return; const d=D[o.i]; o.el.style.setProperty('--chip',d.tier.c); o.el.innerHTML=pinHTML(d); o.el.dataset.rankBand=d.rank<=30?'top':d.rank<=150?'upper':'other'; o.el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');o.ov.setZIndex(d.score); }); }
 // 수천 개의 숨겨진 지도 DOM을 미리 만들지 않고 화면에 표시될 때 생성한다.
 function addPin(i){ const o={i,ov:null,el:null,on:false}; pins.push(o); pinOf.set(i,o); sortedPins=null; }
 function materializePin(o){ const i=o.i;
   const d=D[i], el=document.createElement('div');
   el.className='mk'; el.style.setProperty('--chip',d.tier.c);
   el.setAttribute('role','button');el.tabIndex=0;
-  el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');
+  el.dataset.rankBand=d.rank<=30?'top':d.rank<=150?'upper':'other'; el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');
   el.innerHTML=pinHTML(d);
   // 2026.11.15: 핀 위에서 끌어도 지도가 움직이게(clickable:false) — 대신 끌다 놓은 건 탭으로 보지 않음
   let px=0,py=0; el.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;});
