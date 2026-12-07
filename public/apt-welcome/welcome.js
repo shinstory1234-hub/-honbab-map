@@ -1,4 +1,4 @@
-import { enterMap, warmMap, makeMapHandoff } from './enter-map.js?v=2';
+import { enterMap, warmMap, makeMapHandoff } from './enter-map.js?v=3';
 import initialLeaders from './leaders.js';
 
 const bands = {
@@ -280,7 +280,7 @@ function selectBudget(cap) {
   if (!welcomeActive || entering) return;
   if (currentCap === cap) return;
   currentCap = cap;
-  if (cap !== null) warmMap().catch(() => {});
+  if (cap !== null) warmMap(cap).catch(() => {});
   const url = new URL(location.href);
   url.searchParams.set('welcome', '1');
   if (cap === null) url.searchParams.delete('budget');
@@ -320,6 +320,8 @@ for (const link of document.querySelectorAll('[data-enter]')) link.addEventListe
 });
 document.fonts.ready.then(renderMap);
 renderSelection();
+if(currentCap!==null)warmMap(currentCap).catch(()=>{});
+else if('requestIdleCallback' in window)requestIdleCallback(()=>warmMap().catch(()=>{}),{timeout:1800});
 requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
 fetch('/apt-welcome/overview-map.json')
   .then(response => response.ok ? response.json() : null)

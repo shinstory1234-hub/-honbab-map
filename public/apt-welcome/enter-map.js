@@ -1,8 +1,11 @@
 // Progressive, same-document entry into the existing map engine.
 // The map retains its own bundles, direct links and normal navigation fallback.
-let shellPromise;
-export function warmMap(){
+let shellPromise, warmTimer;
+const warmed=new Set();
+function preloadScript(url){if(warmed.has(url))return;warmed.add(url);const link=document.createElement('link');link.rel='preload';link.as='script';link.href=url;document.head.append(link);}
+export function warmMap(cap){
   if(!shellPromise) shellPromise=fetch('/apt-map-fast.html',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Map shell unavailable');return r.text();}).catch(e=>{shellPromise=null;throw e;});
+  if(cap!=null){clearTimeout(warmTimer);warmTimer=setTimeout(()=>{shellPromise?.then(html=>{const m=html.match(/<link[^>]*rel="preload"[^>]*href="([^"]*maps\/sdk\.js[^\"]*)"/);if(m)preloadScript(m[1].replaceAll('&amp;','&'));preloadScript('/api/apt-first?cap='+encodeURIComponent(cap));}).catch(()=>{});},180);}
   return shellPromise;
 }
 const scriptFrom=(source)=>{
@@ -43,11 +46,8 @@ export function makeMapHandoff(atlas, pin){
 function revealMap(handoff){
   if(!handoff)return;
   const {overlay}=handoff;
-  let done=false,frame=0,timer;
-  const finish=()=>{if(done)return;done=true;cancelAnimationFrame(frame);clearTimeout(timer);overlay.animate([{opacity:1},{opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>overlay.remove());};
-  const check=()=>{if(done)return;const map=document.getElementById('map');if(document.body.dataset.aptReadyMs&&window.__aptEngineMap&&map?.querySelector('img')){finish();return;}frame=requestAnimationFrame(check);};
-  // Never cover a slow connection or an error indefinitely.
-  timer=setTimeout(finish,2300);frame=requestAnimationFrame(check);
+  // A transition is decoration, never a readiness gate. Reveal the real shell immediately.
+  overlay.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>overlay.remove());
 }
 export async function enterMap(target,leaveWelcome,handoff){
   const url=new URL(target,location.href);
@@ -72,7 +72,7 @@ export async function enterMap(target,leaveWelcome,handoff){
   document.head.replaceChildren(...(link?[link]:[]),...copiedHead);
   document.documentElement.removeAttribute('class');
   document.body.replaceChildren(...next.body.childNodes);
-  if(handoff){document.body.append(handoff.overlay);const {artwork,x,y,w,h,active}=handoff;artwork.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(active?(w/2-x):0)+'px,'+(active?(h*.45-y):0)+'px) scale('+(active?1.65:1.08)+')'}],{duration:390,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});}
+  if(handoff){document.body.append(handoff.overlay);const {artwork,x,y,w,h,active}=handoff;artwork.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(active?(w/2-x):0)+'px,'+(active?(h*.45-y):0)+'px) scale('+(active?1.65:1.08)+')'}],{duration:180,easing:'ease-out',fill:'forwards'});}
   window.scrollTo(0,0);
   const queued=[];
   for(const source of scripts){
