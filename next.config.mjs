@@ -7,21 +7,22 @@ const MAIN = 'aptmap-kr.vercel.app'   // 대표 주소(2026.11.3, 사이트 이�
 const SERVE = [MAIN, 'undervalued-map.vercel.app']
 const WELCOME_HOST = '(?:aptmap-(?:market|onboard|compare)-preview\\.vercel\\.app|[^.]+-shinstory1234-hubs-projects\\.vercel\\.app|localhost|127\\.0\\.0\\.1)';
 const previewHost = { type: 'host', value: WELCOME_HOST };
-const welcomeRules = process.env.VERCEL_ENV === 'production' ? [] : [
-  { source: '/', has: [previewHost, { type: 'query', key: 'welcome', value: '1' }], destination: '/apt-welcome/index.html' },
-  { source: '/', has: [previewHost], missing: [
+const welcomeHost = process.env.VERCEL_ENV === 'production' ? { type: 'host', value: 'aptmap-kr.vercel.app' } : previewHost;
+const welcomeRules = [
+  { source: '/', has: [welcomeHost, { type: 'query', key: 'welcome', value: '1' }], destination: '/apt-welcome/index.html' },
+  { source: '/', has: [welcomeHost], missing: [
     { type: 'cookie', key: 'aptmap_welcome_seen', value: '1' },
     { type: 'query', key: 'map' }, { type: 'query', key: 'cap' },
     { type: 'query', key: 'q' }, { type: 'query', key: 'vlat' },
   ], destination: '/apt-welcome/index.html' },
-  { source: '/', has: [previewHost], destination: '/apt-map-fast.html' },
+  { source: '/', has: [welcomeHost], destination: '/apt-map-fast.html' },
 ];
 
 function scriptHashes() {
   const sha = value => "'sha256-" + createHash('sha256').update(value).digest('base64') + "'";
   const handlers = [sha("this.media='all'")];
   const scripts = new Set();
-  for (const file of ['apt-map.html', 'apt-map-fast.html']) {
+  for (const file of ['apt-map.html', 'apt-map-fast.html', 'apt-welcome/index.html']) {
     if (!fs.existsSync('public/' + file)) continue;
     const html = fs.readFileSync('public/' + file, 'utf8');
     for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) scripts.add(sha(match[1]));
@@ -63,7 +64,7 @@ const nextConfig = {
   async headers() {
     return [
       ...(!welcomeRules.length ? [] : [{
-        source: '/', has: [previewHost],
+        source: '/', has: [welcomeHost],
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'Vary', value: 'Cookie' }],
       }]),
       { source: '/apt-assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
