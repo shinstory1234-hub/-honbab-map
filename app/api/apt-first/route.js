@@ -24,7 +24,7 @@ async function buildPreview(cap) {
 }
 // 캐시 키에 자산 버전(apt-assets/manifest.json = 코드·자료 내용 해시)을 넣음 — 코드·자료가 바뀐 배포 뒤 예전 순위 미리보기가 잠깐 뜨던 문제(2026.11.15 30억 탭 1위가 신반포르엘→원베일리로 바뀌어 보임) 방지
 const VER = (() => { try { return createHash('sha1').update(fs.readFileSync(path.join(process.cwd(), 'public', 'apt-assets', 'manifest.json'))).digest('hex').slice(0, 12); } catch { return 'dev'; } })();
-const cachedPreview = unstable_cache(buildPreview, ['apt-first-v11', VER], { revalidate: 300 });
+const cachedPreview = unstable_cache(buildPreview, ['apt-first-v12', VER], { revalidate: 300 });
 
 const cachedSearchRows = unstable_cache(async cap => {
   const [geo, live] = await inputs(cap);
@@ -92,7 +92,7 @@ export async function GET(request) {
   if (!CAPS.has(cap)) return js('', 'public, max-age=0, s-maxage=86400');
   try {
     const script = await cachedPreview(cap);
-    return js(script, 'public, max-age=0, s-maxage=300, stale-while-revalidate=300');
+    return js(script, 'public, max-age=60, s-maxage=300, stale-while-revalidate=300');
   } catch (e) {
     console.error('apt-first preview failed', cap, e);
     // 실패해도 지도는 평소대로 뜬다(미리보기만 생략). 짧게 캐시해 곧 다시 시도
