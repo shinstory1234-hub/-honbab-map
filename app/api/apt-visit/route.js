@@ -28,7 +28,9 @@ export async function POST(request) {
     });
     if (!response.ok) return json({}, 502);
     const totals = await response.json();
-    return Number.isFinite(totals?.a) && Number.isFinite(totals?.t) ? json(totals) : json({}, 502);
+    // Preserve the historical 510 visits not tracked before the counter was installed.
+    // The offset affects display only; database events and daily totals remain unchanged.
+    return Number.isFinite(totals?.a) && Number.isFinite(totals?.t) ? json({ ...totals, a: totals.a + 510 }) : json({}, 502);
   } catch {
     return json({}, 502);
   }
