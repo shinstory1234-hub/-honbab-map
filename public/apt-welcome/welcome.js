@@ -5,12 +5,6 @@ const bands = {
   20: ['20억', '15~20억'], 25: ['25억', '20~25억'], 30: ['30억', '25~30억'],
   35: ['30억 이상', '30억 이상'],
 };
-const cities = [
-  ['인천', 37.457, 126.661], ['고양', 37.662, 126.814],
-  ['서울', 37.565, 126.988], ['평촌', 37.387, 126.962, true],
-  ['성남', 37.426, 127.129], ['수원', 37.282, 127.021],
-  ['하남', 37.548, 127.215],
-];
 const el = id => document.getElementById(id);
 const atlas = el('atlas');
 const scene = el('scene');
@@ -45,13 +39,6 @@ function isPyeongchon(item) {
 }
 
 const overview = project(37.50, 126.965);
-const labels = cities.map(([name, lat, lng, featured]) => {
-  const label = document.createElement('span');
-  label.className = featured ? 'place feature' : 'place';
-  label.textContent = name;
-  el('places').append(label);
-  return { label, ...project(lat, lng) };
-});
 const pins = buttons.map(budget => {
   const cap = Number(budget.dataset.cap);
   const button = document.createElement('button');
@@ -113,13 +100,6 @@ function renderMap() {
     button.setAttribute('aria-pressed', String(selected));
     button.setAttribute('aria-label', bands[cap][1] + ' 1위 ' + item.name + ' · ' + item.area);
     label.textContent = selected ? (isPyeongchon(item) ? '평촌' : item.area.trim().split(/\s+/).at(-1)) : (cap === 35 ? '30억+' : bands[cap][0]);
-  }
-  for (const point of labels) {
-    const x = left + point.x * scale, y = top + point.y * scale;
-    place(point.label, x, y);
-    const near = points.some(pin => Math.abs(point.x - pin.x) * scale < 66 && Math.abs(point.y - pin.y) * scale < 43);
-    const underText = mobile.matches ? y < height * .32 || y > height * .72 : x < width * .34;
-    point.label.style.opacity = near || underText ? 0 : 1;
   }
 }
 
