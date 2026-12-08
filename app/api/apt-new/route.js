@@ -29,17 +29,16 @@ export async function GET(req){
  const seeds=seedMatches(q);
  // The documented launch inventory remains searchable even before K-apt registers it.
  // Avoid a national fan-out for a known exact seed; never fabricate a current price.
- if(seeds.length)return Response.json({results:seeds,partial:false},{headers:{'Cache-Control':'public, max-age=60, s-maxage=300'}});
+ if(seeds.some(s=>q.replace(/\s/g,'').includes('메디알레')||s.aliases.includes(q.replace(/\s/g,''))))return Response.json({results:seeds,partial:false},{headers:{'Cache-Control':'public, max-age=60, s-maxage=300'}});
  const start=Date.now();
  let live=[],partial=false;
- try{live=liveMatches(await loadLiveFeed(true),q);}catch{partial=true;}
- // Matching districts first; if no trades exist yet, scan the official registry.
- const focus=[...new Set(live.map(x=>x.sgg))];
- const order=[...focus,...DISTRICTS.filter(x=>!focus.includes(x))];
- const found=await batch(order,async sgg=>listMatches(await list(sgg),sgg,q),start+28000,12);
+ const liveJob=loadLiveFeed(true).then(f=>{live=liveMatches(f,q);}).catch(()=>{partial=true;});
+ // Registry discovery and existing price lookup run concurrently, off the main loading path.
+ const found=await batch(DISTRICTS,async sgg=>listMatches(await list(sgg),sgg,q),start+28000,12);
+ await liveJob;
  partial||=found.partial;
  const unique=[...new Map(found.out.map(x=>[x.code,x])).values()];
  const details=await batch(unique.slice(0,30),async c=>[verifiedBasic(c,await basic(c.code),live)],start+42000,8);
  partial||=details.partial||unique.length>30;
- return Response.json({results:mergeCandidates(details.out).slice(0,15),partial},{headers:{'Cache-Control':partial?'no-store':'public, max-age=60, s-maxage=300'}});
+ return Response.json({results:mergeCandidates([...details.out,...seeds]).slice(0,15),partial},{headers:{'Cache-Control':partial?'no-store':'public, max-age=60, s-maxage=300'}});
 }

@@ -11,12 +11,12 @@
    if(!out.isConnected)return;
    out.replaceChildren();
    if(!j.results?.length){out.textContent=j.partial?'신규 단지 일부 확인 불가 · 다시 검색해 주세요.':'공식 단지 목록에서도 확인되지 않았습니다.';return;}
-   const title=document.createElement('strong');title.textContent='추가 단지 정보 · 순위 미산정';out.append(title);
+   const title=document.createElement('strong');title.textContent='공식 단지 정보 · 순위 별도';out.append(title);
    for(const r of j.results){
     const row=document.createElement('article');row.style.cssText='padding:10px 0;border-bottom:1px solid var(--border-soft)';
     const h=document.createElement('b');h.textContent=r.name;row.append(h);
     const p=document.createElement('div');p.textContent=[r.area,r.units+'세대',r.year?r.year+'년':null].filter(Boolean).join(' · ');row.append(p);
-    const note=document.createElement('div');note.textContent='매매 시세 및 입지 검증 전 · 추천 순위 보류';row.append(note);
+    const note=document.createElement('div');note.textContent='이 검색 결과는 추천 순위와 별도로 제공됩니다.';row.append(note);
     if(r.prices?.length){const prices=document.createElement('div');prices.textContent='매매 실거래 기반 참고 시세: '+r.prices.slice(0,4).map(x=>x.py+'평 '+fmt(x.price)).join(' / ');row.append(prices);}
     const link=document.createElement('a');if(/^https:\/\//.test(r.sourceUrl||'')){link.href=r.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=r.source;row.append(link);}
     out.append(row);

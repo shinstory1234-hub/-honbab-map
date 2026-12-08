@@ -12,4 +12,5 @@ assert.equal(verifiedBasic(c,{...b,kaptdaCnt:299},live),null);
 assert.equal(verifiedBasic(c,{...b,codeSaleNm:'임대'},live),null);
 assert.equal(verifiedBasic(c,{...b,bjdCode:'1141010100'},live),null);
 assert.equal(mergeCandidates([null,verifiedBasic(c,b,live),verifiedBasic(c,b,live)]).length,1);
+assert.equal(mergeCandidates([verifiedBasic(c,b,live),verifiedBasic(c,{...b,kaptAddr:'서울 은평구 불광동'},live)]).length,2);
 console.log('apt-new discovery checks passed');
