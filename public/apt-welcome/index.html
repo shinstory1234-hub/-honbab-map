@@ -12,8 +12,9 @@
   <link rel="preconnect" href="https://dapi.kakao.com">
   <link rel="preconnect" href="https://t1.daumcdn.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-  <link rel="stylesheet" href="/apt-welcome/welcome.css?v=spa1">
+  <link rel="stylesheet" href="/apt-welcome/welcome.css?v=visits1">
   <script type="module" src="/apt-welcome/welcome.js?v=spa4"></script>
+  <script defer src="/apt-visits.js?v=1"></script>
 </head>
 <body>
   <div class="atlas" id="atlas" role="region" aria-label="수도권 예산별 단지 지도">
@@ -31,7 +32,7 @@
     <div class="pins" id="pins" role="group" aria-label="예산별 1위 단지"></div>
   </div>
   <header class="masthead">
-    <a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24"><span><span style="letter-spacing:-.025em">아파</span>트맵</span></a>
+    <div class="brand-visit"><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24"><span><span style="letter-spacing:-.025em">아파</span>트맵</span></a><span class="welcome-visitors" id="aptVisitors" aria-live="polite">방문자 집계 중</span></div>
     <div class="map-actions">
       <button type="button" class="reset" id="reset-map" hidden>예산 전체 보기</button>
       <a class="skip" href="/?map=1" data-enter>아파트 지도</a>

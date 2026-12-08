@@ -237,3 +237,7 @@ h1 .address { font-size: .79em; line-height: 1.15; word-spacing: .07em }
 body[data-entering] [data-enter]{cursor:progress}
 body[data-entering] .enter-budget{opacity:.75}
 @media(max-width:760px){.enter-budget{min-height:42px;margin-top:9px;font-size:13px}}
+
+.brand-visit{display:flex;align-items:center;gap:14px;min-width:0}
+.welcome-visitors{font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.brand-visit{flex-direction:column;align-items:flex-start;gap:2px}.welcome-visitors{font-size:10px}.map-actions{flex-shrink:0}}
