@@ -1432,7 +1432,7 @@ function renderList(preview=false){
   if((state.sort==='race'||state.sort==='raceAmt')&&!window.RACE) loadDx(()=>APTRACE());
   const sortF=(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[2]; if(state.sort==='rankLow')list.reverse(); else if(sortF) list.sort((a,b)=>sortF(a,b)||a.rank-b.rank);
   let h=`<div class="filters" role="group" aria-label="조건">${['pb','size','age','f'].map(k=>{ const v=state[k]||'all', L=PICKMENU[k], o=L[1]().find(x=>x[0]===v); return `<button type="button" class="sortsel fsel${o&&v!=='all'?' on':''}" data-k="${k}" aria-haspopup="dialog" aria-label="${L[0]}">${(o||L[1]()[0])[1]}</button>`; }).join('')}<button data-f="fav" aria-pressed="${state.f==='fav'}">♥ 관심 단지만</button><button type="button" data-ap1="filter">상세 조건</button><button type="button" data-ap2="filters">거래 조건${window.APT2?.inUse()?' ✓':''}</button><button type="button" data-ap2="saved">관심·최근 본 단지</button><button type="button" data-ap1="open">단지 비교표 0/3</button></div>
-  ${state.q&&!viewport?`<div class="region-mode">‘${esc(state.q)}’ 검색 결과 <button type="button" id="searchReset">검색어 지우기</button>${state.q.length>=2?'<button type="button" id="searchAllCaps">다른 가격대 검색</button>':''}<div id="searchAllResults" aria-live="polite"></div></div>`:''}${viewport?'<div class="region-mode">현재 지도 범위의 단지 <button type="button" id="browseReset">전체 순위 보기</button></div>':''}
+  ${state.q&&!viewport?`<div class="region-mode">‘${esc(state.q)}’ 검색 결과 <button type="button" id="searchReset">검색어 지우기</button>${state.q.length>=2?'<button type="button" id="searchAllCaps">다른 가격대 검색</button>':''}<div id="searchAllResults" aria-live="polite"></div><div id="aptNewResults" aria-live="polite" style="flex-basis:100%"></div></div>`:''}${viewport?'<div class="region-mode">현재 지도 범위의 단지 <button type="button" id="browseReset">전체 순위 보기</button></div>':''}
   <div class="count"><span>${(singleComplex?list.length:new Set(matches.map(complexRankKey)).size).toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div>`;
   list.slice(0,preview?32:state.lim).forEach((d,li)=>{
     h+=`<article class="row"${preview?' data-preview-key="'+esc(d.cxKey+'|'+d.py)+'"':''} data-i="${D.indexOf(d)}" data-s="1">
@@ -1478,6 +1478,16 @@ function renderList(preview=false){
   updateSourceStatus();
   const searchAll=b.querySelector('#searchAllCaps');
   if(searchAll)searchAll.onclick=()=>loadStage2(()=>window.APT2.searchAll(searchAll,state.q));
+  const newResults=b.querySelector('#aptNewResults');
+  if(!preview&&newResults&&state.q.trim().length>=3&&!list.length){
+    const run=()=>window.aptDiscoverNew?.(newResults,state.q);
+    if(window.aptDiscoverNew)run();
+    else{
+      const existing=document.getElementById('aptNewDiscoveryScript');
+      if(existing)existing.addEventListener('load',run,{once:true});
+      else{const script=document.createElement('script');script.id='aptNewDiscoveryScript';script.src='/apt-new-search.js?v=1';script.addEventListener('load',run,{once:true});script.onerror=()=>{script.remove();if(newResults.isConnected)newResults.textContent='신규 단지 조회를 불러오지 못했습니다.';};document.head.append(script);}
+    }
+  }
   const searchReset=b.querySelector('#searchReset'); if(searchReset) searchReset.onclick=()=>clearSearchToMap(false);
   const browseReset=b.querySelector('#browseReset'); if(browseReset) browseReset.onclick=()=>{state.browse=false;render();b.scrollTop=0;syncMapViewUrl();};
   const emptyReset=b.querySelector('#emptyReset');if(emptyReset)emptyReset.onclick=()=>{

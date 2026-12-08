@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { seedMatches, liveMatches, listMatches, verifiedBasic, mergeCandidates } from '../lib/apt-new.mjs';
+assert.equal(seedMatches('메디알레')[0].units,2451);
+assert.equal(seedMatches('대조1구역')[0].sgg,'11380');
+assert.equal(seedMatches('없는단지').length,0);
+const c={sgg:'11380',name:'힐스테이트 테스트',code:'A12345678'};
+const b={kaptName:c.name,bjdCode:'1138010600',kaptdaCnt:'500',kaptAddr:'서울 은평구 대조동',kaptUsedate:'20261031',codeSaleNm:'분양'};
+const live=liveMatches({LIVEP:{'11380|대조동|힐스테이트 테스트':[[24,120000,3,2,'2026-11-01'],[-34,160000,1,1,null]],'11410|대조동|힐스테이트 테스트':[[24,50000,1,1,null]]}},'테스트');
+assert.equal(listMatches([{kaptName:c.name,kaptCode:c.code,bjdCode:'1138010600'}],'11380','테스트').length,1);
+assert.equal(verifiedBasic(c,b,live).prices[0].price,120000);
+assert.equal(verifiedBasic(c,{...b,kaptdaCnt:299},live),null);
+assert.equal(verifiedBasic(c,{...b,codeSaleNm:'임대'},live),null);
+assert.equal(verifiedBasic(c,{...b,bjdCode:'1141010100'},live),null);
+assert.equal(mergeCandidates([null,verifiedBasic(c,b,live),verifiedBasic(c,b,live)]).length,1);
+console.log('apt-new discovery checks passed');
