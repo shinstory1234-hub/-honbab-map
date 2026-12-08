@@ -243,14 +243,8 @@ function renderSelection() {
     el('property-price').textContent = (item.price / 10_000).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억';
     el('as-of').textContent = item.asOf ? '추정 시세 · ' + item.asOf.slice(5).replace('-', '.') + ' 기준' : '추정 시세';
     el('go-map').href = budgetUrl + '#' + encodeURIComponent(item.key);
-    const browseUrl = new URL(budgetUrl, location.origin);
-    if (Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
-      browseUrl.searchParams.set('vlat', item.lat.toFixed(5));
-      browseUrl.searchParams.set('vlng', item.lng.toFixed(5));
-      browseUrl.searchParams.set('vlevel', '6');
-      browseUrl.searchParams.set('browse', '1');
-    }
-    browse.href = browseUrl.pathname + browseUrl.search;
+    // The budget CTA opens the entire price band; only the property card selects a leader.
+    browse.href = budgetUrl;
     if (!initialDistricts[districtName(item)]) loadDistricts();
   } else {
     headlineBudget.textContent = initialHeadline[0];
