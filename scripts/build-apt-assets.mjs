@@ -158,10 +158,12 @@ function applyRichgo10AtBuild(code,file,root){
 
 export function buildAptAssets(root, output = path.join(root, 'public')) {
   const sourceDir = path.join(root, 'public');
-  // Build the lazy-loaded Stage 1 source only after reading its versioned Brotli parts.
+  // Build the lazy-loaded Stage 1 source from its plain-text source file.
+  // (Was Brotli parts lib/apt-stage1-extra.br.part*; converted to a normal
+  // source file in M2 so the file can travel through UTF-8-only push paths.
+  // The legacy .br.part* files are no longer read.)
   // It is never included in the first-page cap bundles or initial gzip budget.
-  const stageParts = [0, 1].map(i => fs.readFileSync(path.join(root, 'lib', 'apt-stage1-extra.br.part' + i)));
-  const stageJs = zlib.brotliDecompressSync(Buffer.concat(stageParts)).toString('utf8')
+  const stageJs = fs.readFileSync(path.join(root, 'lib', 'apt-stage1-extra.js'), 'utf8')
     .replace("'<small>전용 '+t[0]+'㎡ · 평당 '", "'<small>전용 '+window.aptDxAreaText(j.t||[],t[0])+' · 평당 '");
   // Keep anchored map popups within the map viewport and wrap long source notes.
   let fittedStageJs = stageJs;

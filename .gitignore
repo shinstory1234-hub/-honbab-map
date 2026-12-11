@@ -46,5 +46,5 @@ next-env.d.ts
 /public/apt-assets/
 /public/apt-br/
 
-# Reconstructed from lib/apt-stage1-extra.br.part* during npm run build
+# Built from lib/apt-stage1-extra.js during npm run build (legacy .br.part* files no longer read)
 /public/apt-stage1-extra.js

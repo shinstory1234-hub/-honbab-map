@@ -7,34 +7,31 @@
 if(window.APT_RICHGO) return;
 var css=document.createElement('style');
 css.textContent=[
-'.ru-root{margin:16px 20px 25px;border-top:1px solid var(--border);padding-top:18px}',
-'.ru-root h3{margin:0 0 12px;font-size:17px;letter-spacing:-.03em}',
-'.ru-summary{margin:10px 20px 12px;padding:15px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg-subtle)}',
-'.ru-summary h3{margin:0 0 10px;font-size:16px;font-weight:800}',
-'.ru-sums{display:grid;grid-template-columns:1fr 1fr;gap:16px}',
-'.ru-sums h4{margin:0 0 5px;font-size:13px;color:var(--text-secondary)}',
-'.ru-sums ul{padding-left:18px;margin:0}.ru-sums li{font-size:12.5px;line-height:1.65;margin:3px 0;word-break:keep-all}',
-'.ru-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:1px 0 11px}',
-'.invest-essay p{font-size:13px;line-height:1.65}.invest .dxmore{display:block;width:100%;min-height:44px;margin:14px 0 0;padding:11px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-subtle);color:var(--primary-soft-fg);font-size:13px;font-weight:750;line-height:1.5;text-align:center;cursor:pointer}.invest .dxmore:hover{background:var(--primary-soft-bg)}',
-'.ru-tabs button{flex:none;padding:8px 12px;border:1px solid var(--border);border-radius:5px;font-size:12.5px;font-weight:700;background:var(--bg)}',
-'.ru-tabs button[aria-pressed=true]{background:var(--primary-soft-bg);border-color:var(--primary);color:var(--primary-soft-fg)}',
-'@media(max-width:560px){.ru-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ru-tabs button{width:100%;white-space:normal;min-height:43px}}',
-'.ru-content{padding:3px 0 0;font-size:13px;line-height:1.6}.ru-content p{margin:7px 0;color:var(--text-secondary);word-break:keep-all}',
+'.ru-summary{margin:14px 0 6px;padding:14px 0;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft)}',
+'.ru-summary h4.ru-sum-h{margin:0 0 10px;font-size:14px;font-weight:750;color:var(--text)}',
+'.ru-sums{display:grid;grid-template-columns:1fr 1fr;gap:14px}',
+'.ru-sums h5{margin:0 0 5px;font-size:12.5px;font-weight:700;color:var(--text-secondary)}',
+'.ru-sums ul{padding-left:18px;margin:0}.ru-sums li{font-size:12.5px;line-height:1.65;margin:3px 0;word-break:keep-all;overflow-wrap:anywhere}',
+'.ru-fold-box{margin:14px 24px 0;padding:12px 0 4px;border-top:1px solid var(--border-soft)}',
+'.ru-fold-chips{display:flex;flex-wrap:wrap;gap:8px}',
+'.ru-tool-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-secondary);font-size:13px;font-weight:700;white-space:nowrap}',
+'.ru-tool-btn[aria-pressed=true]{background:var(--primary-soft-bg);border-color:var(--primary);color:var(--primary-soft-fg)}',
+'.ru-content{padding:12px 0 4px;font-size:13px;line-height:1.6}.ru-content h4{margin:0 0 6px;font-size:14.5px;font-weight:750}.ru-content p{margin:7px 0;color:var(--text-secondary);word-break:keep-all;overflow-wrap:anywhere}',
 '.ru-list{list-style:none;padding:0;margin:9px 0}.ru-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-soft)}',
 '.ru-list li strong{font-weight:750}.ru-list li small{display:block;color:var(--text-tertiary);font-size:11.5px;line-height:1.55}',
 '.ru-list li em{font-style:normal;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}',
-'.ru-muted{color:var(--text-tertiary);font-size:12px}.ru-warning{background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:5px;padding:11px;margin-top:10px}',
-'.ru-action{background:var(--primary);color:#fff;border:0;border-radius:5px;min-height:40px;padding:9px 14px;font-weight:750;font-size:13px}',
-'.ru-action:disabled{opacity:.55}.ru-input{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px;width:100%;font-size:15px;min-width:0}',
-'.ru-map{height:285px;border:1px solid var(--border);border-radius:6px;background:var(--bg-subtle);overflow:hidden;margin:12px 0}',
+'.ru-muted{color:var(--text-tertiary);font-size:12px}.ru-warning{background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:6px;padding:11px;margin-top:10px}',
+'.ru-action{background:var(--primary);color:#fff;border:0;border-radius:8px;min-height:44px;padding:10px 14px;font-weight:700;font-size:13px}',
+'.ru-action:disabled{opacity:.55}.ru-input{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;width:100%;min-height:44px;font-size:15px;min-width:0}',
+'.ru-map{height:285px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);overflow:hidden;margin:12px 0}',
 '.ru-flex{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:9px 0}',
-'.ru-flex button{border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-size:12.5px}',
-'.ru-flex button[aria-pressed=true]{border-color:var(--primary);color:var(--primary-soft-fg)}',
+'.ru-flex button{border:1px solid var(--border);border-radius:6px;min-height:44px;padding:8px 12px;font-size:12.5px;font-weight:600}',
+'.ru-flex button[aria-pressed=true]{background:var(--primary-soft-bg);border-color:var(--primary);color:var(--primary-soft-fg)}',
 '.ru-table{width:100%;border-collapse:collapse;font-size:12px}.ru-table th,.ru-table td{padding:10px 6px;text-align:left;border-bottom:1px solid var(--border-soft);vertical-align:top}',
 '.ru-table th{color:var(--text-tertiary);font-weight:650}.ru-table th:last-child,.ru-table td:last-child{text-align:right}',
 '.ru-note{font-size:11.5px;color:var(--text-tertiary);margin-top:11px;line-height:1.55}',
 '.ru-chart{width:100%;height:120px;display:block;margin:10px 0}.ru-empty{padding:15px 0;color:var(--text-tertiary)}',
-'@media(max-width:560px){.ru-sums{grid-template-columns:1fr;gap:13px}.ru-summary{margin:10px 14px}.ru-root{margin:15px 14px 25px}.ru-tabs button{padding:8px 10px}.ru-map{height:265px}}'
+'@media(max-width:767px){.ru-sums{grid-template-columns:1fr;gap:12px}.ru-fold-box{margin-inline:16px}.ru-map{height:265px}}'
 ].join('');
 document.head.appendChild(css);
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -49,7 +46,7 @@ function yearStart(months){var t=new Date();return Date.UTC(t.getUTCFullYear(),t
 function coord(d){if(d._pos&&d._pos.getLat)return [d._pos.getLat(),d._pos.getLng()];var g=d.g||{};if(n(g.lat)!=null&&n(g.lng)!=null)return [+g.lat,+g.lng];return null;}
 function distance(lat,lng,a,b){var r=Math.PI/180;return 6371000*2*Math.asin(Math.sqrt(Math.sin((lat-a)*r/2)**2+Math.cos(lat*r)*Math.cos(a*r)*Math.sin((lng-b)*r/2)**2));}
 function chip(title,val,detail){return '<li><div><strong>'+esc(title)+'</strong><small>'+esc(detail||'')+'</small></div><em>'+esc(val)+'</em></li>';}
-function getRoot(b){return b&&b.querySelector('.ru-root');}
+function getRoot(b){return b&&b.querySelector('.ru-fold-box');}
 function alive(b,d){return b&&b.isConnected&&document.getElementById('body')===b&&b.querySelector('.identity h2')&&String(b.querySelector('.identity h2').textContent||'').includes(name(d));}
 function prosCons(d){
   var plus=[],minus=[],units=typeof unitN==='function'?unitN(d):d.units,ev=typeof priceEv==='function'?priceEv(d):null,g=d.g||{},cur=d.cur||null;
@@ -67,7 +64,7 @@ function prosCons(d){
   if(d.locParts&&d.locParts.fut)minus.push('예정 철도는 일정과 실제 출입구 위치 확인 필요');
   if(!minus.length)minus.push('주차·관리비·향 등 개별 실거주 조건 확인 필요');
   if(!plus.length)plus.push('객관적인 장점 자료를 추가 확인해야 합니다');
-  return '<section class="ru-summary" aria-label="단지 핵심 장단점"><h3>장점과 확인할 점</h3><div class="ru-sums"><div><h4>좋은 점 '+Math.min(3,plus.length)+'개</h4><ul>'+plus.slice(0,3).map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><div><h4>확인할 점 '+Math.min(3,minus.length)+'개</h4><ul>'+minus.slice(0,3).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div></section>';
+  return '<div class="ru-summary" aria-label="단지 핵심 장단점"><h4 class="ru-sum-h">장점과 확인할 점</h4><div class="ru-sums"><div><h5>좋은 점 '+Math.min(3,plus.length)+'개</h5><ul>'+plus.slice(0,3).map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><div><h5>확인할 점 '+Math.min(3,minus.length)+'개</h5><ul>'+minus.slice(0,3).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div></div>';
 }
 function peersOf(d){
   var a=D.filter(function(x){return x!==d&&x.cxKey!==d.cxKey&&x.area.split(' ').slice(0,2).join(' ')===d.area.split(' ').slice(0,2).join(' ')&&Math.abs(x.py-d.py)<=5&&x.p>0;});
@@ -92,7 +89,7 @@ function loadTrade(d){
   var k=typeof window.aptLkey==='function'?window.aptLkey(d):null;
   if(!k)return Promise.resolve({error:'실거래 조회 키 없음'});
   if(tradeCache.has(k))return tradeCache.get(k);
-  var req=fetch('/api/apt-dx?k='+encodeURIComponent(k),{credentials:'same-origin'}).then(function(r){
+  var req=fetch('/api/apt-dx?v=5&k='+encodeURIComponent(k),{credentials:'same-origin'}).then(function(r){
     if(!r.ok)throw Error('HTTP '+r.status);return r.json();
   }).then(function(v){return v&&Array.isArray(v.t)?v:{error:'거래 원본 없음'};})
     .catch(function(e){tradeCache.delete(k);return {error:'실거래 자료 조회 실패 ('+e.message+')'};});
@@ -103,7 +100,7 @@ function ensureDx(){
   return new Promise(function(ok){
     var settled=false;
     function done(){if(settled)return;settled=true;ok(typeof window.aptLkey==='function');}
-    function fallback(){var s=document.createElement('script');s.src='/apt-dx.js?v=18';s.onload=done;s.onerror=done;document.head.appendChild(s);}
+    function fallback(){var s=document.createElement('script');s.src='/apt-dx.js?v=20';s.onload=done;s.onerror=done;document.head.appendChild(s);}
     if(typeof loadDx==='function'){try{loadDx(done);}catch(e){fallback();}}else fallback();
     setTimeout(done,10000);
   });
@@ -318,19 +315,6 @@ function makeMap(d,box,mode){
   }
   setTimeout(function(){if(el.isConnected)map.relayout();},100);
 }
-function trendView(d,box){
-  box.innerHTML='<h4>실거래 가격 추이</h4><p>국토부 매매 실거래 기반 가격과 거래량입니다. 거래가 없는 달은 임의로 연결하지 않습니다.</p><div data-ru-trend role="status">가격 추이 확인 중…</div>';
-  var out=box.querySelector('[data-ru-trend]');
-  (async function(){
-    if(!(await ensureDx())){if(out.isConnected)out.innerHTML='<p class="ru-warning">실거래 차트 표시 기능을 불러오지 못했습니다.</p>';return;}
-    var raw=await loadTrade(d);
-    if(!out.isConnected)return;
-    if(raw.error){out.innerHTML='<p class="ru-warning">'+esc(raw.error)+'</p><button type="button" class="ru-action" data-trend-retry>다시 시도</button>';
-      var retry=out.querySelector('[data-trend-retry]');if(retry)retry.onclick=function(){trendView(d,box);};return;}
-    if(typeof window.APTDXChart==='function')window.APTDXChart(d,raw,out);
-    else out.innerHTML='<p class="ru-warning">차트 모듈이 준비되지 않았습니다.</p>';
-  })();
-}
 function rentView(d,box){
   box.innerHTML='<h4>전세·월세 실제 계약</h4><p>국토교통부에서 신고된 아파트 임대차 계약입니다. 선택 평형과 유사한 전용면적만 표시합니다.</p>'
     +'<div data-ru-rent-results role="status">최근 6개월 전월세 계약을 조회하고 있습니다…</div>';
@@ -356,56 +340,67 @@ function rentView(d,box){
     }catch(e){if(out.isConnected)out.innerHTML='<div class="ru-warning">임대차 조회 중 네트워크 오류가 발생했습니다.</div>';}
   })();
 }
-var views=[
-['trend','실거래 차트',trendView],
-['rivals','라이벌 비교',rivalsView],
-['volume','거래 유동성',volumeView],
-['living','실거주',livingView],
-['rent','전세·월세',rentView],
-['school','학군',schoolView],
-['near','주변 생활권',function(d,b){makeMap(d,b,'near');}],
-['dong','동 위치',function(d,b){makeMap(d,b,'dong');}]
-];
+function mountFoldGroup(host,d,b,items){
+  if(!host||!items.length)return;
+  var box=document.createElement('div');box.className='ru-fold-box';
+  box.innerHTML='<div class="ru-fold-chips" role="group" aria-label="추가 조회 도구">'
+    +items.map(function(v){return '<button type="button" class="ru-tool-btn" data-ru-tool="'+v[0]+'" aria-pressed="false">'+v[1]+'</button>';}).join('')
+    +'</div><div class="ru-content" data-ru-content aria-live="polite" hidden></div>';
+  host.appendChild(box);
+  var panel=box.querySelector('[data-ru-content]'),active=null;
+  box.querySelectorAll('[data-ru-tool]').forEach(function(btn){
+    btn.onclick=function(){
+      var key=btn.dataset.ruTool, item=items.find(function(x){return x[0]===key;});
+      if(!item)return;
+      if(active===key){
+        active=null;panel.hidden=true;panel.innerHTML='';
+        box.querySelectorAll('[data-ru-tool]').forEach(function(x){x.setAttribute('aria-pressed','false');});
+        return;
+      }
+      active=key;panel.hidden=false;panel.innerHTML='';
+      box.querySelectorAll('[data-ru-tool]').forEach(function(x){x.setAttribute('aria-pressed',String(x===btn));});
+      if(alive(b,d))item[2](d,panel);
+    };
+  });
+}
 function removeOldSummary(b){
   b.querySelectorAll('section[data-ap1-panel]').forEach(function(s){
     var h=s.querySelector('h3');if(h&&/한눈에 보기/.test(h.textContent))s.remove();
   });
 }
-function attach(d,b,i){
+function attach(d,b){
   if(!b||!alive(b,d))return;
   if(b.dataset.ruDetail===key(d)+'|'+d.py&&getRoot(b)){removeOldSummary(b);return;}
-  b.querySelectorAll('.ru-summary,.ru-root,.ru-quick').forEach(function(x){x.remove();});
+  b.querySelectorAll('.ru-summary,.ru-fold-box').forEach(function(x){x.remove();});
   removeOldSummary(b);
   b.dataset.ruDetail=key(d)+'|'+d.py;
-  var summary=document.createElement('div');summary.innerHTML=prosCons(d);
-  var k=b.querySelector('dl.kpis'),id=b.querySelector('section.identity');
-  if(k)k.after(summary.firstElementChild);else if(id)id.after(summary.firstElementChild);
-  var root=document.createElement('section');root.className='ru-root';
-  root.innerHTML='<h3>상세 분석 <small style="font-size:12px;font-weight:500;color:var(--text-tertiary)">원하는 항목만 열기</small></h3><div class="ru-tabs" role="group" aria-label="상세 분석 메뉴">'
-    +views.map(function(v){return '<button type="button" data-ru-tab="'+v[0]+'" aria-pressed="false">'+v[1]+'</button>';}).join('')
-    +'</div><div class="ru-content" data-ru-content aria-live="polite" hidden></div>';
-  var summaryEl=b.querySelector('.ru-summary');if(summaryEl)summaryEl.after(root);else b.appendChild(root);
-  var panel=root.querySelector('[data-ru-content]'),active=null;
-  function show(v,keepOpen){if(active===v[0]&&keepOpen)return;if(active===v[0]){active=null;panel.hidden=true;panel.innerHTML='';root.querySelectorAll('[data-ru-tab]').forEach(function(x){x.setAttribute('aria-pressed','false');});return;}
-    active=v[0];panel.hidden=false;root.querySelectorAll('[data-ru-tab]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.ruTab===v[0]));});panel.innerHTML='';
-    if(alive(b,d))v[2](d,panel);
+  var wrap=document.createElement('div');wrap.innerHTML=prosCons(d);
+  var summaryEl=wrap.firstElementChild;
+  var prosSlot=b.querySelector('section.invest [data-invest-pros]');
+  if(prosSlot){summaryEl.dataset.merged='1';prosSlot.replaceChildren(summaryEl);}
+  else{
+    var ledeSlot=b.querySelector('.dslot-lede');
+    if(ledeSlot)ledeSlot.appendChild(summaryEl);
+    else{var k=b.querySelector('dl.kpis'),id=b.querySelector('section.identity');if(k)k.after(summaryEl);else if(id)id.after(summaryEl);}
   }
-  root.querySelectorAll('[data-ru-tab]').forEach(function(btn){btn.onclick=function(){var v=views.find(function(x){return x[0]===btn.dataset.ruTab;});if(v)show(v);};});
-  if(id){
-    var quick=document.createElement('div');quick.className='ru-flex ru-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','상세 바로가기');
-    [['trend','실거래'],['rent','전월세'],['living','입지']].forEach(function([key,label]){
-      var btn=document.createElement('button');btn.type='button';btn.textContent=label;
-      btn.onclick=function(){
-        var chart=key==='trend'&&b.querySelector('.dxbox');
-        if(chart){chart.scrollIntoView({block:'start'});return;}
-        show(views.find(function(v){return v[0]===key;}),true);
-        root.scrollIntoView({block:'start'});
-      };
-      quick.appendChild(btn);
-    });
-    id.appendChild(quick);
-  }
+  mountFoldGroup(b.querySelector('.dslot-price-tools')||b.querySelector('#ds-price'),d,b,[
+    ['rent','전세·월세 실거래',rentView],
+    ['volume','거래 유동성',volumeView]
+  ]);
+  mountFoldGroup(b.querySelector('.dslot-fund')||b.querySelector('#ds-invest'),d,b,[
+    ['living','실거주 정보 (K-apt)',livingView]
+  ]);
+  mountFoldGroup(b.querySelector('.dslot-living')||b.querySelector('#ds-loc'),d,b,[
+    ['dong','동 위치 항공지도',function(dd,el){makeMap(dd,el,'dong');}],
+    ['near','주변 1km 시설 지도',function(dd,el){makeMap(dd,el,'near');}]
+  ]);
+  mountFoldGroup(b.querySelector('.dslot-school')||b.querySelector('#ds-loc'),d,b,[
+    ['school','학군·중학교 상세',schoolView]
+  ]);
+  mountFoldGroup(b.querySelector('.dslot-peers')||b.querySelector('#ds-cmp'),d,b,[
+    ['rivals','비슷한 단지 실거래 비교',rivalsView]
+  ]);
   if(typeof aptLayout==='function')aptLayout(b);
 }
-window.APT_RICHGO={attach:attach,version:'2026-11-18'};
+window.APT_RICHGO={attach:attach,version:'2026-12-12'};
 })();

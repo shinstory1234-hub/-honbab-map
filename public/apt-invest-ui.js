@@ -8,14 +8,26 @@
 (function(){
   const style=document.createElement('style');
   style.textContent=`
-  .invest{margin:18px 24px 0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
-  .invest-head{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;margin-bottom:12px}.invest-head h3{font-size:17px;font-weight:750;letter-spacing:-.035em;white-space:nowrap;line-height:1.45}.invest-head span{display:block;font-size:11.5px;line-height:1.45;color:var(--text-tertiary);white-space:normal}
+  .invest{padding-top:24px}
+  .invest-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding-bottom:10px;border-bottom:2px solid var(--text);margin-bottom:12px}
+  .invest .invest-head h3{font-size:16px;font-weight:700;letter-spacing:-.03em;line-height:1.4;border:0;padding:0}
+  .invest-head span{flex:none;font-size:12px;line-height:1.4;color:var(--text-tertiary)}
   .invest-lead{display:block;width:100%;padding:14px 15px;border-radius:7px;background:var(--bg-subtle);font-size:15px;line-height:1.65;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
-  .invest-essay{padding:4px 0}.invest-essay h4{margin:18px 0 5px;font-size:14px}.invest-essay p{font-size:13.5px;line-height:1.78;color:var(--text-secondary);white-space:pre-line;word-break:keep-all}
-  .invest-essay h4:not(:first-child){padding-top:16px;border-top:1px solid var(--border-soft)}
-  .invest-list>div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--border-soft)}.invest-list dt{font-size:12px;font-weight:700;color:var(--primary-soft-fg)}.invest-list dd{font-size:13px;line-height:1.7;color:var(--text-secondary);word-break:keep-all}
-  .invest-mini{margin-top:14px;padding-top:12px;border-top:1px solid var(--border-soft)}.invest-mini h4{margin-bottom:8px;font-size:13px}.invest-mini ul{display:flex;flex-direction:column;gap:6px;list-style:none}.invest-mini li{font-size:12.5px;line-height:1.6;color:var(--text-secondary)}.invest-mini li:before{content:'•';margin-right:7px;color:var(--primary-soft-fg)}
-  .invest-source{margin-top:12px;font-size:11px;line-height:1.6;color:var(--text-tertiary)}.invest-source a{color:inherit;text-decoration:underline;text-underline-offset:2px}.invest-note{margin-top:11px;font-size:11.5px;line-height:1.65;color:var(--text-tertiary);word-break:keep-all}`;
+  .invest-pros:empty{display:none}
+  .invest-essay{padding:4px 0}.invest-essay h4{margin:16px 0 5px;font-size:14px;line-height:1.45}.invest-essay p{font-size:13.5px;line-height:1.78;color:var(--text-secondary);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+  .invest-essay h4:not(:first-child){padding-top:14px;border-top:1px solid var(--border-soft)}
+  .invest-essay.is-folded{position:relative}
+  .invest-essay.is-folded::after{content:"";display:block;height:28px;margin-top:-28px;position:relative;pointer-events:none;background:linear-gradient(to bottom,#0000,var(--bg))}
+  .invest .inv-acc-h{margin:0!important;padding:0!important;border-top:1px solid var(--border-soft)}
+  .inv-acc-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 0;text-align:left;font-size:14px;font-weight:700;color:var(--text);line-height:1.4}
+  .inv-acc-btn small{font-size:12px;font-weight:500;color:var(--text-tertiary)}
+  .inv-acc-ic{flex:none;font-size:12px;font-weight:600;color:var(--primary-soft-fg);white-space:nowrap}
+  .inv-acc-body{padding:0 0 12px}
+  .inv-expand-all{display:block;width:100%;min-height:44px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);color:var(--primary-soft-fg);font-size:13.5px;font-weight:700;text-align:center}
+  .inv-expand-all:hover{background:var(--primary-soft-bg)}
+  .invest-list>div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--border-soft)}.invest-list dt{font-size:12px;font-weight:700;color:var(--primary-soft-fg)}.invest-list dd{font-size:13px;line-height:1.7;color:var(--text-secondary);word-break:keep-all;overflow-wrap:anywhere}
+  .invest-mini{margin-top:4px}.invest-mini h4{margin-bottom:8px;font-size:13.5px}.invest-mini ul{display:flex;flex-direction:column;gap:6px;list-style:none}.invest-mini li{font-size:12.5px;line-height:1.6;color:var(--text-secondary);overflow-wrap:anywhere}.invest-mini li:before{content:'•';margin-right:7px;color:var(--primary-soft-fg)}
+  .invest-source{margin-top:12px;font-size:11.5px;line-height:1.6;color:var(--text-tertiary);overflow-wrap:anywhere}.invest-source a{color:inherit;text-decoration:underline;text-underline-offset:2px}.invest-note{margin-top:11px;font-size:11.5px;line-height:1.65;color:var(--text-tertiary);word-break:keep-all;overflow-wrap:anywhere}`;
   document.head.appendChild(style);
 
   const AREA={
@@ -121,7 +133,7 @@
     const sources=(deep.sources||[]).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ');
     const coverage=deep.mode==='derived'?'전체 단지 자동 교차평가':deep.mode==='researched'?'개별 공개자료 확인':'단지별 전수조사';
     const note=deep.mode==='derived'?' 실거래·교통·학교·평형·순위 자료를 단지별로 교차한 자동 평가이며, 개별 정비사업 공문까지 확인한 원고는 아니다.':'';
-    return `<section class="invest invest-researched"><div class="invest-head"><h3>핵심 투자포인트</h3><span class="tnum">${coverage} · 현재순위 ${rank}위</span></div><strong class="invest-lead">${esc(deep.title)}</strong><div class="invest-essay">${sections.join('')}</div>${checks?`<div class="invest-mini"><h4>사기 전에 확인</h4><ul>${checks}</ul></div>`:''}<p class="invest-source">평가 기준 2026.11.04 · 주요 출처: ${sources||'국토교통부 실거래가 공개시스템, 단지·지자체 공개자료'}.${note} 학교 거리는 배정을 뜻하지 않으며 철도·정비사업은 최신 고시를 다시 확인해야 한다.</p></section>`;
+    return `<section class="sec invest invest-researched"><div class="invest-head"><h3>핵심 투자포인트</h3><span class="tnum">${coverage} · 현재순위 ${rank}위</span></div><strong class="invest-lead">${esc(deep.title)}</strong><div class="invest-pros" data-invest-pros></div><div class="invest-essay">${sections.join('')}</div>${checks?`<div class="invest-mini"><h4>사기 전에 확인</h4><ul>${checks}</ul></div>`:''}<p class="invest-source">평가 기준 2026.11.04 · 주요 출처: ${sources||'국토교통부 실거래가 공개시스템, 단지·지자체 공개자료'}.${note} 학교 거리는 배정을 뜻하지 않으며 철도·정비사업은 최신 고시를 다시 확인해야 한다.</p></section>`;
   }
 
   /* 201~500위 상세 원고
@@ -421,7 +433,7 @@
     const timeline=detail?detail.timeline.slice():[];if(!detail&&special&&special[2])timeline.push([special[2],special[3]]);if(!detail&&d.locParts&&d.locParts.fut)timeline.push([`${d.locParts.fut.year} 목표`,`${d.locParts.fut.n}역(${d.locParts.fut.line}) · 일정 변동 가능`]);
     const source=detail?detail.source:(special?`<a href="${p[3]}" target="_blank" rel="noopener">${esc(p[2])}</a>, 국토교통부 실거래, 학교알리미, 건축물대장·정비사업 공개자료`:'국토교통부 실거래, 학교알리미, 건축물대장 공개자료');
     const lead=detail?detail.title:title(d,special),product=detail?detail.product:`${d.year}년 입주한 ${d.units.toLocaleString()}세대, ${d.py}평형이다. ${p[0]}`,transportAndSchool=detail?`${detail.transport} ${detail.education}`:traffic+education(d),complexRisk=detail?detail.risk:risk(d,p,special);
-    return `<section class="invest invest-researched"><div class="invest-head"><h3>핵심 투자포인트</h3><span class="tnum">단지별 조사 1차 · 현재순위 ${rank}위</span></div><strong class="invest-lead">${esc(lead)}</strong><div class="invest-essay"><h4>① 생활권과 상품성</h4><p>${esc(product)}</p><h4>② 교통과 학군</h4><p>${esc(transportAndSchool)}</p><h4>③ 평형과 거래 근거</h4><p>${esc(trade(d,rank))}</p><h4>④ 단지별 확인 변수</h4><p>${esc(complexRisk)}</p></div>${timeline.length?`<div class="invest-mini"><h4>확인할 일정</h4><ul>${timeline.map(t=>`<li><b>${esc(t[0])}</b> ${esc(t[1])}</li>`).join('')}</ul></div>`:''}<div class="invest-mini"><h4>사기 전에 확인</h4><ul>${checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><p class="invest-source">조사 기준 2026.11.02 · 주요 출처: ${source}. 가장 가까운 학교는 배정 학교를 뜻하지 않는다.</p></section>`;
+    return `<section class="sec invest invest-researched"><div class="invest-head"><h3>핵심 투자포인트</h3><span class="tnum">단지별 조사 1차 · 현재순위 ${rank}위</span></div><strong class="invest-lead">${esc(lead)}</strong><div class="invest-pros" data-invest-pros></div><div class="invest-essay"><h4>① 생활권과 상품성</h4><p>${esc(product)}</p><h4>② 교통과 학군</h4><p>${esc(transportAndSchool)}</p><h4>③ 평형과 거래 근거</h4><p>${esc(trade(d,rank))}</p><h4>④ 단지별 확인 변수</h4><p>${esc(complexRisk)}</p></div>${timeline.length?`<div class="invest-mini"><h4>확인할 일정</h4><ul>${timeline.map(t=>`<li><b>${esc(t[0])}</b> ${esc(t[1])}</li>`).join('')}</ul></div>`:''}<div class="invest-mini"><h4>사기 전에 확인</h4><ul>${checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><p class="invest-source">조사 기준 2026.11.02 · 주요 출처: ${source}. 가장 가까운 학교는 배정 학교를 뜻하지 않는다.</p></section>`;
   }
   function summary(d,rank){
     const station=nearestStation(d),school=(window.APT_INV_SCHOOL||{})[gkey(d)],hak=(window.HAK||{})[gkey(d)],age=2026-d.year,stage=stOf(d),land=landOf(d),pe=priceEv(d),hill=hR(d),rm=typeof isRemodel==='function'&&isRemodel(d),flags=[];
@@ -431,7 +443,7 @@
     let edu=school?`가장 가까운 중학교는 ${school[0]}로 약 ${fmtM(school[1])}. ${school[2]!=null?`2025 공시 특목·자사고 진학 합계 ${school[3].toFixed(1)}%. `:'진학 공시는 미결합. '}`:'';if(hak&&hak[0]!=null)edu+=`반경 1km 수학·영어 학원 ${hak[0].toLocaleString()}곳.`;if(!edu)edu='학교·학원 자료는 현장 확인이 필요하다.';
     let product=`${d.year}년 입주, ${d.units.toLocaleString()}세대. ${d.py}평 최근 시세 ${eok(d.p)}, 현재순위 ${rank}위.`;if(land&&!rm)product+=` 대지지분 약 ${(land[0]/3.3058).toFixed(1)}평 추정(용적률 ${Math.round(land[2])}%).`;
     const danger=[];if(age>=27)danger.push(rm?'리모델링 인허가 단계·증축면적·분담금 확인':stage>=35?'공식 정비 단계·분담금 확인':'재건축 기대 선반영 금지');if(d.dead>=.5&&!rm)danger.push('사업성 낮음 위험');if(hill!=null&&hill>=25)danger.push(`주변 최저점보다 약 ${hill}m 높음`);if(d.reg==='toheo')danger.push('토지거래허가·실거주 요건 확인');if(pe&&pe.n<5)danger.push(`최근 12개월 거래 ${pe.n}건`);if(!danger.length)danger.push('층·향·동별 가격과 주차·수선 상태 확인');
-    return `<section class="invest"><div class="invest-head"><h3>자동 요약</h3><span class="tnum">현재순위 ${rank}위</span></div><strong class="invest-lead">${esc(lead)}</strong><dl class="invest-list"><div><dt>교통</dt><dd>${esc(traffic)}</dd></div><div><dt>학군</dt><dd>${esc(edu)}</dd></div><div><dt>단지</dt><dd>${esc(product)}</dd></div><div><dt>확인</dt><dd>${esc(danger.join(' · '))}</dd></div></dl><p class="invest-note">아직 단지별 전수조사 전인 자동 요약이다. 조사 완료 단지만 상단에 ‘단지별 전수조사’로 표시한다.</p></section>`;
+    return `<section class="sec invest"><div class="invest-head"><h3>자동 요약</h3><span class="tnum">현재순위 ${rank}위</span></div><strong class="invest-lead">${esc(lead)}</strong><div class="invest-pros" data-invest-pros></div><dl class="invest-list"><div><dt>교통</dt><dd>${esc(traffic)}</dd></div><div><dt>학군</dt><dd>${esc(edu)}</dd></div><div><dt>단지</dt><dd>${esc(product)}</dd></div><div><dt>확인</dt><dd>${esc(danger.join(' · '))}</dd></div></dl><p class="invest-note">아직 단지별 전수조사 전인 자동 요약이다. 조사 완료 단지만 상단에 ‘단지별 전수조사’로 표시한다.</p></section>`;
   }
   function rankOf(d){return d.rank;}
   function deepOf(d){
@@ -446,13 +458,20 @@
   }
   function panel(d){const rank=rankOf(d);if(!rank)return '';const deep=selectedDeep(d);return deep?deepPanel(d,rank,deep):summary(d,rank);}
   window.aptRenderInvest=function(i){
-      const body=document.getElementById('body'),d=D[i],lede=body&&body.querySelector('.lede'),html=panel(d),rank=rankOf(d);
+      const body=document.getElementById('body'),d=D[i],lede=body&&body.querySelector('.lede'),html=panel(d);
       const deep=selectedDeep(d);
       if(deep){
         const cat=body&&body.querySelector('.identity .cat');if(cat){const label=deep.mode==='derived'?'전체 단지 자동 교차평가':deep.mode==='researched'?'개별 공개자료 확인':'단지별 전수조사';cat.textContent=cat.textContent.replace(/(?:전체 단지 자동 수집|점수식 자동 선별|직접 분석|단지별 조사 1차 반영|단지별 전수조사|전체 단지 자동 교차평가|개별 공개자료 확인)/,label);}
-        [...body.querySelectorAll('section.sec')].forEach(sec=>{const heading=sec.querySelector(':scope > h3');if(heading&&['이런 사람에게','사기 전에 확인'].includes(heading.textContent.trim()))sec.remove();});
+        const fb=body&&body.querySelector('.dslot-fallback');if(fb)fb.hidden=true;
       }
-      if(lede&&html){
+      const ledeSlot=body&&body.querySelector('.dslot-lede');
+      if(ledeSlot&&html){
+        const existingRu=body.querySelector('.ru-summary');
+        if(deep||CAPT===6)ledeSlot.innerHTML='<div class="lede" hidden></div>'+html;
+        else ledeSlot.insertAdjacentHTML('beforeend',html);
+        const prosSlot=ledeSlot.querySelector('[data-invest-pros]');
+        if(existingRu&&prosSlot){existingRu.dataset.merged='1';prosSlot.replaceChildren(existingRu);}
+      }else if(lede&&html){
         if(deep||CAPT===6)lede.outerHTML=html;
         else lede.insertAdjacentHTML('afterend',html);
       }
