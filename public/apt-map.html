@@ -14,318 +14,220 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --bg:#fff;--bg-subtle:rgb(247,247,248);--bg-muted:rgb(244,244,245);
-  --border:rgba(112,115,124,.22);--border-soft:rgba(112,115,124,.14);
-  --text:#171719;--text-secondary:rgb(55,56,60);--text-tertiary:rgb(90,93,102);--text-faint:rgb(112,115,124);
-  --primary:#0066ff;--primary-hover:rgb(0,94,235);--primary-soft-bg:rgb(234,242,254);--primary-soft-fg:#0055d1;
-  --up:#d92d20;--warning-fg:#9a5b00;--success:#007a45;--track-off:rgba(112,115,124,.16);
-  --shadow-card:0 1px 4px rgba(23,23,23,.06);--shadow-float:0 8px 24px rgba(0,0,0,.12);
+  --bg:#fff;--bg-subtle:#f7f7f8;--bg-muted:#f4f4f5;--surface-elevated:#fff;--surface-pin:#fff;--surface-2:#0066ff0d;
+  --border:#70737c38;--border-soft:#70737c24;--track-off:#70737c29;
+  --text:#171719;--text-secondary:#37383c;--text-tertiary:#5a5d66;--text-faint:#646873;
+  --primary:#0066ff;--primary-hover:#005eeb;--primary-soft-bg:#eaf2fe;--primary-soft-fg:#0055d1;
+  --up:#c92a2a;--warning-fg:#9a5b00;--success:#007a45;
+  --chart-grid:#e5e9f0;--chart-axis:var(--text-tertiary);--chart-line:#0055d1;--chart-dot:#7c8696;--chart-bar:#cbd5e1;
+  --badge-up-bg:#fdecec;--badge-up-fg:var(--up);
+  --shadow-card:0 1px 4px #00000014;--shadow-float:0 8px 24px #0000001f;
 }
-:root.dk{color-scheme:dark;--surface-2:rgb(38,39,42);
-  --bg:rgb(23,23,25);--bg-subtle:rgb(27,28,30);--bg-muted:rgb(38,39,42);
-  --border:rgba(255,255,255,.12);--border-soft:rgba(255,255,255,.08);
-  --text:#fff;--text-secondary:rgba(255,255,255,.82);--text-tertiary:rgba(255,255,255,.62);--text-faint:rgba(255,255,255,.45);
-  --primary-soft-bg:rgba(0,102,255,.16);--primary-soft-fg:#5a9dff;--up:#ff6b6b;--warning-fg:#ffb238;--success:#00d64c;--track-off:rgba(255,255,255,.14);
-  --shadow-card:none;--shadow-float:0 8px 24px rgba(0,0,0,.4);
+:root.dk{color-scheme:dark;
+  --bg:#171719;--bg-subtle:#1b1c1e;--bg-muted:#26272a;--surface-elevated:#202124;--surface-pin:#26272b;--surface-2:var(--bg-muted);
+  --border:#ffffff24;--border-soft:#ffffff17;--track-off:#ffffff24;
+  --text:#fff;--text-secondary:#ffffffd1;--text-tertiary:#ffffffa3;--text-faint:#ffffff8f;
+  --primary-soft-bg:#192b49;--primary-soft-fg:#70adff;--up:#ff7b7b;--warning-fg:#ffb238;--success:#22c55e;
+  --chart-grid:#ffffff17;--chart-line:#66a6ff;--chart-dot:#9ca3af;--chart-bar:#3f434c;
+  --badge-up-bg:#ff6b6b2e;--shadow-card:0 1px 4px #00000059;--shadow-float:0 8px 24px #00000073;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:#0000}
 html,body{height:100%;overflow-x:hidden}
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;letter-spacing:-.015em;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit;background:none;border:0;letter-spacing:inherit}
-button{cursor:pointer}
-a{color:inherit;text-decoration:none}
+body{font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;display:flex;flex-direction:column;letter-spacing:-.02em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,select{font:inherit;color:inherit;background:none;border:0;letter-spacing:inherit}
+button{cursor:pointer}a{color:inherit;text-decoration:none}i{font-style:normal}
 :focus-visible{outline:2px solid var(--primary);outline-offset:3px}
-.tnum{font-variant-numeric:tabular-nums}
+.tnum,.mk{font-variant-numeric:tabular-nums}
+[hidden],.detail-tech-hidden,.grab,.sheet-head,.cap-select,.map-menu-btn,.phead .map-peek,#searchAllResults:empty,.mk.hide,.mk.c::after,.mk.c .sc+span,#sheet:has(#body>.identity) .notice-bar{display:none}
+.captab,.filters,.m3-flat-options{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.captab::-webkit-scrollbar,.filters::-webkit-scrollbar,.m3-flat-options::-webkit-scrollbar{display:none}
+.captab:not(.is-end),.filters:not(.is-end),.m3-flat-options:not(.is-end){-webkit-mask-image:linear-gradient(90deg,#000 88%,#0000);mask-image:linear-gradient(90deg,#000 88%,#0000)}
 
-/* ── 이용 전 확인 ── */
 .notice-gate{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;color:inherit;padding:20px}.notice-gate[open]{display:grid;place-items:center}.notice-gate::backdrop{background:#0a0c1094;backdrop-filter:blur(5px)}
-.notice-card{width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:28px;border-radius:14px;background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.28)}
-.notice-card h2{font-size:24px;line-height:1.35;letter-spacing:-.045em}
-.notice-list{display:grid;gap:16px;margin-top:22px}
-.notice-item h3{font-size:16px;line-height:1.45}
-.notice-item p{margin-top:5px;font-size:14px;line-height:1.65;color:var(--text-secondary);word-break:keep-all}
-.notice-check{display:flex;align-items:flex-start;gap:10px;margin-top:22px;padding:15px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;font-size:14px;line-height:1.55;cursor:pointer}
+.notice-card{width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border-radius:14px;background:var(--surface-elevated);border:1px solid var(--border);box-shadow:0 20px 60px #00000047}
+.notice-card h2{font-size:24px;line-height:1.35;letter-spacing:-.04em}
+.notice-list{display:grid;gap:16px;margin-top:20px}.notice-item h3{font-size:16px;line-height:1.4}.notice-item p{margin-top:4px;font-size:14px;line-height:1.6;color:var(--text-secondary)}
+.notice-check{display:flex;align-items:flex-start;gap:10px;margin-top:20px;padding:14px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;font-size:14px;line-height:1.5;cursor:pointer}
 .notice-check input{appearance:auto;flex:none;width:18px;height:18px;margin-top:1px;accent-color:var(--primary)}
-.notice-error{min-height:20px;margin-top:8px;color:var(--up);font-size:12px}
-.notice-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:4px}
-.notice-actions button{min-height:48px;border-radius:8px;font-size:14px;font-weight:700}
-.notice-actions .decline{border:1px solid var(--border);color:var(--text-secondary)}
-.notice-actions .agree{background:var(--primary);color:#fff}
-.notice-actions .agree:disabled{cursor:not-allowed;opacity:.35}
-.linkbtn{color:var(--primary-soft-fg);text-decoration:underline;font-size:inherit;padding:0}
-.notice-bar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 24px;background:var(--bg-subtle);border-bottom:1px solid var(--border-soft);font-size:12px;color:var(--text-secondary)}
-.notice-bar[hidden]{display:none}
-.notice-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.notice-bar .linkbtn{flex:none;min-height:36px;padding:0 4px;font-weight:600;white-space:nowrap}
-.notice-bar-x{flex:none;width:36px;height:36px;border-radius:999px;font-size:16px;line-height:1;color:var(--text-tertiary);display:grid;place-items:center}
-.notice-bar-x:hover{background:var(--border-soft);color:var(--text)}
-#sheet:has(#body>.identity) .notice-bar{display:none}
-@media(max-width:520px){.notice-gate[open]{padding:0;align-items:end}.notice-card{max-height:94dvh;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}.notice-actions{grid-template-columns:1fr}.notice-actions .agree{order:-1}}
+.notice-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:16px}.notice-actions button{min-height:48px;border-radius:8px;font-size:14px;font-weight:700}
+.decline{border:1px solid var(--border);color:var(--text-secondary)}.agree{background:var(--primary);color:#fff}.agree:disabled{cursor:not-allowed;opacity:.35}
+.linkbtn{color:var(--primary-soft-fg);text-decoration:underline}
+.notice-bar{flex:none;display:flex;align-items:center;gap:4px;padding:2px 8px 2px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--border-soft);font-size:12px;color:var(--text-secondary)}
+.notice-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.notice-bar .linkbtn{flex:none;min-height:44px;padding:0 8px;font-weight:600;white-space:nowrap}
+.notice-bar-x{flex:none;width:44px;height:44px;border-radius:999px;font-size:18px;line-height:1;color:var(--text-tertiary);display:grid;place-items:center}
+.notice-bar-x:hover,.search button:hover{background:var(--border-soft);color:var(--text)}
+@media(max-width:520px){.notice-gate[open]{padding:0;align-items:end}.notice-card{max-height:94dvh;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}.notice-actions{grid-template-columns:1fr}.agree{order:-1}}
 
+.masthead{display:flex;align-items:center;gap:14px;height:60px;padding:0 20px;border-bottom:1px solid var(--border-soft);flex:none;z-index:21;background:var(--bg)}
+.wordmark{flex:none;display:inline-flex;align-items:center;font-size:22px;font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap}.wordmark:active{opacity:.6}.wordmark .mark{width:.9em;height:.9em;margin-right:7px;flex:none}
+.captab{align-self:stretch;flex:1;min-width:0;overflow-y:hidden}
+.captab a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:13.5px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+.captab a[aria-current=page]{color:var(--text);box-shadow:inset 0 -3px 0 var(--primary)}
+.search{flex:none;display:flex;align-items:center;gap:8px;width:clamp(220px,24vw,340px);min-height:44px;border:1px solid var(--border);border-radius:8px;padding-left:12px;background:var(--bg-subtle)}
+.search:focus-within{border-color:var(--primary)}.search svg{flex:none;color:var(--text-tertiary)}
+.search input{flex:1;min-width:0;font-size:14px;padding:8px 8px 8px 0;outline:none}.search input::placeholder{color:var(--text-tertiary)}
+.search button{flex:none;margin-right:2px;width:40px;height:40px;border-radius:999px;font-size:19px;line-height:1;color:var(--text-secondary)}
+.thm{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--border);background:var(--bg);display:grid;place-items:center}.thm svg{width:18px;height:18px}
 
-.masthead{display:flex;align-items:center;gap:24px;height:72px;padding:0 28px;border-bottom:1px solid var(--text);flex:none;z-index:21;background:var(--bg)}
-.wordmark{display:inline-flex;align-items:center;font-size:24px;font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wordmark:active{opacity:.6}
-.wordmark .mark{width:.9em;height:.9em;margin-right:8px;align-self:center;flex:none}
-.caption{font-size:12px;color:var(--text-tertiary);padding-left:20px;border-left:1px solid var(--border);white-space:nowrap}
-.captab{display:inline-flex;border:0;border-bottom:1px solid var(--border-soft);overflow-x:auto;overflow-y:hidden;flex:none;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.captab::-webkit-scrollbar{display:none}
-.captab a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;font-size:14px;font-weight:700;color:var(--text-secondary,inherit);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.captab a+a{border-left:0}
-.captab a[aria-current=page]{background:transparent;color:var(--text);box-shadow:inset 0 -3px 0 var(--text)}
-.search{display:flex;align-items:center;gap:10px;width:360px;max-width:100%;min-height:44px;border:1px solid var(--border);border-radius:4px;padding-left:14px;background:var(--bg-subtle);margin-left:auto}
-.search svg{flex:none;color:var(--text-tertiary)}
-.search input{flex:1;min-width:0;font-size:14px;padding:8px 12px 8px 0;outline:none}
-.search input::placeholder{color:var(--text-tertiary)}
-.search button{flex:none;margin-right:2px;width:40px;height:40px;border:0;border-radius:999px;font-size:19px;line-height:1;color:var(--text-secondary);background:transparent;cursor:pointer}
-.search button:hover{background:var(--border-soft)}
-.search button[hidden]{display:none}
-
-main{flex:1;display:flex;min-height:0;position:relative}
-.mapwrap{flex:1;position:relative;min-width:0;background:var(--bg-subtle)}
-#map{position:absolute;inset:0}
-#keymsg{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.7;padding:24px;color:var(--text-tertiary);z-index:2;background:var(--bg-subtle)}
-
+main{flex:1;display:flex;min-height:0;position:relative}.mapwrap{flex:1;position:relative;min-width:0;background:var(--bg-subtle)}#map{position:absolute;inset:0}
+html:not(.dk) #map img{filter:saturate(.82) brightness(1.02)}
+#keymsg{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.6;padding:24px;color:var(--text-tertiary);z-index:2;background:var(--bg-subtle)}
 
 aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);background:var(--bg);display:flex;flex-direction:column;min-height:0;z-index:20}
-.grab{display:none}
-.sheet-head{display:none;flex:none}
-.psheet .psheet-close{position:absolute;top:8px;right:12px;width:38px;justify-content:center;padding:0;border:0}
+.sheet-head{flex:none}.psheet .psheet-close{position:absolute;top:8px;right:12px;width:38px;justify-content:center;padding:0}
 .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 
-.intro{padding:24px 24px 18px}
-.method{margin-top:14px;border-top:1px solid var(--border-soft);font-size:13px;color:var(--text-secondary)}
-.method summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px;list-style:none;font-weight:600}
-.method summary::-webkit-details-marker{display:none}
-.method summary svg{transition:transform .2s}
-.method[open] summary svg{transform:rotate(180deg)}
+.intro{padding:16px 20px 14px}.method{margin-top:12px;border-top:1px solid var(--border-soft);font-size:13px;color:var(--text-secondary)}
+.method summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px;list-style:none;font-weight:600}.method summary::-webkit-details-marker{display:none}
+.method summary svg{transition:transform .2s}.method[open] summary svg{transform:rotate(180deg)}
 
-.list-title{font-size:13px;font-weight:700;line-height:1.4;color:var(--text-secondary);padding:10px 24px 0;letter-spacing:-.02em}
-.filters{display:flex;gap:6px;overflow-x:auto;padding:10px 24px;scrollbar-width:none;border-bottom:1px solid var(--border-soft)}
-.filters::-webkit-scrollbar{display:none}
-.filters button{flex:none;min-height:40px;padding:6px 12px;font-size:13px;border:1px solid var(--border);border-radius:4px;color:var(--text-secondary);background:var(--bg);white-space:nowrap}
-#searchAllResults{flex-basis:100%}#searchAllResults:empty{display:none}
-.filters button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
-.count{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;font-size:12px;color:var(--text-tertiary);border-bottom:1px solid var(--border-soft)}
-.sortsel{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:7px 12px;cursor:pointer}
-.psheet-bg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0);transition:background .2s}.psheet-bg.in{background:rgba(0,0,0,.4)}
-.psheet{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;max-width:480px;margin:0 auto;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.12)}
-.psheet-bg.in .psheet{transform:none}
-.psheet h4{font-size:19px;font-weight:800;letter-spacing:-.03em;padding:6px 24px 10px}
-.psheet button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 24px;font-size:16px;font-weight:400;color:var(--text);text-align:left}
-.psheet button:active{background:var(--bg-muted)}
-.psheet button[aria-current]{color:var(--primary-soft-fg);font-weight:700}
-.fsel{flex:none;display:inline-flex;align-items:center;gap:8px}.fsel::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.5}.fsel.on{background-color:var(--text);color:var(--bg);border-color:var(--text)}
-.region-mode{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;border-bottom:1px solid var(--border-soft);font-size:12px;font-weight:600;color:var(--primary-soft-fg);background:var(--bg-subtle)}
-.region-mode button{border:1px solid var(--border);border-radius:4px;background:var(--bg);padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
-.empty-results{padding:24px;text-align:center;border-bottom:1px solid var(--border-soft);font-size:13px}
-.empty-results strong{display:block;font-size:14px}
-.empty-results p{margin:8px 0 14px;color:var(--text-secondary)}
-.empty-results button{min-height:40px;padding:8px 18px;border:1px solid var(--border);border-radius:4px;background:var(--bg);font-weight:600}
+.list-title{font-size:13px;font-weight:700;line-height:1.4;color:var(--text-secondary);padding:10px 20px 0}
+.filters{gap:6px;padding:10px 20px;border-bottom:1px solid var(--border-soft)}.filters button{flex:none;min-height:40px;padding:6px 12px;font-size:13px;color:var(--text-secondary);border:1px solid var(--border);border-radius:6px;background:var(--bg);white-space:nowrap}
+#searchAllResults{flex-basis:100%}.filters button[aria-pressed=true],.fsel.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
+.count{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;padding:10px 20px;border-bottom:1px solid var(--border-soft);font-size:12px;color:var(--text-tertiary)}
+.count-info{display:grid;gap:2px;min-width:0}.count-asof{font-size:11px;font-weight:500;color:var(--text-faint)}
+.sortsel{font-size:13px;font-weight:700;min-height:40px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 11px;white-space:nowrap}
+.psheet-bg{position:fixed;inset:0;z-index:1000;background:#0000;transition:background .2s}.psheet-bg.in{background:#0006}
+.psheet{position:absolute;inset:auto 0 0;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;max-width:480px;margin:0 auto;background:var(--surface-elevated);border:1px solid var(--border);border-bottom:0;border-radius:14px 14px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px #00000029}
+.psheet-bg.in .psheet{transform:none}.psheet h4{font-size:19px;font-weight:800;letter-spacing:-.03em;padding:6px 24px 10px}
+.psheet button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 24px;font-size:16px;text-align:left}.psheet button:active{background:var(--bg-muted)}.psheet button[aria-current]{color:var(--primary-soft-fg);font-weight:700}
+.fsel{flex:none;display:inline-flex;align-items:center;gap:8px}.fsel::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55}
+.region-mode{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:10px 20px;border-bottom:1px solid var(--border-soft);font-size:12px;font-weight:600;color:var(--primary-soft-fg);background:var(--bg-subtle)}
+.region-mode button{border:1px solid var(--border);border-radius:6px;background:var(--bg);padding:6px 10px;min-height:36px;font-size:12px;font-weight:600;white-space:nowrap}
+.empty-results{padding:24px;border-bottom:1px solid var(--border-soft);text-align:center;font-size:13px}.empty-results strong{display:block;font-size:14px}.empty-results p{margin:8px 0 14px;color:var(--text-secondary)}
+.empty-results button{min-height:44px;padding:8px 18px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-weight:600}
 
-.row{display:grid;grid-template-columns:minmax(22px,max-content) minmax(0,1fr) auto;gap:12px;padding:18px 24px;border-bottom:1px solid var(--border-soft);cursor:pointer;transition:background .15s}
-.row:hover{background:var(--bg-subtle)}
-.row .rk{font-size:12px;color:var(--text-faint);padding-top:3px;white-space:nowrap}
-.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:12px;color:var(--text-tertiary);white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:600;color:var(--text);background:color-mix(in srgb,var(--chip) 14%,transparent);flex:none}
-.chip::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--chip)}
-.row h3{font-size:16px;font-weight:700;letter-spacing:-.035em;line-height:1.4;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
-.rmet{display:flex;flex-wrap:wrap;gap:0 9px;font-size:13px}.rmet b{color:var(--up)}
-.row p.sibl{font-size:12px;color:var(--text-tertiary);margin-top:2px;-webkit-line-clamp:1}
-.m3-flat-options{grid-column:2 / -1;display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.m3-flat-options::-webkit-scrollbar{display:none}
-.captab,.filters,.m3-flat-options{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
-#body.atlas-filters-open>.filters{-webkit-mask-image:none;mask-image:none}
-.m3-flat-item{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;border:1px solid var(--border-soft);background:transparent;padding:6px 10px;border-radius:4px;color:var(--text);font:inherit;cursor:pointer;white-space:nowrap}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px;padding:16px 20px;border-bottom:1px solid var(--border-soft);cursor:pointer;transition:background .15s;align-items:start}
+.row:hover,.row:has(a:focus-visible){background:var(--bg-subtle)}.row:has(a:focus-visible){box-shadow:inset 3px 0 0 var(--primary)}
+.row .rk{font-size:14px;font-weight:700;line-height:1.3;padding-top:2px;color:var(--text-faint);white-space:nowrap}.row .rk.top{color:var(--primary-soft-fg)}
+.row h3,.row p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row h3{font-size:16px;font-weight:700;letter-spacing:-.03em;line-height:1.3}.row h3 .tp{font-size:12px;font-weight:600;color:var(--text-tertiary);margin-left:4px}
+.row p{font-size:12px;font-weight:500;line-height:1.45;color:var(--text-tertiary);margin-top:3px}.row p.sibl{font-size:11.5px;color:var(--text-faint);margin-top:2px;-webkit-line-clamp:1}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--chip) 14%,#0000);flex:none}
+.chip::before{content:"";width:5px;height:5px;border-radius:999px;background:var(--chip)}
+.rmet{display:flex;flex-wrap:wrap;gap:0 9px;font-size:12px;margin-top:3px}.rmet b{color:var(--up)}
+.row .px{text-align:right;min-width:74px}.px strong{display:block;font-size:18px;font-weight:800;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
+.px span{display:block;font-size:11.5px;color:var(--text-tertiary);margin-top:2px;white-space:nowrap}
+.px b{display:block;font-size:12px;font-weight:700;color:var(--primary-soft-fg);margin-top:5px}
+.sbar,.score .t,.cmp .t,.factor-track{border-radius:999px;background:var(--track-off);overflow:hidden}
+.sbar i,.score .t b,.cmp .t b,.factor-track b{display:block;height:100%;border-radius:999px;background:var(--primary)}
+.sbar{display:block;height:3px;margin-top:4px}
+.row-foot{grid-column:2 / -1;display:flex;align-items:center;gap:6px;margin-top:8px;min-width:0}.m3-flat-options{flex:1;min-width:0;gap:6px;overscroll-behavior-x:contain}
+.m3-flat-item{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;border:1px solid var(--border-soft);padding:5px 9px;border-radius:6px;white-space:nowrap}
 .m3-flat-item:hover,.m3-flat-item:focus-visible{background:var(--bg-subtle)}
-.m3-flat-item.representative{border-color:rgba(30,110,205,.45);background:rgba(30,110,205,.055)}
-.m3-flat-item .flat-size{font-size:12px;font-weight:600;color:var(--text-secondary)}
-.m3-flat-item .flat-price{font-size:13px;font-weight:700}
-.m3-flat-item .flat-warning{font-size:11px;color:var(--up)}
-@media(max-width:700px){.m3-flat-options{grid-column:1 / -1}}
-.row h3 .tp{font-size:13px;font-weight:600;color:var(--text-tertiary);margin-left:4px;letter-spacing:-.02em}
-.row p{font-size:13px;line-height:1.6;color:var(--text-secondary);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
-.row .px{text-align:right;align-self:center}
-.row .px strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
-.row .px span{display:block;font-size:11px;color:var(--text-tertiary);margin-top:2px;white-space:nowrap}
-.row .px b{display:block;font-size:12px;font-weight:700;color:var(--primary-soft-fg);margin-top:6px}
-.row .px .sbar{display:block;width:48px;height:3px;margin:4px 0 0 auto;border-radius:999px;background:var(--track-off);overflow:hidden}
-.row .px .sbar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
-.ap1-picker{min-height:34px;padding:6px 10px}
-.row .px button.ap1-picker{display:inline-flex;align-items:center;justify-content:center;margin-top:7px;border:1px solid var(--border);border-radius:4px;font-size:11px;font-weight:700;color:var(--primary-soft-fg);white-space:nowrap}
-.row .px button.ap1-picker[aria-pressed=true]{background:var(--primary-soft-bg);border-color:var(--primary)}
-.live-source-status{border-top:1px solid var(--border-soft);padding:14px 24px 5px;color:var(--text-secondary);font-size:13px;line-height:1.65}.live-source-status.stale{color:#9a3412;background:#fff7ed;border-left:3px solid #fb923c}.live-source-status .live-refresh{display:inline-block;margin-left:7px;border:0;background:transparent;color:var(--primary-soft-fg);font-weight:700;text-decoration:underline;font-size:12px;cursor:pointer}
-.m3-price-warning{box-sizing:border-box;width:calc(100% - 48px);margin:10px 24px 4px;padding:8px 12px;border:1px solid #fed7aa;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px;line-height:1.5;word-break:keep-all}
-.m3-price-warning.severe{border-color:#fca5a5;background:#fff5f5;color:#991b1b}
-.m3-price-warning .m3-alert-title{display:block;font-weight:600;font-size:13px;line-height:1.5;letter-spacing:-.02em}
-.m3-price-warning .m3-alert-meta{margin-top:2px;font-weight:400;color:inherit}
-.row>.m3-price-warning{grid-column:2 / -1;width:100%;margin:0;margin-top:2px;padding:7px 11px;min-width:0;align-self:stretch}
-.row>.m3-price-warning .m3-alert-title{font-size:12px}
-.m3-density-note{box-sizing:border-box;margin:12px 24px 3px;padding:11px 14px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:13px;line-height:1.65;word-break:keep-all}
-.m3-density-note strong{display:block;margin-bottom:2px;color:#1e293b;font-size:13px}
-@media(max-width:700px){.row>.m3-price-warning{grid-column:1 / -1}.m3-price-warning,.m3-density-note{margin-left:20px;margin-right:20px;width:calc(100% - 40px)}}
+.m3-flat-item.representative{border-color:var(--primary);background:var(--primary-soft-bg);color:var(--primary-soft-fg)}
+.flat-size{font-size:12px;font-weight:600;color:var(--text-secondary)}.m3-flat-item.representative .flat-size{color:var(--primary-soft-fg)}
+.flat-price{font-size:12.5px;font-weight:700}.flat-warning{font-size:11px;color:var(--up)}
+.row-foot .ap1-picker{flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:700;color:var(--primary-soft-fg);white-space:nowrap}
+.row-foot .ap1-picker[aria-pressed=true]{background:var(--primary-soft-bg);border-color:var(--primary)}.row-foot .ap1-picker[aria-disabled=true]{opacity:.55;cursor:default}
 
-.excluded{padding:26px 24px 8px}
-.excluded h2,.sec h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:16px;font-weight:700;letter-spacing:-.03em;padding-bottom:10px;border-bottom:2px solid var(--text)}
+.live-source-status{border-top:1px solid var(--border-soft);padding:14px 20px 5px;font-size:13px;line-height:1.6;color:var(--text-secondary)}
+.live-source-status.stale,.m3-price-warning{color:#9a3412;background:#fff7ed}
+.live-source-status.stale{border-left:3px solid #fb923c}.live-refresh{margin-left:7px;font-weight:700;color:var(--primary-soft-fg);text-decoration:underline;font-size:12px}
+.m3-price-warning{margin:10px 20px 4px;padding:8px 12px;border:1px solid #fed7aa;border-radius:8px;font-size:13px;line-height:1.5}
+.m3-price-warning.severe{border-color:#fca5a5;background:#fff5f5;color:#991b1b}.m3-alert-title{display:block;font-weight:600}.m3-alert-meta{margin-top:2px}
+.row>.m3-price-warning{grid-column:2 / -1;margin:4px 0 0;padding:7px 11px;min-width:0}.row>.m3-price-warning .m3-alert-title{font-size:12px}
+.m3-density-note{margin:12px 20px 3px;padding:12px 14px;border-radius:8px;background:var(--bg-subtle);font-size:13px;line-height:1.6;color:var(--text-secondary)}.m3-density-note strong{display:block;margin-bottom:2px;color:var(--text)}
+
+.excluded{padding:24px 20px 8px}.excluded h2,.sec h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:16px;font-weight:700;letter-spacing:-.03em;padding-bottom:10px;border-bottom:2px solid var(--text)}
 .excluded h2 small,.sec h3 small{font-size:12px;font-weight:400;color:var(--text-tertiary)}
-.excluded li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:13px;list-style:none}
-.excluded li b{font-weight:700;color:var(--up);font-size:13px}
-.excluded li span{grid-column:1/-1;font-size:12px;color:var(--text-tertiary)}
-.source{padding:16px 24px 40px;font-size:12px;line-height:1.8;color:var(--text-tertiary);word-break:keep-all}
+.excluded li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:13px;list-style:none}.excluded li b{font-weight:700;color:var(--up)}.excluded li span{grid-column:1/-1;font-size:12px;color:var(--text-tertiary)}
+.source{padding:14px 20px 36px;font-size:12px;line-height:1.8;color:var(--text-tertiary)}.source #aptVisitors{margin-left:8px;color:var(--text-faint)}
 
-
-.phead{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:3px 14px 3px 16px;border-bottom:1px solid var(--border-soft)}
-.phead button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:4px;font-size:13px;font-weight:600;color:var(--text-secondary)}
-.phead button:hover{background:var(--bg-muted)}
-.phead .map-peek{display:none}
-.phead span{font-size:12px;color:var(--text-tertiary)}
-.identity{padding:22px 24px 4px}
-.identity .cat{font-size:13px;font-weight:600;color:var(--primary-soft-fg)}
-.identity h2{font-size:24px;font-weight:800;letter-spacing:-.045em;line-height:1.35;margin:6px 0 6px;word-break:keep-all}
+.phead{position:sticky;top:0;z-index:8;background:var(--bg);display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:3px 14px 3px 16px;border-bottom:1px solid var(--border-soft)}
+.phead button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:600;color:var(--text-secondary)}.phead button:hover{background:var(--bg-muted)}.phead span{font-size:12px;color:var(--text-tertiary)}
+.identity{padding:20px 24px 4px}.identity .cat{font-size:13px;font-weight:600;color:var(--primary-soft-fg)}.identity h2{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.35;margin:6px 0;overflow-wrap:anywhere}
 .identity .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--text-tertiary)}
-.lede{margin:18px 24px 0;padding:16px 18px;background:var(--bg-subtle);border-left:2px solid var(--primary)}
-.lede strong{display:block;font-size:19px;font-weight:700;letter-spacing:-.04em;line-height:1.45;word-break:keep-all}
-.lede p.why{margin-top:8px;font-size:13px;color:var(--text-secondary)}
-.lede p.why b{font-weight:600;color:var(--text);margin-right:4px}
-.lede p{font-size:13px;line-height:1.8;color:var(--text-secondary);margin-top:8px;word-break:keep-all;white-space:pre-line}
-.detail-tech-hidden{display:none}
+.lede{margin:18px 24px 0;padding:16px 18px;background:var(--bg-subtle);border-left:2px solid var(--primary)}.lede strong{display:block;font-size:19px;font-weight:700;letter-spacing:-.04em;line-height:1.45}
+.lede p{font-size:13px;line-height:1.8;color:var(--text-secondary);margin-top:8px;white-space:pre-line}.lede p.why b{font-weight:600;color:var(--text);margin-right:4px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;margin:20px 24px 0;border-top:2px solid var(--text);border-bottom:1px solid var(--border)}
-.kpis>div{padding:13px 0 13px;min-width:0}
-.kpis>div:nth-child(2n){padding-left:16px;border-left:1px solid var(--border-soft)}
-.kpis>div:nth-child(3){grid-column:1/-1;border-top:1px solid var(--border-soft)}
-.kpis dt{font-size:12px;color:var(--text-tertiary)}
-.kpis dd{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.3;margin-top:3px;white-space:nowrap}
-.kpis dd i{font-style:normal;font-size:13px;font-weight:600;color:var(--text-tertiary);margin-left:2px;letter-spacing:0}
-.kpis dd.hl{color:var(--primary-soft-fg)}
-.kpis small{display:block;font-size:11px;color:var(--text-faint);margin-top:2px;line-height:1.5}
+.kpis>div{padding:12px 0;min-width:0}.kpis>div:nth-child(2n){padding-left:16px;border-left:1px solid var(--border-soft)}.kpis>div:nth-child(3){grid-column:1/-1;border-top:1px solid var(--border-soft)}
+.kpis dt{font-size:12px;color:var(--text-tertiary)}.kpis dd{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.3;margin-top:3px;white-space:nowrap}.kpis dd.hl{color:var(--primary-soft-fg)}
+.kpis dd i{font-size:13px;font-weight:600;color:var(--text-tertiary);margin-left:2px}.kpis small{display:block;font-size:11px;color:var(--text-faint);margin-top:2px;line-height:1.5}
 
 .sec{margin:0 24px;padding:28px 0 0}
-.score{display:flex;flex-direction:column}
-.score>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:13px 0;border-bottom:1px solid var(--border-soft)}
-.score .l{font-size:14px;font-weight:600}
-.score .l small{display:block;font-size:12px;font-weight:400;color:var(--text-secondary);margin-top:2px;line-height:1.55;word-break:keep-all}
-.score .v{font-size:14px;font-weight:700;white-space:nowrap}
-.score .v i{font-style:normal;font-weight:400;color:var(--text-faint)}
-.score .t,.cmp .t,.public-factor-scores .factor-track{height:6px;border-radius:999px;background:var(--track-off);overflow:hidden}
-.score .t,.cmp .t{grid-column:1/-1}
-.score .t b,.cmp .t b,.public-factor-scores .factor-track b{display:block;height:100%;border-radius:999px;background:var(--primary)}
-.score .total{border-bottom:0;padding-top:14px}
-.score .total .l{font-size:16px}
-.score .total .v{font-size:24px;color:var(--primary-soft-fg)}
-
-.cmp>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
-.cmp .n{color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cmp .v{font-weight:700}
-.cmp .t b{background:var(--text-faint)}
-.cmp .me .n{color:var(--text);font-weight:700}
-.cmp .me .t b{background:var(--primary)}
-.cmp .me .v{color:var(--primary-soft-fg)}
-.ldg{border-top:1px solid var(--border-soft)}
-.ldg>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:13px;align-items:baseline}
-.ldg .s{font-weight:700;color:var(--text-tertiary);text-align:center}
-.ldg .s.p{color:#00a35c}.ldg .s.m{color:#e5484d}
-.ldg .l{font-weight:600;color:var(--text)}
-.ldg .l small{display:block;font-weight:400;font-size:12px;color:var(--text-tertiary);line-height:1.6;margin-top:2px;word-break:keep-all}
-.ldg .v{font-weight:700;white-space:nowrap}
-.ldg .tot{background:var(--surface-2,rgba(0,102,255,.05))}
-.ldg .tot .v{color:var(--primary-soft-fg)}
-.note{font-size:12px;line-height:1.7;color:var(--text-tertiary);margin-top:10px;word-break:keep-all}
+.score>div,.cmp>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--border-soft)}
+.score .l{font-size:14px;font-weight:600}.score .l small{display:block;font-size:12px;font-weight:400;color:var(--text-secondary);margin-top:2px;line-height:1.55}
+.score .v{font-size:14px;font-weight:700;white-space:nowrap}.score .v i{font-weight:400;color:var(--text-faint)}
+.score .t,.cmp .t,.factor-track{height:6px}.score .t,.cmp .t{grid-column:1/-1}
+.cmp>div{font-size:13px}.cmp .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}.cmp .v{font-weight:700}.cmp .t b{background:var(--text-faint)}.cmp .me .n{color:var(--text);font-weight:700}.cmp .me .v{color:var(--primary-soft-fg)}.cmp .me .t b{background:var(--primary)}
+.ldg{border-top:1px solid var(--border-soft)}.ldg>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:13px;align-items:baseline}
+.ldg .s{font-weight:700;text-align:center;color:var(--text-tertiary)}.ldg .s.p{color:var(--success)}.ldg .s.m{color:var(--up)}
+.ldg .l{font-weight:600}.ldg .l small{display:block;font-weight:400;font-size:12px;color:var(--text-tertiary);line-height:1.6;margin-top:2px}
+.ldg .v{font-weight:700;white-space:nowrap}.ldg .tot{background:var(--surface-2)}.ldg .tot .v{color:var(--primary-soft-fg)}.note{font-size:12px;color:var(--text-tertiary);line-height:1.7;margin-top:10px}
 
 .stage{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border-soft)}
-.stage li{position:relative;padding:12px 6px 10px 0;font-size:12px;color:var(--text-faint);line-height:1.4;word-break:keep-all}
-.stage li::before{content:"";position:absolute;left:0;right:6px;top:-1px;height:3px;background:transparent}
-.stage li span{display:block;font-size:11px;margin-bottom:3px}
-.stage li.done{color:var(--text-secondary)}
-.stage li.done::before{background:color-mix(in srgb,var(--primary) 40%,transparent)}
-.stage li.now{color:var(--primary-soft-fg);font-weight:700}
-.stage li.now::before{background:var(--primary)}
-.inline-note{margin-top:12px;padding:12px 14px;background:var(--bg-subtle);border-left:2px solid var(--primary);font-size:13px;line-height:1.75;color:var(--text-secondary);word-break:keep-all}
+.stage li{position:relative;padding:12px 6px 10px 0;font-size:12px;line-height:1.4;color:var(--text-faint)}.stage li::before{content:"";position:absolute;left:0;right:6px;top:-1px;height:3px}
+.stage li span{display:block;font-size:11px;margin-bottom:3px}.stage li.done{color:var(--text-secondary)}.stage li.done::before{background:color-mix(in srgb,var(--primary) 40%,#0000)}
+.stage li.now{color:var(--primary-soft-fg);font-weight:700}.stage li.now::before{background:var(--primary)}
+.inline-note{margin-top:12px;padding:12px 14px;background:var(--bg-subtle);border-left:2px solid var(--primary);font-size:13px;color:var(--text-secondary);line-height:1.7}
 
-.tl{list-style:none}
-.tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--border-soft);font-size:13px;line-height:1.65;word-break:keep-all}
-.tl time{font-size:12px;color:var(--text-tertiary);padding-top:1px}
-.facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.55}
-.facts dt{color:var(--text-tertiary);flex:none}
-.facts dt small{display:block;font-size:11px;color:var(--text-faint)}
-.facts dd{text-align:right;font-weight:600;word-break:keep-all}
-.facts .em dd{color:var(--primary-soft-fg);font-weight:700}
+.tl{list-style:none}.tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--border-soft);font-size:13px;line-height:1.6}.tl time{font-size:12px;color:var(--text-tertiary);padding-top:1px}
+.facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.5}
+.facts dt{flex:none;color:var(--text-tertiary)}.facts dt small{display:block;font-size:11px;color:var(--text-faint)}.facts dd{text-align:right;font-weight:600}.facts .em dd{color:var(--primary-soft-fg);font-weight:700}
 
-.public-factor-scores .factor-grid{display:grid;grid-template-columns:1fr;gap:0}
-.public-factor-scores .factor-row{padding:12px 0 13px;border-bottom:1px solid var(--border-soft)}
-.public-factor-scores .factor-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:7px}
-.public-factor-scores .factor-top strong{font-size:14px;font-weight:700;display:block;line-height:1.5}
-.public-factor-scores .factor-top small{display:block;font-size:11px;color:var(--text-tertiary);line-height:1.6;font-weight:400;margin-top:2px}
-.public-factor-scores .factor-num{font-size:16px;font-weight:800;white-space:nowrap;color:var(--primary-soft-fg)}
-.public-factor-scores .factor-num i{font-style:normal;font-size:11px;color:var(--text-tertiary);font-weight:600}
-.public-factor-scores p.note{margin-top:13px;font-size:12px;line-height:1.7}
+.factor-row{padding:12px 0;border-bottom:1px solid var(--border-soft)}.factor-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:7px}
+.factor-top strong{font-size:14px;font-weight:700;display:block;line-height:1.5}.factor-top small{display:block;font-size:11px;color:var(--text-tertiary);line-height:1.6;margin-top:2px}
+.factor-num{font-size:16px;font-weight:800;color:var(--primary-soft-fg);white-space:nowrap}.factor-num i{font-size:11px;font-weight:600;color:var(--text-tertiary)}
 
-.fit{display:flex;flex-wrap:wrap;gap:6px}
-.fit span{font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:4px;color:var(--text-secondary)}
-.checks{list-style:none;display:flex;flex-direction:column;gap:8px}
-.checks li{padding:11px 14px;border-radius:4px;background:var(--bg-subtle);border-left:3px solid #c27c0e;font-size:13px;line-height:1.6;color:var(--text-secondary);word-break:keep-all}
-.fine{margin:26px 24px 0;padding-top:14px;border-top:1px solid var(--border);font-size:12px;line-height:1.8;color:var(--text-tertiary);word-break:keep-all}
-.pfoot{display:flex;gap:8px;padding:20px 24px 32px}
-.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-height:46px;padding:10px 16px;border-radius:4px;background:var(--primary);color:#fff;font-size:14px;font-weight:600}
-.btn:hover{background:var(--primary-hover)}
-.btn.ghost{flex:none;background:var(--bg);color:var(--text-secondary);border:1px solid var(--border)}
-.btn.ghost:hover{background:var(--bg-subtle)}
+.fit{display:flex;flex-wrap:wrap;gap:6px}.fit span{font-size:13px;color:var(--text-secondary);padding:7px 12px;border:1px solid var(--border);border-radius:4px}
+.checks{list-style:none;display:grid;gap:8px}.checks li{padding:11px 14px;border-radius:4px;background:var(--bg-subtle);border-left:3px solid var(--warning-fg);font-size:13px;color:var(--text-secondary);line-height:1.6}
+.fine{margin:24px 24px 0;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-tertiary);line-height:1.8}
+.pfoot{display:flex;gap:8px;padding:20px 24px 32px}.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-height:46px;padding:10px 16px;border-radius:6px;background:var(--primary);color:#fff;font-size:14px;font-weight:600}
+.btn:hover{background:var(--primary-hover)}.btn.ghost{flex:none;background:var(--bg);color:var(--text-secondary);border:1px solid var(--border)}.btn.ghost:hover{background:var(--bg-subtle)}
 
-
-.mk{transform:translate(-50%,-100%) translateY(-6px);cursor:pointer;white-space:nowrap;font-family:"Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.02em;position:relative}
-.mk>div{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(112,115,124,.28);border-radius:8px;box-shadow:0 2px 8px rgba(23,23,23,.12);padding:4px 8px 4px 4px;line-height:1.25}
-.mk::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0;filter:drop-shadow(0 1px 0 rgba(112,115,124,.28))}
-.mk .sc{display:grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:4px;background:var(--chip);color:#fff;font-size:11px;font-weight:700}
-.mk b{font-size:13px;font-weight:700;color:#171719}
-.mk small{display:block;font-size:11px;color:#70737c;font-weight:400;max-width:90px;overflow:hidden;text-overflow:ellipsis}
-.mk.far small{display:none}
-.mk.match>div{background:#edf5ff;border:2px solid #176ac3;box-shadow:0 2px 9px rgba(23,106,195,.25)}
-.mk.match::after{border-top-color:#edf5ff}
-.mk.match .sc{background:#176ac3}
-.mk.sel>div{background:#171719;border-color:#171719}
-.mk.sel::after{border-top-color:#171719}
-.mk.sel b{color:#fff}.mk.sel small{color:rgba(255,255,255,.7)}
+.mk{--pc:var(--surface-pin);transform:translate(-50%,-100%) translateY(-6px);cursor:pointer;white-space:nowrap;position:relative}
+.mk>div{display:inline-grid;grid-template-columns:36px 1fr;align-items:center;column-gap:3px;width:112px;height:36px;padding:3px 6px 3px 3px;background:var(--pc);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-card);line-height:1.15}
+.mk::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid #0000;border-top-color:var(--pc);border-bottom:0;filter:drop-shadow(0 1px 0 var(--border))}
+.mk .sc{display:grid;place-items:center;width:34px;height:28px;border-radius:5px;background:var(--chip,#5c616b);color:#fff;font-size:11px;font-weight:700;line-height:1;overflow:hidden}
+.mk .sc+span{min-width:0;overflow:hidden}
+.mk b{display:block;font-size:13px;font-weight:750;letter-spacing:-.03em}.mk small{display:block;font-size:10px;font-weight:500;color:var(--text-faint);overflow:hidden;text-overflow:ellipsis}
+.mk.below{transform:translate(-50%,6px)}.mk.below::after{top:-5px;bottom:auto;border-top:0;border-bottom:5px solid var(--pc);filter:drop-shadow(0 -1px 0 var(--border))}
+.mk.match{--pc:var(--primary-soft-bg)}.mk.match>div{border:2px solid var(--primary);color:var(--primary-soft-fg)}
+.mk.match small,.mk.c.match .sc{color:var(--primary-soft-fg)}.mk.match .sc{background:var(--primary);color:#fff}
+.mk.sel{--pc:var(--primary);z-index:6}.mk.sel>div{border-color:var(--primary);color:#fff;transform:scale(1.06);transform-origin:center bottom}
+.mk.sel .sc{background:#fff;color:#0055d1}.mk.sel small,.mk.c.sel .sc{color:#fff}
+.mk.c{transform:translate(-50%,-50%)}.mk.c>div{display:grid;place-items:center;width:28px;height:22px;padding:0;border-radius:999px;background:var(--chip,#5c616b);border:1.5px solid var(--surface-pin);box-shadow:var(--shadow-card)}
+.mk.c .sc{width:auto;height:auto;background:none;color:#fff;font-size:10.5px;letter-spacing:-.05em}
+.mk.c.match>div,.mk.c.sel>div{background:var(--pc)}.mk.c.sel>div{border:2px solid #fff;transform-origin:center}
 .mk:hover{z-index:5}
-.mk:focus-visible,.row:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.mk.hide{display:none}
-.mapcount:empty{display:none}
-.mapcount{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 110px);background:rgba(255,255,255,.94);border:1px solid rgba(112,115,124,.22);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;color:#46474c;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.maptools{position:absolute;z-index:6;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-.maptools>button{pointer-events:auto;padding:8px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;white-space:nowrap}
-.maptools>#resetBtn{background:var(--text);color:var(--bg);border-color:transparent}
-.maptools>button[hidden]{display:none}
-body .mapwrap #maptools.maptools>button{position:static!important;top:auto!important;right:auto!important;border-radius:8px!important;box-shadow:var(--shadow-card)!important}
 
-@media (max-width:1280px){.caption{display:none}.captab{flex:1 1 auto;min-width:0}}
-@media (min-width:768px) and (max-width:1024px){aside{width:340px}}
-@media (max-width:767px){
-  .masthead{flex-wrap:wrap;height:auto;gap:8px 12px;padding:12px 16px}
-  .captab{order:2;flex:0 0 100%}
-  .captab a{padding:0 12px;font-size:13px}
-  .search{order:3;width:100%;margin:0;min-height:42px}
-  .search input{font-size:16px}
-  aside{position:fixed;left:0;right:0;bottom:0;width:100%;border:1px solid var(--border);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08);transform:translateY(var(--y,60dvh));will-change:transform}
+.mapcount{position:absolute;z-index:3;left:12px;top:12px;display:flex;align-items:center;gap:6px;height:34px;max-width:calc(100% - 68px);background:var(--surface-elevated);border:1px solid var(--border);border-radius:8px;padding:0 10px;font-size:12px;font-weight:600;color:var(--text-secondary);pointer-events:none;box-shadow:var(--shadow-card);white-space:nowrap;overflow:hidden}
+#mapcountTxt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.map-research{flex:none;pointer-events:auto;height:26px;padding:0 9px;margin-right:-4px;border-radius:6px;background:var(--primary);color:#fff;font-size:11px;font-weight:700}
+.maptools{position:absolute;z-index:6;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.maptools>button{position:static!important;inset:auto!important;pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--surface-elevated);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-card)}
+.maptools>.mapzoom-btn{width:44px;height:44px;padding:0;font-size:20px;font-weight:600;line-height:1}
+#resetBtn{background:var(--text);color:var(--bg);border-color:#0000}
+
+@media(max-width:1024px){aside{width:clamp(340px,40vw,384px)}.captab a{padding:0 10px;font-size:13px}.intro,.list-title,.filters,.count,.region-mode,.row,.live-source-status,.excluded,.source{padding-inline:16px}.m3-price-warning,.m3-density-note{margin-inline:16px}.row{padding-block:14px}}
+@media(max-width:767px){
+  .masthead{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;grid-template-rows:48px 48px;gap:0 8px;height:96px;padding:0 12px}
+  .wordmark{font-size:20px}.wordmark .mark{margin-right:6px}.captab,.maptools .geo-lbl{display:none}
+  .cap-select{display:block;width:100%;min-width:0;height:44px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);font-size:15px;font-weight:700;appearance:auto}
+  .search{grid-area:2/1/3/3;width:100%;height:44px}.search input{font-size:16px}
+  .map-menu-btn{display:grid;place-items:center;grid-area:2/3;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+  .map-menu-btn[aria-expanded=true]{background:var(--primary-soft-bg);border-color:var(--primary);color:var(--primary-soft-fg)}
+  .mapwrap:not(.tools-open) #maptools>:not(.mz){display:none!important}
+  .maptools>:is(#geoBtn,#resetBtn){width:44px;height:44px;padding:0;font-size:18px}
+  aside{position:fixed;inset:auto 0 0;width:100%;border:1px solid var(--border);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px #00000014;transform:translateY(var(--y,60dvh));will-change:transform}
   aside.anim{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-  .sheet-head{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;touch-action:none}
-  .grab{display:flex;justify-content:center;padding:8px 0}
-  .grab span{width:30px;height:3px;border-radius:999px;background:var(--border)}
-  .notice-bar{padding:4px 10px 4px 20px}
+  .sheet-head{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:44px;padding:6px 0 4px;touch-action:none}
+  .grab{display:flex;justify-content:center}.grab span{width:32px;height:3.5px;border-radius:999px;background:var(--text-faint);opacity:.45}
+  .sheet-cue{font-size:11px;font-weight:600;line-height:1;color:var(--text-tertiary)}
   .list-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
-  .intro{padding:10px 20px 14px}
-  .filters{padding:8px 20px 10px}
-  .count{padding:10px 20px}
-  .row{padding:16px 20px}
-  .excluded,.source{padding-left:20px;padding-right:20px}
-  .phead{touch-action:none}
-  .phead .map-peek{display:inline-flex}
-  #sheet.detail-peek:has(#body>.identity){top:auto!important;bottom:0!important;height:var(--sh,calc(100dvh - 80px))!important;max-height:none!important;transform:translateY(var(--y,0px))!important;border:1px solid var(--border)!important;border-bottom:0!important;border-radius:14px 14px 0 0!important;box-shadow:var(--shadow-float)!important}
-  #sheet.detail-peek.anim:has(#body>.identity){transition:transform .32s cubic-bezier(.2,.8,.2,1)!important}
-  #sheet.detail-peek:has(#body>.identity)>.sheet-head{display:flex!important}
-  .identity{padding:16px 20px 2px}
-  .lede,.kpis{margin-left:20px;margin-right:20px}
-  .kpis dd{font-size:19px}
-  .sec{margin:0 20px}
-  .fine{margin-left:20px;margin-right:20px}
-  .pfoot{padding:18px 20px calc(24px + env(safe-area-inset-bottom))}
+  .filters,.count{padding-block:8px}.row-foot .ap1-picker{min-height:44px;padding:0 13px}.m3-flat-item{min-height:40px}
+  .phead{touch-action:none}.phead .map-peek{display:inline-flex}.identity,.pfoot{padding-inline:20px}.lede,.kpis,.sec,.fine{margin-inline:20px}.kpis dd{font-size:19px}
+  .pfoot{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
-.thm{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--border);display:grid;place-items:center;color:var(--text)}.thm svg{width:18px;height:18px}@media (max-width:767px){.thm{margin-left:auto}}.dk #map{background:#1b1c1e}.dk #map img{filter:invert(.92) hue-rotate(180deg) saturate(.7) brightness(.95)}.dk .mapcount{background:rgba(30,31,34,.94);color:#d4d4d8;border-color:rgba(255,255,255,.12)}.dk .ap1x-rail,.dk .ap1x-pop,.dk .ap1x-mark{background:#232427;color:#f4f4f5}.dk .ap1x-pop small{color:#a1a1aa}.dk .ap1x-pop a{color:#7aa7ff}.dk .mk>div{background:#26272b;border-color:rgba(255,255,255,.16)}.dk .mk::after{border-top-color:#26272b}.dk .mk b{color:#f4f4f5}.dk .mk small{color:var(--text-tertiary)}.dk .mk.match>div{background:#1b2a44;border-color:#5a9dff}.dk .mk.match::after{border-top-color:#1b2a44}.dk .mk.sel>div{background:#0066ff;border-color:#0066ff}.dk .mk.sel::after{border-top-color:#0066ff}.dk .ap1x-orange{background:#2a2117;color:#f5b25b}.dk .m3-price-warning,.dk .live-source-status.stale{background:#2a2117;color:#f5b25b;border-color:#5c3d16}.dk .m3-price-warning.severe{background:#2a1717;color:#ff8a8a}.dk .m3-density-note{background:#232427;color:#c9c9cf}.dk .m3-density-note strong{color:#f4f4f5}.dk .dxpill,.dk .dxseg button.on{background:#2c2d31;color:#f4f4f5}.dk .dxr.me,.dk .dxtile.on{background:#1b2a44}.dk .dxr .dg{background:#2c2d31;color:#a1a1aa}.dk .dxr .nw{background:#3a1f21}.dk .dxr .tag{background:#1b2a44;color:#7aa7ff}
+.dk #map img{filter:invert(.92) hue-rotate(180deg) saturate(.7) brightness(.95)}
+.dk :is(.ap1x-rail,.ap1x-pop,.ap1x-mark,.dxpill,.dxseg button.on,.dxr .dg){background:var(--bg-muted);color:var(--text)}
+.dk :is(.ap1x-pop small,.dxr .dg){color:var(--text-tertiary)}
+.dk :is(.ap1x-pop a,.dxr .tag){color:var(--primary-soft-fg)}
+.dk :is(.dxr.me,.dxtile.on,.dxr .tag){background:var(--primary-soft-bg)}
+.dk :is(.dxr .nw,.m3-price-warning.severe){background:var(--badge-up-bg);color:var(--up)}
+.dk :is(.ap1x-orange,.m3-price-warning,.live-source-status.stale){background:#2a2117;color:var(--warning-fg);border-color:#5c3d16}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>   <!-- Vercel Web Analytics(방문자 수) -->
@@ -341,22 +243,21 @@ body .mapwrap #maptools.maptools>button{position:static!important;top:auto!impor
       <div class="notice-item"><h3>4. 실거래가와 호가 차이</h3><p>순위용 추정 시세는 실제 호가와 다를 수 있습니다.</p></div>
     </div>
     <label class="notice-check"><input type="checkbox" id="noticeCheck" autofocus><span>위 유의사항을 확인했고, 평가 결과가 참고용임에 동의합니다.</span></label>
-    <p class="notice-error" id="noticeError" aria-live="polite"></p>
-    <div class="notice-actions"><button type="button" class="decline" id="noticeDecline">동의하지 않음</button><button type="button" class="agree" id="noticeAgree" disabled>동의하고 지도 보기</button></div>
+    <div class="notice-actions"><button type="button" class="decline" id="noticeDecline">닫기</button><button type="button" class="agree" id="noticeAgree" disabled>동의하고 지도 보기</button></div>
   </section>
 </dialog>
 <header class="masthead">
   <a class="wordmark" id="home" href="/?welcome=1" aria-label="아파트맵 처음 화면으로"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#0066FF"/><path fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/></svg><span>아파트맵</span></a>
   <nav class="captab" aria-label="가격대"><a href="apt-map.html?cap=6" id="cap6">6억 이하</a><a href="apt-map.html?cap=10" id="cap10">6~10억</a><a href="apt-map.html?cap=15" id="cap15">10~15억</a><a href="apt-map.html?cap=20" id="cap20">15~20억</a><a href="apt-map.html?cap=25" id="cap25">20~25억</a><a href="apt-map.html?cap=30" id="cap30">25~30억</a><a href="apt-map.html?cap=35" id="cap35">30억 이상</a></nav>
-  <span class="caption" id="asof">서울·경기·인천</span>
-  <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>
+  <select class="cap-select" id="capSelect" aria-label="가격대"><option value="6">6억 이하</option><option value="10">6~10억</option><option value="15">10~15억</option><option value="20">15~20억</option><option value="25">20~25억</option><option value="30">25~30억</option><option value="35">30억 이상</option></select>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
+  <button type="button" class="map-menu-btn" id="mapMenuBtn" aria-label="지도 메뉴" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
-<script src="/apt-visit-counter.js?v=speed2" async></script>
+<script src="/apt-visit-counter.js?v=m1" async></script>
 <main>
-  <div class="mapwrap"><div class="maptools" id="maptools"><button type="button" id="ap1xMapLazy">호재 지도</button><button type="button" id="apt2MapLazy">지도 도구</button></div><div id="mapcount" class="mapcount"></div><div id="map"></div><div id="keymsg"></div></div>
+  <div class="mapwrap"><div class="maptools" id="maptools"><button type="button" id="ap1xMapLazy">호재 지도</button><button type="button" id="apt2MapLazy">지도 도구</button></div><div id="mapcount" class="mapcount" hidden><span id="mapcountTxt"></span><button type="button" id="mapResearchBtn" class="map-research" hidden>이 지역 재검색</button></div><div id="map"></div><div id="keymsg"></div></div>
   <aside id="sheet">
-    <button type="button" class="sheet-head" id="head" aria-label="목록 높이 조절"><span class="grab"><span></span></span></button>
+    <button type="button" class="sheet-head" id="head" aria-label="목록 높이 조절"><span class="grab"><span></span></span><span class="sheet-cue" id="sheetCue">목록 펼쳐보기 ↑</span></button>
     <div class="notice-bar" id="noticeBar" role="note" hidden><span>평가·시세는 참고용이며 실매수가와 다를 수 있습니다.</span><button type="button" class="linkbtn" id="noticeMore">자세히 보기</button><button type="button" class="notice-bar-x" id="noticeDismiss" aria-label="안내 닫기">×</button></div>
     <div class="body" id="body"></div>
   </aside>
@@ -381,26 +282,27 @@ body .mapwrap #maptools.maptools>button{position:static!important;top:auto!impor
   for(var i=0;i<F.length;i++) if(F[i]) document.write('<script src="'+F[i]+'"><\/script>');
   if(T) document.title='아파트맵 · '+CAPTXT+' 아파트';
   var t6=document.getElementById('cap'+x); if(t6){ t6.setAttribute('aria-current','page'); try{ t6.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
+  var cs=document.getElementById('capSelect'); if(cs) cs.value=x;
 })();
 
 </script>
 <script>
-const NOTICE_KEY='apt6_notice_v1', NOTICE_BAR_KEY='apt6_notice_bar_v1', noticeGate=document.getElementById('noticeGate'), noticeCheck=document.getElementById('noticeCheck'), noticeAgree=document.getElementById('noticeAgree'), noticeError=document.getElementById('noticeError'), noticeBar=document.getElementById('noticeBar');
-let noticeSeen=false, noticeDismissed=false;
-try{noticeSeen=localStorage.getItem(NOTICE_KEY)==='yes';noticeDismissed=localStorage.getItem(NOTICE_BAR_KEY)==='1';}catch{}
-if(!noticeSeen&&!noticeDismissed&&noticeBar)noticeBar.hidden=false;
-document.getElementById('noticeMore')?.addEventListener('click',()=>{noticeCheck.checked=noticeSeen;noticeAgree.disabled=!noticeCheck.checked;noticeError.textContent='';noticeGate.showModal?.();});
-document.getElementById('noticeDismiss')?.addEventListener('click',()=>{if(noticeBar)noticeBar.hidden=true;noticeDismissed=true;try{localStorage.setItem(NOTICE_BAR_KEY,'1');}catch{}});
-noticeCheck.onchange=()=>{noticeAgree.disabled=!noticeCheck.checked;noticeError.textContent='';};
+const NOTICE_KEY='apt6_notice_v1', noticeGate=document.getElementById('noticeGate'), noticeCheck=document.getElementById('noticeCheck'), noticeAgree=document.getElementById('noticeAgree'), noticeBar=document.getElementById('noticeBar');
+let noticeSeen=false;
+try{const v=localStorage.getItem(NOTICE_KEY);noticeSeen=v==='yes';if(!v&&noticeBar)noticeBar.hidden=false;}catch{}
+document.getElementById('noticeMore')?.addEventListener('click',()=>{noticeCheck.checked=noticeSeen;noticeAgree.disabled=!noticeCheck.checked;noticeGate.showModal?.();});
+document.getElementById('noticeDismiss')?.addEventListener('click',()=>{if(noticeBar)noticeBar.hidden=true;try{if(!noticeSeen)localStorage.setItem(NOTICE_KEY,'no');}catch{}});
+noticeCheck.onchange=()=>{noticeAgree.disabled=!noticeCheck.checked;};
 noticeAgree.onclick=()=>{if(!noticeCheck.checked)return;noticeSeen=true;if(noticeBar)noticeBar.hidden=true;try{localStorage.setItem(NOTICE_KEY,'yes');}catch{}noticeGate.close();};
-document.getElementById('noticeDecline').onclick=()=>{noticeCheck.checked=false;noticeCheck.onchange();noticeGate.close();};
+document.getElementById('noticeDecline').onclick=()=>{noticeCheck.checked=false;noticeCheck.onchange();if(noticeBar)noticeBar.hidden=true;try{if(!noticeSeen)localStorage.setItem(NOTICE_KEY,'no');}catch{}noticeGate.close();};
 const KAKAO_JS_KEY='106bb734e8600621686fade2de7f8afb';
 /* 다크모드: <html class="dk"> 토글(시스템 설정 따라가다 누르면 기억). 색 변수는 :root.dk, 여기는 고정색 덮어쓰기만 */
 
 (function(){const R=document.documentElement,mt=document.querySelector('meta[name=theme-color]'),b=document.createElement('button');b.type='button';b.className='thm';
  const set=()=>{const d=R.classList.contains('dk');b.ariaLabel=d?'밝은 화면':'어두운 화면';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+(d?'<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>':'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')+'</svg>';if(mt)mt.content=d?'#17171a':'#fff';};
+ const place=()=>{const t=matchMedia('(max-width:767px)').matches?document.getElementById('capSelect'):document.querySelector('.search');if(t&&b.previousElementSibling!==t)t.after(b);};
  b.onclick=()=>{const d=R.classList.toggle('dk');try{localStorage.aptTheme=d?'dark':'light'}catch(e){}set()};
- document.querySelector('.search')?.after(b);set();})();
+ place();matchMedia('(max-width:767px)').addEventListener?.('change',place);set();})();
 const $=s=>document.querySelector(s);
 const mobile=()=>matchMedia('(max-width:767px)').matches;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -672,15 +574,7 @@ const NCX=Object.keys(SIB).length;
 /* 기준일 = 표시 시세에 들어간 마지막 실거래일(데이터에서 계산 — 헤더에 고정 날짜를 쓰지 않음) */
 const normDate=s=>String(s||'').replace(/\./g,'-');
 const ASOF=D.reduce((m,d)=>(d.types||[]).reduce((a,t)=>normDate(t.last)>a?normDate(t.last):a,m),'');
-{ const e=document.getElementById('asof'); if(e) {
-    if(window.LIVE_ON&&window.LIVEP_AT){
-      e.textContent=`시세 기준일 ${window.LIVEP_AT}`;
-      e.title='국토부 신고 후 수집한 실거래입니다. 현재 호가와 실제 매수 가능가격은 아닙니다.';
-    }else if(ASOF){
-      e.textContent=`서울·경기·인천 · 기준 계약 ${ASOF} · 고정 자료`;
-      e.title='6억 이하 시세는 현재 자동 재계산 대상이 아닌 기준 데이터입니다.';
-    }
-  } }
+const ASOF_SHORT=window.LIVE_ON&&window.LIVEP_AT?`기준 계약 ${window.LIVEP_AT}`:ASOF?`기준 계약 ${ASOF}`:'';
 const cashOf=d=>d.opt?d.opt.dep:d.p;
 let ORDER=[];
 function score(d){
@@ -1211,7 +1105,7 @@ function featureKeys(d){
 const cardFeatures=d=>featureKeys(d).slice(0,2);
 const hasFeature=(d,key)=>{ const f=featureKeys(d);return f.includes(key)||(key==='재건축'&&f.includes('정비계획공람')); };
 const badgeHTML=d=>[{label:d.tier.k,color:d.tier.c},...cardFeatures(d).map(k=>FEATURE_META[k]&&{label:FEATURE_META[k].label,color:FEATURE_META[k].color}).filter(Boolean)]
-  .map(x=>`<span class="chip" style="--chip:${x.color}">${esc(x.label)}</span>`).join('');
+  .slice(0,2).map(x=>`<span class="chip" style="--chip:${x.color}">${esc(x.label)}</span>`).join('');
 /* 2026.11.15 UX: 저장한 단지(♥, 이 기기에만 저장)·정렬. 정렬을 바꿔도 순위 숫자는 추천 순위 그대로 */
 const FAV=(()=>{ try{ return new Set(JSON.parse(localStorage.getItem('aptFav')||'[]')); }catch(e){ return new Set(); } })();
 const favSave=()=>{ try{ localStorage.setItem('aptFav',JSON.stringify([...FAV])); }catch(e){} };
@@ -1292,6 +1186,9 @@ const SIZES=[['all','전체 평형'],['10','10평대',10,20],['20','20평대',20
    순위·점수는 그대로(전체 순위 번호 유지) — 보기만 거름 */
 // 준공 후 연식(한국부동산원 연식별 통계·시장 구분): 신축 5년 이하 / 준신축 5~10년 / 준구축 10~20년 / 구축 20~30년 / 노후 구축 30년 초과
 const AGES=[['all','전체 연식'],['new','신축 5년 이하',0,5],['semi','준신축 6~10년',6,10],['mid','준구축 11~20년',11,20],['old','구축 21~30년',21,30],['aged','노후 구축 30년 초과',31,Infinity]];
+{const sp=new URLSearchParams(location.search),pick=(k,l,df)=>{const v=sp.get(k);return v&&l.some(x=>x[0]===v)?v:df;};
+  state.f=pick('f',FILTERS,'all');state.pb=pick('pb',PB,'all');state.size=pick('size',SIZES,'all');state.age=pick('age',AGES,'all');state.sort=pick('sort',SORTS,'rank');
+  const qv=(sp.get('q')||'').trim();if(qv){state.q=qv;state.browse=false;}}
 const displayYear=new Date(Date.now()+32400000).getUTCFullYear(),ageOf=d=>Number.isFinite(Number(d.year))?displayYear-Number(d.year):null;
 /* 검색용 신도시·생활권 이름(법정동 이름에 안 들어 있어 '운정'·'동탄' 등으로 검색이 안 되던 문제) */
 const TOWN=[[/^파주/,/동패동|목동동|와동동|야당동|다율동|당하동|상지석동/,'운정'],[/^화성/,/청계동|영천동|오산동|산척동|목동|송동|여울동|장지동|방교동|신동|중동|능동|반송동|석우동/,'동탄'],
@@ -1311,18 +1208,6 @@ const visible=(d,withSearch=true)=>{
 
 /* 탭별 '종합' 설명(s14, 2026.11.1 개편): 6억 외 탭은 가격대 표현을 바꾸고, 네 탭 모두 종합 점수 설명을 그 탭의 비중·백테스트 결과로 교체.
    bt = [17→20, 20→23, 23→26] 상위20%−하위20% 초과상승 '시·구 대비 / 가격대 전체 대비'(%p), old = 개편 전 산식의 같은 값, g = 장기 급지 단독 '가격대 전체 대비' */
-const CAPINFO={
-  6:{lo:'6억 이하',cap:'6억',bt:['+5.1/+25.2','−0.4/−5.8','+5.6/+15.3'],old:['+5.2/+26.0','−0.5/−7.6','+5.5/+16.4'],g:['+36.8','−11.5','+18.6'],snap:'apt-snap-2026-10-23.json',snap2:'apt-snap6-2026-11-01-s14.json'},
-  10:{lo:'6억 초과 10억 이하',cap:'10억',bt:['−5.1/+21.2','+8.8/−1.5','+7.2/+31.9'],old:['+0.7/+16.2','+5.4/−3.1','+8.9/+24.6'],g:['+21.3','−3.2','+31.4'],snap:'apt-snap10-2026-11-01.json',snap2:'apt-snap10-2026-11-01-s14.json',snap3:'apt-snap10-2026-11-01-m2.json'},
-  15:{lo:'10억 초과 15억 이하',cap:'15억',bt:['+4.4/+17.6','+2.4/+1.2','+6.4/+26.9'],old:['+4.9/+13.2','+1.5/−0.4','+7.7/+20.4'],g:['+18.1','−0.4','+27.8'],snap:'apt-snap15-2026-11-01.json',snap2:'apt-snap15-2026-11-01-s14.json',snap3:'apt-snap15-2026-11-01-m2.json'},
-  20:{lo:'15억 초과 20억 이하',cap:'20억',bt:['+7.1/+8.0','+5.1/+8.1','+6.6/+18.4'],old:['+6.8/+7.4','+5.3/+8.2','+7.6/+18.9'],g:['+9.9','+3.7','+19.0'],snap:'apt-snap20-2026-11-01.json',snap2:'apt-snap20-2026-11-01-s14.json',snap3:'apt-snap20-2026-11-01-m2.json',
-      extra:'이 가격대는 표본이 구간당 270~430개 평형이라 다른 탭보다 결과의 오차가 큼. 15억 초과 주택은 주담대 한도가 4억(2025.10.15 대책)이라 필요 현금도 그 기준으로 계산.'},
-  25:{lo:'20억 초과 25억 이하',cap:'25억',bt:['−','−','−'],old:['−','−','−'],g:['−','−','−'],snap:'#',snap3:'#',
-      extra:'2026.11.3 신설 탭 — 6~20억 탭과 같은 산식을 그대로 쓰며, 이 가격대만 따로 과거 성과를 검증하지는 않음. 주담대 한도 4억(15억 초과 25억 이하).'},
-  30:{lo:'25억 초과 30억 이하',cap:'30억',bt:['−','−','−'],old:['−','−','−'],g:['−','−','−'],snap:'#',snap3:'#',
-      extra:'2026.11.3 신설 탭 — 6~20억 탭과 같은 산식을 그대로 쓰며, 이 가격대만 따로 과거 성과를 검증하지는 않음. 주담대 한도 2억(25억 초과).'},
-  35:{lo:'30억 이상',cap:'30억',bt:['−','−','−'],old:['−','−','−'],g:['−','−','−'],snap:'#',snap3:'#',
-      extra:'국토부 최근 12개월 실거래 원본에서 30억 이상 평형을 직접 선별하여 전체 가격대와 별도로 구축. 건축물대장·K-apt와 단지정보를 대사하며, 거래 기록이 없거나 건축정보가 확인되지 않는 단지는 순위에서 제외됩니다. 평가 산식은 25~30억과 동일하며 별도 백테스트는 아직 없음.'}};
 const NOUP=()=>(window.S4CFG||{}).model==='m2';   // 6억 초과 통합 모델: 적정가 대비 숨김
 /* m2(6억 초과): 재건축 사업성 위험 표시(순위 미반영) — 대지지분·용적률 → 1:1 분담금 ÷ 신축가 → 사업성 */
 function rbRiskPanel(d){ const m=d.m; if(!m||!m.fz||m.fz.x==null) return '';
@@ -1339,25 +1224,6 @@ function sdPanel(d){ const v=(window.SDISC||{})[gkey(d)+'|'+d.py]; if(!v) return
   return `<section class="sec"><h3>같은 단지 다른 평형 대비 <small>면적 감안 ${Math.abs(x)}% ${cheap?'저렴':'비쌈'} · 순위 미반영</small></h3><div class="score tnum">
     <div><span class="l">대표 비교 평형<small>같은 단지에서 거래가 가장 많은, 전용 15㎡ 이상 차이 나는 평형</small></span><span class="v">${v[1]}<i>평 · 평당 ${v[2].toLocaleString()}만</i></span></div>
   </div><p class="note">작은 평형은 원래 평당가가 높음(수도권 평균: 면적이 2배면 평당가 약 8% 낮음) — 그 차이를 뺀 뒤 같은 단지 다른 평형들과 비교한 값. 최근 대출 한도 규제로 59㎡대 프리미엄이 커져(같은 단지 59㎡ ÷ 84㎡ 평당가 2023 +13% → 지금 +18%) 소형은 '비쌈', 중대형은 '저렴'으로 나오는 경우가 많음.${(d.rbw||0)>=.5?' 재건축 단지는 작은 평형이 평당 대지지분이 커서 평당가가 높게 형성되는 경우가 많아 이 비교는 참고만.':''} 과거엔 싼 평형이 3년 안에 다른 평형을 따라잡았지만(17→20 +5.7, 20→23 +7.6%p) 규제 국면인 23→26엔 따라잡지 못해(−0.9%p) 순위에는 넣지 않음.</p></section>`; }
-/* 6억 초과 탭 통합 모델(m2, 2026.11.1) 설명 */
-// 탭별 공개 문구만 조정한다. 정확한 비중/백테스트 수치/회귀식은 노출하지 않는다.
-function m2Text(h,I){
-  return h.replace('급지·학군·입지 좋은 순, 같은 입지면 싼 순','입지·교통·단지 경쟁력을 종합적으로 비교한 순위')
-    .replace(/한 단지에 [^<.]*평형이 여럿이면 평형마다 따로 순위를 매깁니다\./,
-      '동일 가격대의 단지를 비교하고 세부 평형은 단지 상세에서 확인할 수 있습니다.');
-}
-function m3Text(h,I){ return m2Text(h,I); }
-function cap10Text(h){
-  const I=CAPINFO[CAPT]; if(!I)return h;
-  if(CAPT!==6)h=h.replace(/6억 이하 · 오를 단지/g,CAPTXT+' · 오를 단지')
-    .replace(/6억 이하인 평형/g,I.lo+'인 평형')
-    .replace(/6억 이하 평형/g,CAPTXT+' 평형')
-    .replace(/6억 이하 거래/g,CAPTXT+' 거래')
-    .replace(/6억으로 살 수 있는/g,CAPT===35?'30억 이상에 해당하는':I.cap+'으로 살 수 있는')
-    .replace(/6억 이하/g,CAPTXT);
-  return (window.S4CFG||{}).model==='m2'?
-    (window.APT_M3&&CAPT<30?m3Text(h,I):m2Text(h,I)):h;
-}
 // 단지별 순위를 유지하되, 한 단지의 모든 대상 평형을 목록에서 바로 공개한다.
 // 특정 평형을 누르면 그 평형의 시세·거래 근거와 상세 평가를 확인할 수 있다.
 // 라이브 실거래 반영 기준일을 별도 API에서 확인한다. 가격 계산은 서버의 일일 수집을
@@ -1430,6 +1296,19 @@ function listRepresentatives(matches,sort,filteredSize){
 }
 const displayRank=d=>d.rank.toLocaleString()+'위';
 const hashOf=d=>'#'+encodeURIComponent(d.cxKey+'|'+d.py);
+function visitSnapText(){
+  try{const j=JSON.parse(localStorage.getItem('aptVisitSnapV3')||'');if(j&&j.d===Math.floor((Date.now()+32400000)/86400000)&&Number.isFinite(j.t)&&Number.isFinite(j.a))return 'Today '+j.t+' · Total '+j.a;}catch{}
+  return '방문자 집계 중';
+}
+function syncScrollEnd(el){
+  if(!el)return;
+  const end=el.scrollLeft+el.clientWidth>=el.scrollWidth-1;
+  el.classList.toggle('is-end',end);
+  el.classList.toggle('has-more',!end);
+}
+function syncAllScrollEnds(root){
+  (root||document).querySelectorAll('.captab,.filters,.m3-flat-options').forEach(syncScrollEnd);
+}
 function renderList(preview=false){
   const b=$('#body'), previousScroll=b.querySelector('.intro')?b.scrollTop:0;
   $('#sheet')?.classList.remove('detail-peek');
@@ -1448,18 +1327,19 @@ function renderList(preview=false){
   if((state.sort==='race'||state.sort==='raceAmt')&&!window.RACE) loadDx(()=>APTRACE());
   const sortF=(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[2]; if(state.sort==='rankLow')list.reverse(); else if(sortF) list.sort((a,b)=>sortF(a,b)||a.rank-b.rank);
   const listTitle=state.q&&!viewport?`${CAPTXT} ‘${state.q}’ 검색 순위`:viewport?`현재 지도 범위 · ${CAPTXT} 단지 순위`:`${CAPTXT} 수도권 단지 순위`;
+  const cxCount=singleComplex?list.length:new Set(matches.map(complexRankKey)).size;
   let h=`<h1 class="list-title">${esc(listTitle)}</h1><div class="filters" role="group" aria-label="조건">${['pb','size','age','f'].map(k=>{ const v=state[k]||'all', L=PICKMENU[k], o=L[1]().find(x=>x[0]===v); return `<button type="button" class="sortsel fsel${o&&v!=='all'?' on':''}" data-k="${k}" aria-haspopup="dialog" aria-label="${L[0]}">${(o||L[1]()[0])[1]}</button>`; }).join('')}<button data-f="fav" aria-pressed="${state.f==='fav'}">♥ 관심 단지만</button><button type="button" data-ap1="filter">상세 조건</button><button type="button" data-ap2="filters">거래 조건${window.APT2?.inUse()?' ✓':''}</button><button type="button" data-ap2="saved">관심·최근 본 단지</button><button type="button" data-ap1="open">단지 비교표 0/3</button></div>
   ${state.q&&!viewport?`<div class="region-mode">‘${esc(state.q)}’ 검색 결과 <button type="button" id="searchReset">검색어 지우기</button>${state.q.length>=2?'<button type="button" id="searchAllCaps">다른 가격대 검색</button>':''}<div id="searchAllResults" aria-live="polite"></div><div id="aptNewResults" aria-live="polite" style="flex-basis:100%"></div></div>`:''}${viewport?'<div class="region-mode">현재 지도 범위의 단지 <button type="button" id="browseReset">전체 순위 보기</button></div>':''}
-  <div class="count"><span>${(singleComplex?list.length:new Set(matches.map(complexRankKey)).size).toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div>`;
+  <div class="count"><div class="count-info"><span>${cxCount.toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span>${ASOF_SHORT?`<small class="count-asof">${esc(ASOF_SHORT)}</small>`:''}</div><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div>`;
   let maxS=0; for(const x of ORDER) if(x.score>maxS) maxS=x.score; maxS=maxS||100;
   list.slice(0,preview?32:state.lim).forEach((d,li)=>{
-    h+=`<article class="row"${preview?' data-preview-key="'+esc(d.cxKey+'|'+d.py)+'"':''} data-i="${D.indexOf(d)}" data-s="1">
-      <span class="rk tnum"${state.sort!=='rank'?` title="추천 ${d.rank}위"`:''}>${String(state.sort==='rankLow'||(state.sort==='rank'&&!(singleComplex&&filteredSize))?d.rank:li+1).padStart(2,'0')}</span>
-      <div style="min-width:0"><div class="kicker">${badgeHTML(d)}<span>${esc(d.area)}</span></div>
-        <h3><a href="${preview?'#':hashOf(d)}" aria-label="${esc(publicComplexName(d)+' '+d.py+'평 상세보기')}">${esc(publicComplexName(d))}${sibs(d).length>1?` <small class="tp">${d.py}평</small>`:''}</a></h3><p>${NOUP()?`급지 ${Math.round((d.s4&&d.s4.pG)??50)} · ${unitN(d).toLocaleString()}세대${d.unitsOwn?'(매매 대상)':''}${d.unitsN>1?'(추정)':''}`:`입지 ${d.loc.toFixed(1)}`} · ${d.cur&&d.cur.n?esc(d.cur.n)+' '+fmtM(d.cur.m):d.pending?'역 계산 중':'가까운 역 없음'}</p>${(state.sort==='race'||state.sort==='raceAmt')&&d.rc!=null?`<div class="rmet"><b>최고가 대비 ${(d.rc*100).toFixed(1)}%</b>${d.rcAmt?`<b>−${eok(Math.abs(d.rcAmt))}</b>`:''}<span>최근 3개월 ${d.rcN??'—'}건</span></div>`:state.sort==='peak'&&pkR(d)!=null?`<div class="rmet"><b${pkR(d)>=1?' style="color:var(--success)"':''}>전고점 대비 ${pkR(d)>=1?'+':''}${((pkR(d)-1)*100).toFixed(1)}%</b></div>`:''}
+    const idx=D.indexOf(d), rk=state.sort==='rankLow'||(state.sort==='rank'&&!(singleComplex&&filteredSize))?d.rank:li+1;
+    h+=`<article class="row"${preview?' data-preview-key="'+esc(d.cxKey+'|'+d.py)+'"':''} data-i="${idx}" data-s="1">
+      <span class="rk tnum${d.rank<=30?' top':''}"${state.sort!=='rank'?` title="추천 ${d.rank}위"`:''}>${String(rk).padStart(2,'0')}</span>
+      <div style="min-width:0"><h3><a href="${preview?'#':hashOf(d)}" aria-label="${esc(publicComplexName(d)+' '+d.py+'평 상세보기')}">${esc(publicComplexName(d))}${sibs(d).length>1?` <small class="tp">${d.py}평</small>`:''}</a></h3><p>${esc(d.area)} · ${d.year}년 · ${NOUP()?`급지 ${Math.round((d.s4&&d.s4.pG)??50)} · ${unitN(d).toLocaleString()}세대${d.unitsOwn?'(매매 대상)':''}${d.unitsN>1?'(추정)':''}`:`입지 ${d.loc.toFixed(1)} · ${unitN(d).toLocaleString()}세대`} · ${d.cur&&d.cur.n?esc(d.cur.n)+' '+fmtM(d.cur.m):d.pending?'역 계산 중':'가까운 역 없음'}</p><div class="kicker">${badgeHTML(d)}</div>${(state.sort==='race'||state.sort==='raceAmt')&&d.rc!=null?`<div class="rmet"><b>최고가 대비 ${(d.rc*100).toFixed(1)}%</b>${d.rcAmt?`<b>−${eok(Math.abs(d.rcAmt))}</b>`:''}<span>최근 3개월 ${d.rcN??'—'}건</span></div>`:state.sort==='peak'&&pkR(d)!=null?`<div class="rmet"><b${pkR(d)>=1?' style="color:var(--success)"':''}>전고점 대비 ${pkR(d)>=1?'+':''}${((pkR(d)-1)*100).toFixed(1)}%</b></div>`:''}
       ${singleComplex?'':CAPT!==6&&sibs(d).length>1?`<p class="sibl">같은 단지 ${sibs(d).filter(x=>x!==d).sort((x,y)=>x.py-y.py).map(x=>`${x.py}평 ${short(x.p)}${x.m3?.price?.warn?' ⚠':''}`).join(' · ')}</p>`:''}</div>
-      <div class="px tnum"><strong${d.m3?.price?.warn?' style="color:var(--up)"':''}>${d.m3?.price?.warn?'추정 ':''}${short(cashOf(d))}</strong><span>${d.py}평 · ${d.opt?esc(d.opt.kind):d.reg==='free'?'비규제':'토허'}</span><b>${d.score.toFixed(1)}점</b><div class="sbar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,Math.round(d.score/maxS*100)))}%"></i></div><button type="button" class="ap1-picker" data-ap1="compare" data-i="${D.indexOf(d)}" aria-label="${esc(publicComplexName(d)+' '+d.py+'평')} 비교에 담기">+ 비교</button></div>
-      ${singleComplex?m3FlatOptions(d):''}
+      <div class="px tnum"><strong${d.m3?.price?.warn?' style="color:var(--up)"':''}>${d.m3?.price?.warn?'추정 ':''}${short(cashOf(d))}</strong><span>${d.py}평 · ${d.opt?esc(d.opt.kind):d.reg==='free'?'비규제':'토허'}</span><b>${d.score.toFixed(1)}점</b><div class="sbar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,Math.round(d.score/maxS*100)))}%"></i></div></div>
+      <div class="row-foot">${singleComplex?m3FlatOptions(d):''}<button type="button" class="ap1-picker" data-ap1="compare" data-i="${idx}" aria-label="${esc(publicComplexName(d)+' '+d.py+'평')} 비교에 담기">+ 비교</button></div>
       ${m3PriceWarning(d,true)}
     </article>`;
   });
@@ -1478,12 +1358,12 @@ function renderList(preview=false){
        +'</ul></section>';
     }
   }
-  h+='<section class="intro"><details class="method"><summary>평가 기준 안내 '+CHEV+'</summary></details></section>';
+  h+='<section class="intro"><details class="method"><summary>평가 기준 안내 '+CHEV+'</summary><div style="padding:14px 16px;font-size:13px;line-height:1.8;color:var(--text-secondary)"><strong>아파트맵 종합 평가</strong><br>입지 경쟁력, 실제 교통 접근성, 단지 규모, 준공연도와 주거 상품성, 실거래 신뢰도 및 정비사업 위험 등을 종합하여 같은 가격대의 단지를 비교합니다.<br><br>점수와 순위는 구매 결정을 돕기 위한 비교 지표이며, 개별 매물의 실제 매수가격이나 미래 수익률을 보장하지 않습니다.<br>평가 항목별 세부 가중치와 시세 보정 방법은 아파트맵 자체 평가 모델에 해당하여 공개하지 않습니다.</div></details></section>';
   h+=`${RIGHTSOUT.length?`<section class="excluded"><h2>권리 확인 전 순위 제외 <small>현금청산 위험 거래 오인 방지</small></h2><ul>${RIGHTSOUT.map(e=>`<li>${esc(e[0])} · ${esc(e[1])}<b class="tnum">기준 ${esc(e[2])}</b><span>${esc(e[3])} · 개별 매물의 조합원 지위 양도 가능 여부가 확인되면 다시 평가</span></li>`).join('')}</ul></section>`:''}
   <p class="source live-source-status" id="liveSourceStatus" role="status"></p>
-  <p class="source">지역별 아파트 가격동향은 <a href="https://www.reb.or.kr/r-one/portal/main/indexPage.do" target="_blank" rel="noopener noreferrer">한국부동산원 공식 통계</a>에서 확인하세요. <button type="button" class="linkbtn" id="noticeOpen">이용 유의사항</button></p>`;
-  h=publicMethodSummary(cap10Text(h));
+  <p class="source">지역별 아파트 가격동향은 <a href="https://www.reb.or.kr/r-one/portal/main/indexPage.do" target="_blank" rel="noopener noreferrer">한국부동산원 공식 통계</a>에서 확인하세요. <button type="button" class="linkbtn" id="noticeOpen">이용 유의사항</button><span id="aptVisitors" class="tnum" aria-live="polite">${esc(visitSnapText())}</span></p>`;
   b.innerHTML=h;
+  const cue=document.getElementById('sheetCue');if(cue){cue.dataset.count=cxCount.toLocaleString();cue.textContent=`목록 ${cxCount.toLocaleString()}개 펼쳐보기 ↑`;}
   if(state.sort==='race'||state.sort==='raceAmt'){
     const pane=document.createElement('div');
     pane.className='region-mode';
@@ -1493,6 +1373,7 @@ function renderList(preview=false){
   }
   b.scrollTop=previousScroll;
   b.querySelectorAll('.filters').forEach((el,i)=>{el.scrollLeft=filterScroll[i]||0;});
+  requestAnimationFrame(()=>syncAllScrollEnds(b));
   updateSourceStatus();
   const searchAll=b.querySelector('#searchAllCaps');
   if(searchAll)searchAll.onclick=()=>loadStage2(()=>window.APT2.searchAll(searchAll,state.q));
@@ -1517,10 +1398,7 @@ function renderList(preview=false){
   };
   b.querySelectorAll('.filters button[data-f]').forEach(x=>x.onclick=()=>{state.f=state.f===x.dataset.f?'all':x.dataset.f;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.fsel').forEach(x=>x.onclick=()=>{ const k=x.dataset.k, L=PICKMENU[k]; pickSheet(L[0],L[1](),state[k]||'all',x,v=>{ state[k]=v; state.lim=50; if(k==='sort'){ renderList(); b.scrollTop=0; } else { render(); b.scrollTop=0; } }); });
-  b.querySelectorAll('.filters button[data-pb]').forEach(x=>x.onclick=()=>{state.pb=x.dataset.pb;state.lim=50;render();b.scrollTop=0;});
-  b.querySelectorAll('.filters button[data-size]').forEach(x=>x.onclick=()=>{state.size=x.dataset.size;state.lim=50;render();b.scrollTop=0;});
-  b.querySelectorAll('.filters button[data-age]').forEach(x=>x.onclick=()=>{state.age=x.dataset.age;state.lim=50;render();b.scrollTop=0;});
-  const no=b.querySelector('#noticeOpen'); if(no) no.onclick=()=>{ noticeCheck.checked=false; noticeAgree.disabled=true; noticeError.textContent=''; noticeGate.showModal(); };
+  const no=b.querySelector('#noticeOpen'); if(no) no.onclick=()=>{ noticeCheck.checked=false; noticeAgree.disabled=true; noticeGate.showModal(); };
   const mb=b.querySelector('#more'); if(mb) mb.onclick=()=>{ const y=b.scrollTop; state.lim+=100; renderList(); b.scrollTop=y; };
   b.querySelectorAll('.row').forEach(x=>x.onclick=e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -1631,16 +1509,6 @@ function m3DensityNote(d){
 }
 
 // 공개 화면은 평가 결과와 검증 가능한 사실만 제공한다.
-// 가중치, 보정식, 백테스트 규칙, 회귀 계수 등 상세 구현은 공개 설명에서 제외한다.
-// 주의: 이것은 화면 노출 통제이며 서버 이전 전까지 브라우저 JS 소스를 숨기는 보안조치는 아니다.
-function publicMethodSummary(h){
-  const intro='<details class="method"><summary>평가 기준 안내 '+CHEV+'</summary>'
-    +'<div style="padding:14px 16px;font-size:13px;line-height:1.8;color:var(--text-secondary)">'
-    +'<strong>아파트맵 종합 평가</strong><br>입지 경쟁력, 실제 교통 접근성, 단지 규모, 준공연도와 주거 상품성, 실거래 신뢰도 및 정비사업 위험 등을 종합하여 같은 가격대의 단지를 비교합니다.'
-    +'<br><br>점수와 순위는 구매 결정을 돕기 위한 비교 지표이며, 개별 매물의 실제 매수가격이나 미래 수익률을 보장하지 않습니다.'
-    +'<br>평가 항목별 세부 가중치와 시세 보정 방법은 아파트맵 자체 평가 모델에 해당하여 공개하지 않습니다.</div></details>';
-  return h.replace(/<details class="method">[\s\S]*?<\/details>/,intro);
-}
 function publicDetailSummary(b,d){
   // 세부 모델 계산 과정은 렌더링 DOM에 남기지 않되 대출, 사실관계,
   // 다른 평형의 가격 및 단지별 투자포인트는 공개 화면에서 계속 제공한다.
@@ -1829,15 +1697,28 @@ function render(){ const pb=document.getElementById('body'); if(pb&&pb.hasAttrib
   { const rb=document.getElementById('resetBtn'); if(rb) rb.hidden=!(state.q||state.browse||state.sel!=null||state.f!=='all'||state.pb!=='all'||state.size!=='all'||(state.age&&state.age!=='all')||state.sort!=='rank'); }
   state.sel==null?renderList():renderDetail(state.sel); if(map) queueMap(); }
 let qT=null;
+(function(){
+  const btn=document.getElementById('mapMenuBtn'),wrap=document.querySelector('.mapwrap');
+  if(!btn||!wrap)return;
+  const set=on=>{wrap.classList.toggle('tools-open',on);btn.setAttribute('aria-expanded',String(on));};
+  btn.addEventListener('click',()=>set(!wrap.classList.contains('tools-open')));
+  document.addEventListener('pointerdown',e=>{if(wrap.classList.contains('tools-open')&&!e.target.closest('#mapMenuBtn,#maptools'))set(false);});
+  wrap.addEventListener('click',e=>{if(e.target.closest('#ap1xMapLazy,#ap1xMapBtn,#apt2MapLazy,#apt2Launcher,#aptMarketBtn'))set(false);});
+})();
+$('#body').addEventListener('scroll',e=>{const t=e.target;if(t&&t.matches&&t.matches('.filters,.m3-flat-options'))syncScrollEnd(t);},true);
+document.querySelector('.captab')?.addEventListener('scroll',e=>syncScrollEnd(e.currentTarget),{passive:true});
+addEventListener('resize',()=>syncAllScrollEnds());
+requestAnimationFrame(()=>syncScrollEnd(document.querySelector('.captab')));
 function clearSearchToMap(browse=true){
   clearTimeout(qT);clearTimeout(browseListTimer);
   const q=$('#q'); q.value=''; q.blur();
   state.q='';state.browse=browse&&!!map;state.lim=50;
+  mapListStale=false;syncResearchBtn();
   close();render();$('#body').scrollTop=0;syncMapViewUrl();
   if(mobile()) snapTo('peek');
 }
 $('#clearSearch').addEventListener('click',clearSearchToMap);
-$('#q').addEventListener('input',e=>{state.q=e.target.value.trim();state.browse=false;state.lim=50;close();render();$('#body').scrollTop=0;syncMapViewUrl(); clearTimeout(qT); qT=setTimeout(fitSearch,450);});
+$('#q').addEventListener('input',e=>{state.q=e.target.value.trim();state.browse=false;state.lim=50;mapListStale=false;syncResearchBtn();close();render();$('#body').scrollTop=0;syncMapViewUrl(); clearTimeout(qT); qT=setTimeout(fitSearch,450);});
 $('#q').addEventListener('keydown',e=>{
   if(e.key==='Enter'){ clearTimeout(qT); fitSearch(); e.target.blur(); if(mobile()) snapTo('half'); }
   else if(e.key==='Escape'){ e.preventDefault();clearSearchToMap(); }
@@ -1866,7 +1747,9 @@ function fitSearch(){
 
 let map,pins=[];const pinOf=new Map();   // 속도(2026.11.11): 단지 i → 핀, 수천 개 핀을 매번 처음부터 훑던 O(n²) 제거
 let mapInteracted=false,restoreFullBoundsOnReady=false,manualZoomUntil=0,browseListTimer=null;
-let manualMapMovePending=false;
+let manualMapMovePending=false,mapListStale=false;
+function syncResearchBtn(){const b=document.getElementById('mapResearchBtn');if(b)b.hidden=!mapListStale;}
+document.getElementById('mapResearchBtn')?.addEventListener('click',()=>{mapListStale=false;syncResearchBtn();browseMap();if(state.sel==null){renderList();$('#body').scrollTop=0;}});
 function syncMapViewUrl(){
   if(!map)return;
   const c=map.getCenter(),u=new URL(location.href);
@@ -1901,11 +1784,12 @@ function beginManualMapMove(){
 function finishManualMapMove(){
   if(!manualMapMovePending)return;
   manualMapMovePending=false;
-  if(shouldReleaseMapFocus())browseMap();
+  if(shouldReleaseMapFocus()){mapListStale=false;syncResearchBtn();browseMap();}
+  else if(!state.browse){mapListStale=true;syncResearchBtn();}
 }
 function browseMap(){
   clearTimeout(qT);
-  manualMapMovePending=false;
+  manualMapMovePending=false;mapListStale=false;syncResearchBtn();
   const q=$('#q'); q.blur();q.value='';
   const changed=!!state.q||state.sel!=null||!state.browse;
   mapInteracted=true;
@@ -1919,26 +1803,43 @@ function browseMap(){
   syncMapViewUrl();
   if(mobile())snapTo('peek');
 }
-// 가격대 변경 시 지도 중심·확대 수준만 전달한다. 단지 검색과 가격별 필터는 새 탭에 강제하지 않는다.
-document.querySelectorAll('.captab a').forEach(a=>a.addEventListener('click',()=>{
-  const url=new URL(a.href,location.href), c=map?.getCenter();
+function goCap(href,el){
+  const url=new URL(href,location.href), c=map?.getCenter();
   const view=c?{lat:c.getLat(),lng:c.getLng(),level:map.getLevel()}:savedMapView;
   if(view){url.searchParams.set('vlat',view.lat.toFixed(5));url.searchParams.set('vlng',view.lng.toFixed(5));url.searchParams.set('vlevel',String(view.level));}
   if(state.browse)url.searchParams.set('browse','1');else url.searchParams.delete('browse');
-  a.href=url.pathname+url.search;
-}));
+  const set=(k,v,df)=>{if(v&&v!==df)url.searchParams.set(k,v);else url.searchParams.delete(k);};
+  set('q',state.q,'');set('f',state.f,'all');set('pb',state.pb,'all');set('size',state.size,'all');set('age',state.age,'all');set('sort',state.sort,'rank');
+  const next=url.pathname+url.search;
+  if(el){el.href=next;return;}
+  location.href=next;
+}
+document.querySelectorAll('.captab a').forEach(a=>a.addEventListener('click',()=>goCap(a.href,a)));
+document.getElementById('capSelect')?.addEventListener('change',e=>{const a=document.getElementById('cap'+e.target.value);goCap(a?a.href:'?cap='+e.target.value);});
 let mapFrame=null,sortedPins=null;
 function scoredPins(){
   if(!sortedPins) sortedPins=pins.slice().sort((a,b)=>D[b.i].score-D[a.i].score);
   return sortedPins;
 }
 function queueMap(){ if(mapFrame!=null) return; mapFrame=requestAnimationFrame(()=>{ mapFrame=null; renderMap(); }); }
+const rankShort=r=>r<1000?r+'위':r<10000?(r/1000).toFixed(1).replace(/\.0$/,'')+'k':Math.floor(r/1000)+'k+';
+function pinFit(o,p,r,placed,W,H,level,selected){
+  o.mode='';
+  const hit=t=>placed.some(q=>t[0]<q[2]&&t[2]>q[0]&&t[1]<q[3]&&t[3]>q[1]);
+  if(selected||!hit(r))return true;
+  if(level>5)return false;
+  const b=[r[0],p.y+6,r[2],p.y+48];
+  if(b[3]<=H&&!hit(b)){r.splice(0,4,...b);o.mode='below';return true;}
+  const d=[p.x-15,p.y-12,p.x+15,p.y+12];
+  if(d[0]>=0&&d[2]<=W&&d[1]>=0&&d[3]<=H&&!hit(d)){r.splice(0,4,...d);o.mode='dot';return true;}
+  return false;
+}
 /* 핀 겹침 정리: 점수 높은 순으로 놓고, 화면에서 이미 놓인 핀과 겹치면 숨김. 확대하면 더 보임 */
 let shownN=0;
 function renderMap(){
   if(!map) return;
   const proj=map.getProjection(), W=$('#map').clientWidth, H=$('#map').clientHeight, placed=[];
-  const far=map.getLevel()>8, pw=far?112:128, ph=far?30:42;
+  const level=map.getLevel(), far=level>8, pw=far?30:112, ph=far?24:42;
   const query=(state.q||'').trim().toLocaleLowerCase();
   const highlights=new Set(query?pins.filter(o=>textMatches(D[o.i],query)).map(o=>o.i):[]);
   // 검색한 단지는 먼저 배치하고 파란색으로 표시하지만, 다른 단지 핀을 숨기지는 않는다.
@@ -1954,12 +1855,13 @@ function renderMap(){
     const vis=(o.i===state.sel||visible(d,false))&&!visibleComplexes.has(key);
     if(vis){
       const p=proj.containerPointFromCoords(d._pos);
+      const inBounds=far?(p.x>=pw/2+3&&p.x<=W-pw/2-3&&p.y>=ph/2+3&&p.y<=H-ph/2-3):(p.x>=pw/2+3&&p.x<=W-pw/2-3&&p.y>=ph+6&&p.y<=H+6);
       // 화면 밖 상위 순위 단지가 이 화면의 표시 개수 한도를 소진하지 않도록 한다.
-      if(p.x>=pw/2+3&&p.x<=W-pw/2-3&&p.y>=ph+6&&p.y<=H+6){
+      if(inBounds){
         if(o.i!==state.sel)cand++;
         if(o.i===state.sel||((!far||cand<=300)&&shownN<400)){
-          const r=[p.x-pw/2,p.y-ph-6,p.x+pw/2,p.y-6];
-          if(window.aptPinFit?.(o,r,placed,H,map.getLevel(),o.i===state.sel)??(o.i===state.sel||!placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))){
+          const r=far?[p.x-pw/2,p.y-ph/2,p.x+pw/2,p.y+ph/2]:[p.x-pw/2,p.y-ph-6,p.x+pw/2,p.y-6];
+          if(pinFit(o,p,r,placed,W,H,level,o.i===state.sel)){
             placed.push(r);on=true;shownN++;visibleComplexes.add(key);
           }
         }
@@ -1970,14 +1872,20 @@ function renderMap(){
     if(on){
       o.el.classList.toggle('sel',o.i===state.sel);
       o.el.classList.toggle('match',highlights.has(o.i)&&o.i!==state.sel);
-      o.el.classList.toggle('far',far);window.aptPinMode?.(o);
+      o.el.classList.toggle('far',far);
+      o.el.classList.toggle('below',!far&&o.mode==='below');
+      o.el.classList.toggle('dot',!far&&o.mode==='dot');
+      o.el.classList.toggle('c',far||o.mode==='dot');
     }
   });
   const c=$('#mapcount'); if(c){
     const inV=new Set(pins.filter(o=>{ if(!visible(D[o.i],false)) return false;
       const p=proj.containerPointFromCoords(D[o.i]._pos); return p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H;
     }).map(o=>complexRankKey(D[o.i]))).size;
-    c.textContent=window.aptMapCount?.(inV,shownN,query&&D.some(d=>textMatches(d,query)))??`지도 범위 ${inV}개 단지`;
+    const txt=(query&&D.some(d=>textMatches(d,query))?'파란색=검색 단지 · ':'')+`지도 범위 ${inV}개 단지`+(shownN<inV?` · ${shownN}개 표시`:'');
+    const span=c.querySelector?.('#mapcountTxt');
+    if(span)span.textContent=txt;else c.textContent=txt;
+    c.hidden=false;
   }
 }
 let listScrollY=0, pinTapAt=0;
@@ -1992,8 +1900,9 @@ function goHome(){                                                     // 로고
   if(window.APT2)window.APT2.reset();
   clearTimeout(qT);$('#q').blur();
   Object.assign(state,{f:'all',pb:'all',size:'all',age:'all',sort:'rank',raceArea:'',raceMin:'3',q:'',sel:null,lim:50,browse:false}); if(window.AP1)window.AP1.reset(); $('#q').value='';
+  mapListStale=false;syncResearchBtn();
   const url=new URL(location.href);
-  ['vlat','vlng','vlevel','browse'].forEach(k=>url.searchParams.delete(k));
+  ['vlat','vlng','vlevel','browse','q','f','pb','size','age','sort'].forEach(k=>url.searchParams.delete(k));
   history.replaceState(null,'',url.pathname+url.search);
   render(); $('#body').scrollTop=0;
   mapInteracted=false;
@@ -2023,14 +1932,14 @@ function select(i,fromList,noPush){
     map.panTo(proj.coordsFromContainerPoint(new kakao.maps.Point(pt.x, pt.y-want+h/2)));
   }
 }
-function pinHTML(d){ return `<div><span class="sc">${d.rank.toLocaleString()}위</span><span><b>${short(cashOf(d))}</b><small>${esc(d.s)}</small></span></div>`; }
+function pinHTML(d){ return `<div><span class="sc">${rankShort(d.rank)}</span><span><b>${short(cashOf(d))}</b><small>${esc(d.s)}</small></span></div>`; }
 function updatePins(){ sortedPins=null;pins.forEach(o=>{ if(!o.el) return; const d=D[o.i]; o.el.style.setProperty('--chip',d.tier.c); o.el.innerHTML=pinHTML(d); o.el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');o.ov.setZIndex(d.score); }); }
 // 수천 개의 숨겨진 지도 DOM을 미리 만들지 않고 화면에 표시될 때 생성한다.
 function addPin(i){ const o={i,ov:null,el:null,on:false}; pins.push(o); pinOf.set(i,o); sortedPins=null; }
 function materializePin(o){ const i=o.i;
   const d=D[i], el=document.createElement('div');
   el.className='mk'; el.style.setProperty('--chip',d.tier.c);
-  el.setAttribute('role','button');el.tabIndex=0;
+  el.setAttribute('role','button');el.tabIndex=-1;
   el.setAttribute('aria-label',short(cashOf(d))+' '+d.n+' '+d.rank+'위 상세보기');
   el.innerHTML=pinHTML(d);
   // 2026.11.15: 핀 위에서 끌어도 지도가 움직이게(clickable:false) — 대신 끌다 놓은 건 탭으로 보지 않음
@@ -2050,7 +1959,7 @@ function calcSnaps(){
   sheet.style.height=sh+'px';
   sheet.style.setProperty('--sh',sh+'px');
   const H=sh;
-  const peek=Math.max(0,H-196);
+  const peek=Math.max(0,H-216);
   snaps={full:0,half:Math.min(peek,Math.round(H*0.45)),peek};
 }
 function setY(v,anim){
@@ -2059,6 +1968,8 @@ function setY(v,anim){
   sheet.classList.toggle('detail-peek',peeking);
   const mb=document.getElementById('mapPeekBtn');
   if(mb){mb.setAttribute('aria-pressed',String(peeking));mb.textContent=peeking?'상세':'지도';}
+  const cue=document.getElementById('sheetCue');
+  if(cue){const n=cue.dataset.count;cue.hidden=!!$('#body')?.querySelector('.phead');if(!cue.hidden)cue.textContent=y<=2?'지도로 내리기 ↓':n?`목록 ${n}개 펼쳐보기 ↑`:'목록 펼쳐보기 ↑';}
   sheet.classList.toggle('anim',!!anim);
   sheet.style.setProperty('--y',y+'px');
 }
@@ -2115,8 +2026,13 @@ function snapTo(name){ if(!mobile())return; calcSnaps(); cur=name; setY(snaps[na
 
 aptCacheLoad().then(()=>recomputeAsync()).then(()=>{
 const input=$('#q');
-input.value=input.value||new URLSearchParams(location.search).get('q')||'';
-Object.assign(state,window.__aptPreviewState);
+input.value=input.value||state.q||'';
+if(window.__aptPreviewState){
+  const ps=window.__aptPreviewState,t=ps._t||{};
+  for(const k of ['pb','size','age','sort'])if(t[k])state[k]=ps[k];
+  if(ps.browse!=null&&!state.q)state.browse=ps.browse;
+  if(ps.lim)state.lim=ps.lim;
+}
 state.q=input.value.trim();
 if(state.q)state.browse=false;
 {
@@ -2155,18 +2071,20 @@ function init(){
     center:new kakao.maps.LatLng(savedMapView?.lat??37.45,savedMapView?.lng??127.0),
     level:savedMapView?.level??9
   });
-  if(!mobile()) map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);   // 휴대폰은 두 손가락 확대 — 버튼이 내 위치·처음으로를 가림
-  /* 2026.11.15 UX: 내 위치 — 자동 이동 없이 버튼을 눌렀을 때만(탐색하던 지도 유지) */
   const wrap=$('#map').parentNode;
   let mt=document.getElementById('maptools');
   if(!mt){mt=document.createElement('div');mt.className='maptools';mt.id='maptools';}
   const firstTool=mt.firstChild;
-  if(navigator.geolocation){ const gb=document.createElement('button'); gb.type='button'; gb.textContent='◎ 내 위치'; gb.setAttribute('aria-label','현재 위치로 이동');
-    let me=null; gb.onclick=()=>{ gb.textContent='위치 확인 중…'; navigator.geolocation.getCurrentPosition(p=>{ gb.textContent='◎ 내 위치'; const ll=new kakao.maps.LatLng(p.coords.latitude,p.coords.longitude);
+  { const mkZoom=(id,txt,lbl,delta)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='mapzoom-btn mz';b.textContent=txt;b.setAttribute('aria-label',lbl);b.onclick=()=>{manualZoomUntil=performance.now()+1800;map.setLevel(Math.max(1,Math.min(14,map.getLevel()+delta)));};return b;};
+    mt.insertBefore(mkZoom('zoomIn','+','지도 확대',-1),firstTool);
+    mt.insertBefore(mkZoom('zoomOut','−','지도 축소',1),firstTool); }
+  if(navigator.geolocation){ const gb=document.createElement('button'); gb.type='button'; gb.id='geoBtn'; gb.className='mz'; gb.innerHTML='<span aria-hidden="true">◎</span><span class="geo-lbl"> 내 위치</span>'; gb.setAttribute('aria-label','현재 위치로 이동');
+    let me=null; const setGeo=t=>{const s=gb.querySelector('.geo-lbl');if(s)s.textContent=' '+t;};
+    gb.onclick=()=>{ setGeo('확인 중…'); navigator.geolocation.getCurrentPosition(p=>{ setGeo('내 위치'); const ll=new kakao.maps.LatLng(p.coords.latitude,p.coords.longitude);
       if(!me) me=new kakao.maps.CustomOverlay({content:'<div style="width:14px;height:14px;border-radius:999px;background:#0066ff;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)"></div>',zIndex:4}); me.setPosition(ll); me.setMap(map);
-      map.setLevel(Math.min(map.getLevel(),6)); map.setCenter(ll); browseMap(); },()=>{ gb.textContent='위치 권한 필요'; setTimeout(()=>gb.textContent='◎ 내 위치',2500); },{enableHighAccuracy:false,timeout:8000,maximumAge:60000}); };
+      map.setLevel(Math.min(map.getLevel(),6)); map.setCenter(ll); browseMap(); },()=>{ setGeo('권한 필요'); setTimeout(()=>setGeo('내 위치'),2500); },{enableHighAccuracy:false,timeout:8000,maximumAge:60000}); };
     mt.insertBefore(gb,firstTool); }
-  { const rb=document.createElement('button'); rb.type='button'; rb.id='resetBtn'; rb.hidden=true; rb.textContent='↺ 처음으로'; rb.setAttribute('aria-label','검색·필터 지우고 전체 순위로');
+  { const rb=document.createElement('button'); rb.type='button'; rb.id='resetBtn'; rb.className='mz'; rb.hidden=true; rb.innerHTML='<span aria-hidden="true">↺</span><span class="geo-lbl"> 처음으로</span>'; rb.setAttribute('aria-label','검색·필터 지우고 전체 순위로');
     rb.onclick=goHome; mt.insertBefore(rb,firstTool); }
   wrap.appendChild(mt);
   $('#map').addEventListener('pointerdown',e=>{
@@ -2198,23 +2116,6 @@ function init(){
     }
   } };
   const done2=()=>{ done(); if(pending===0) analyze(); };
-  (function fut(){
-    const c=GEO.__fut2;
-    if(FUTPOS) return;   // 첫 계산에 이미 같은 예정 역 좌표를 사용했으면 중복 재계산하지 않는다.
-    if(FUT.every(f=>f[3])){ FUTPOS=FUT.map(f=>f[3]); refreshAsync(); return; }   // 2026.10: 역 좌표를 OSM 공사·계획 역 위치로 고정(이름 검색 좌표는 신설역에서 틀림)
-    if(c&&c.length===FUT.length&&c.every(Boolean)){ FUTPOS=c; refreshAsync(); return; }
-    const out=(c&&c.length===FUT.length)?c.slice():Array(FUT.length).fill(null);
-    const todo=FUT.map((f,k)=>k).filter(k=>!out[k]); let n=0;
-    const step=()=>{ if(n>=todo.length){ FUTPOS=out; GEO.__fut2=out; saveGeo(); refreshAsync(); return; }
-      const k=todo[n++], tries=[FUT[k][0],FUT[k][0].split(' ')[0]];
-      const go=(t,left)=>places.keywordSearch(t,(r,st)=>{
-        if(st===kakao.maps.services.Status.OK&&r.length){ const h=r.find(x=>/지하철|기차|역/.test(x.category_name+x.place_name))||r[0]; out[k]=[+h.y,+h.x]; setTimeout(step,80); }
-        else if(left>1) setTimeout(()=>go(tries[tries.length-left+1],left-1),300);
-        else setTimeout(step,80);
-      });
-      go(tries[0],tries.length); };
-    setTimeout(step,1500);
-  })();
   /* 단지 위치: 수도권 범위 + 주소에 시·구가 맞는 결과만 채택(동명 단지가 대전·전남에 찍히던 문제) */
   const geoQ=[]; let geoActive=0;
   const pump=()=>{ while(geoActive<3&&geoQ.length){ const f=geoQ.shift(); geoActive++; f(()=>{ geoActive--; setTimeout(pump,60); }); } };

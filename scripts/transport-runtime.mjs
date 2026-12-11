@@ -3,8 +3,8 @@ import vm from 'node:vm';
 import path from 'node:path';
 export function run(root,cap,compiled=false){
  const noop=()=>{};
- const el={style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,setAttribute:noop,getAttribute:()=>'',scrollIntoView:noop,querySelector:()=>null,querySelectorAll:()=>[],appendChild:noop};
- const c={console,URL,URLSearchParams,performance,location:{search:`?cap=${cap}&ok=1`,href:`https://aptmap-kr.vercel.app/apt-map.html?cap=${cap}`},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,addEventListener:noop,matchMedia:()=>({matches:false}),document:{getElementById:()=>el,querySelector:()=>el,querySelectorAll:()=>[],createElement:()=>({...el}),head:el,addEventListener:noop},};
+ const el={style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},addEventListener:noop,setAttribute:noop,getAttribute:()=>'',scrollIntoView:noop,querySelector:()=>null,querySelectorAll:()=>[],appendChild:noop,after:noop,before:noop,insertBefore:noop,remove:noop};
+ const c={console,URL,URLSearchParams,performance,location:{search:`?cap=${cap}&ok=1`,href:`https://aptmap-kr.vercel.app/apt-map.html?cap=${cap}`},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,addEventListener:noop,matchMedia:()=>({matches:false}),document:{documentElement:el,getElementById:()=>el,querySelector:()=>el,querySelectorAll:()=>[],createElement:()=>({...el}),head:el,body:el,addEventListener:noop},};
  c.window=c;c.parent=c;vm.createContext(c);
  const missing=[];
  const deferred=[];
@@ -22,7 +22,7 @@ export function run(root,cap,compiled=false){
  }};
  const html=fs.readFileSync(path.join(root,compiled?'public/apt-map-fast.html':'public/apt-map.html'),'utf8');
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
- vm.runInContext(scripts.find(s=>s.includes('var F=')),c);
+ vm.runInContext(scripts.find(s=>s.includes('var F=')||s.includes('__APT_LOAD_START')),c);
  if(compiled) deferred.forEach(evaluateFile);
  else vm.runInContext(scripts.find(s=>s.includes('function recompute()')).split('let qT=null;')[0],c,{filename:'apt-map.html'});
  vm.runInContext('updatePins=()=>{}; recompute();',c);
