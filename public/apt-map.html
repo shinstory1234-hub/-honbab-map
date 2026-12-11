@@ -218,6 +218,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   .sheet-cue{font-size:11px;font-weight:600;line-height:1;color:var(--text-tertiary)}
   .list-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
   .filters,.count{padding-block:8px}.row-foot .ap1-picker{min-height:44px;padding:0 13px}.m3-flat-item{min-height:40px}
+  .pk .notice-bar,.pk .filters,.pk .count-asof{display:none}
   .phead{touch-action:none}.phead .map-peek{display:inline-flex}.identity,.pfoot{padding-inline:20px}.lede,.kpis,.sec,.fine{margin-inline:20px}.kpis dd{font-size:19px}
   .pfoot{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
@@ -1959,13 +1960,14 @@ function calcSnaps(){
   sheet.style.height=sh+'px';
   sheet.style.setProperty('--sh',sh+'px');
   const H=sh;
-  const peek=Math.max(0,H-216);
+  const peek=Math.max(0,H-280);
   snaps={full:0,half:Math.min(peek,Math.round(H*0.45)),peek};
 }
 function setY(v,anim){
   y=Math.max(0,Math.min(snaps.peek,v));
   const peeking=mobile()&&!!$('#body')?.querySelector('.phead')&&y>0;
   sheet.classList.toggle('detail-peek',peeking);
+  sheet.classList.toggle('pk',cur==='peek');
   const mb=document.getElementById('mapPeekBtn');
   if(mb){mb.setAttribute('aria-pressed',String(peeking));mb.textContent=peeking?'상세':'지도';}
   const cue=document.getElementById('sheetCue');

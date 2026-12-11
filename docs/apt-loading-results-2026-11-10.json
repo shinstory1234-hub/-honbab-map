@@ -6,7 +6,7 @@
     "requests": 7,
     "exactMatch": true,
     "slices": 25,
-    "maxSliceMs": 103
+    "maxSliceMs": 94
   },
   {
     "cap": 10,
@@ -14,8 +14,8 @@
     "rawRows": 3288,
     "requests": 7,
     "exactMatch": true,
-    "slices": 32,
-    "maxSliceMs": 31
+    "slices": 36,
+    "maxSliceMs": 34
   },
   {
     "cap": 15,
@@ -23,8 +23,8 @@
     "rawRows": 2068,
     "requests": 7,
     "exactMatch": true,
-    "slices": 23,
-    "maxSliceMs": 33
+    "slices": 22,
+    "maxSliceMs": 32
   },
   {
     "cap": 20,
@@ -33,7 +33,7 @@
     "requests": 7,
     "exactMatch": true,
     "slices": 12,
-    "maxSliceMs": 32
+    "maxSliceMs": 30
   },
   {
     "cap": 25,
@@ -50,8 +50,8 @@
     "rawRows": 236,
     "requests": 7,
     "exactMatch": true,
-    "slices": 4,
-    "maxSliceMs": 30
+    "slices": 3,
+    "maxSliceMs": 55
   },
   {
     "cap": 35,
