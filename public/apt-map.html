@@ -107,7 +107,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
 .filters.pb{border-bottom:0;padding-bottom:8px}
 .filters button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:650}
 .count{display:flex;justify-content:space-between;padding:12px 24px;font-size:12px;color:var(--text-tertiary);border-bottom:1px solid var(--border-soft)}
-.count{align-items:center}
+.count{align-items:center;gap:6px;flex-wrap:wrap}.count-actions{display:flex;align-items:center;gap:6px}.count-actions .sortsel{white-space:nowrap}
 .sortsel{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 12px;cursor:pointer}
 .psheet-bg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0);transition:background .2s}.psheet-bg.in{background:rgba(0,0,0,.4)}
 .psheet{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;max-width:480px;margin:0 auto;background:var(--bg);border-radius:5px 10px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.12)}
@@ -1284,8 +1284,9 @@ const TOWN=[[/^파주/,/동패동|목동동|와동동|야당동|다율동|당하
   [/^하남/,/망월동|선동|풍산동/,'미사'],[/^남양주/,/다산동/,'다산'],[/^인천/,/청라동/,'청라'],[/^인천/,/송도동/,'송도'],[/^고양/,/삼송동|동산동|원흥동|지축동|향동동|덕은동/,'삼송·원흥·지축·향동'],
   [/^안양/,/평촌동|관양동|호계동|비산동/,'평촌'],[/^군포/,/산본동|금정동/,'산본']];
 const townOf=d=>{ const area=d.area.replace(/^(서울|경기|경기도|인천)\s+/,'');const dong=area.split(' ').pop();return TOWN.filter(([r,dr])=>r.test(area)&&dr.test(dong)).map(t=>t[2]).join(' '); };
-const textMatches=(d,query=(state.q||'').trim().toLocaleLowerCase())=>
-  !!query&&(d.n+' '+d.area+' '+(d.headline||'')+' '+townOf(d)+' '+(d.cur?.n||'')+' '+(d.g?.scn||'')).toLocaleLowerCase().includes(query);
+const searchNorm=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+const textMatches=(d,query=(state.q||'').trim())=>
+  !!searchNorm(query)&&searchNorm(d.n+' '+publicComplexName(d)+' '+d.area+' '+(d.headline||'')+' '+townOf(d)+' '+(d.cur?.n||'')+' '+(d.g?.scn||'')).includes(searchNorm(query));
 const visible=(d,withSearch=true)=>{
   const f=state.f, ok=f==='all'||(f==='fav'&&FAV.has(d.cxKey))||(f==='top'&&d.rank<=30)||(f==='mid'&&d.rank>30&&d.rank<=300)||(f==='interest'&&d.rank>300&&d.rank<=1000)||(f==='explore'&&d.rank>1000)||(f==='flat'&&isFlat(d))||(f==='priceEvidence'&&priceEv(d)?.n3>=3)||(f==='job50'&&jobMin(d)!=null&&jobMin(d)<=50)||(f==='free'&&d.reg==='free')||hasFeature(d,f);
   const pb=PB.find(x=>x[0]===state.pb); const okp=state.pb==='all'||!pb||(CAPT!==6?((d.p>pb[2]||(CAPT===35&&d.p===300000))&&d.p<=pb[3]):((cashOf(d)>pb[2]&&cashOf(d)<=pb[3])||(state.pb==='3'&&cashOf(d)<=30000)));
@@ -1431,9 +1432,9 @@ function renderList(preview=false){
   const list=singleComplex?listRepresentatives(matches,state.sort==='rankLow'?'rank':state.sort,filteredSize):matches;
   if((state.sort==='race'||state.sort==='raceAmt')&&!window.RACE) loadDx(()=>APTRACE());
   const sortF=(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[2]; if(state.sort==='rankLow')list.reverse(); else if(sortF) list.sort((a,b)=>sortF(a,b)||a.rank-b.rank);
-  let h=`<div class="filters" role="group" aria-label="조건">${['pb','size','age','f'].map(k=>{ const v=state[k]||'all', L=PICKMENU[k], o=L[1]().find(x=>x[0]===v); return `<button type="button" class="sortsel fsel${o&&v!=='all'?' on':''}" data-k="${k}" aria-haspopup="dialog" aria-label="${L[0]}">${(o||L[1]()[0])[1]}</button>`; }).join('')}<button data-f="fav" aria-pressed="${state.f==='fav'}">♥ 관심 단지만</button><button type="button" data-ap1="filter">상세 조건</button><button type="button" data-ap2="filters">거래 조건${window.APT2?.inUse()?' ✓':''}</button><button type="button" data-ap2="saved">관심·최근 본 단지</button><button type="button" data-ap1="open">단지 비교표 0/3</button></div>
+  let h=`<div class="filters" role="group" aria-label="조건">${['size','age','f'].map(k=>{ const v=state[k]||'all', L=PICKMENU[k], o=L[1]().find(x=>x[0]===v); return `<button type="button" class="sortsel fsel${o&&v!=='all'?' on':''}" data-k="${k}" aria-haspopup="dialog" aria-label="${L[0]}">${(o||L[1]()[0])[1]}</button>`; }).join('')}<button data-f="fav" aria-pressed="${state.f==='fav'}">♥ 관심 단지만</button><button type="button" data-ap1="filter">상세 조건</button><button type="button" data-ap2="filters">거래 조건${window.APT2?.inUse()?' ✓':''}</button><button type="button" data-ap2="saved">관심·최근 본 단지</button><button type="button" data-ap1="open">단지 비교표 0/3</button></div>
   ${state.q&&!viewport?`<div class="region-mode">‘${esc(state.q)}’ 검색 결과 <button type="button" id="searchReset">검색어 지우기</button>${state.q.length>=2?'<button type="button" id="searchAllCaps">다른 가격대 검색</button>':''}<div id="searchAllResults" aria-live="polite"></div></div>`:''}${viewport?'<div class="region-mode">현재 지도 범위의 단지 <button type="button" id="browseReset">전체 순위 보기</button></div>':''}
-  <div class="count"><span>${(singleComplex?list.length:new Set(matches.map(complexRankKey)).size).toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div>`;
+  <div class="count"><span>${(singleComplex?list.length:new Set(matches.map(complexRankKey)).size).toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span><div class="count-actions"><button type="button" class="sortsel fsel${state.pb!=='all'?' on':''}" data-k="pb" aria-haspopup="dialog" aria-label="세부 가격대">${esc((PB.find(x=>x[0]===state.pb)||PB[0])[1])}</button><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div></div>`;
   list.slice(0,preview?32:state.lim).forEach((d,li)=>{
     h+=`<article class="row"${preview?' data-preview-key="'+esc(d.cxKey+'|'+d.py)+'"':''} data-i="${D.indexOf(d)}" data-s="1">
       <span class="rk tnum"${state.sort!=='rank'?` title="추천 ${d.rank}위"`:''}>${String(state.sort==='rankLow'||(state.sort==='rank'&&!(singleComplex&&filteredSize))?d.rank:li+1).padStart(2,'0')}</span>
@@ -1446,7 +1447,17 @@ function renderList(preview=false){
     </article>`;
   });
   if(list.length>state.lim) h+=`<button class="btn ghost more" id="more" style="display:block;margin:12px auto;width:calc(100% - 32px)">${Math.min(100,list.length-state.lim)}개 더 보기 · 남은 ${(list.length-state.lim).toLocaleString()}개</button>`;
-  if(!list.length){
+  // Verified rights trades are searchable, but never enter ordinary-sale rankings.
+  const rightsName='철산자이 더 헤리티지', rightsQ=searchNorm(state.q);
+  const rightsMatch=rightsQ.length>=3&&['철산자이더헤리티지','철산주공8·9단지'].some(n=>searchNorm(n).includes(rightsQ));
+  if(rightsMatch&&!viewport){
+    const trades=[{a:'84.99',p:201000,date:'2026.11.02'},{a:'114.99',p:248000,date:'2026.11.10'}];
+    const pb=PB.find(x=>x[0]===state.pb);
+    const inCurrent=t=>CAPT!==6&&inBand(t.p)&&(!pb||state.pb==='all'||(t.p>pb[2]&&t.p<=pb[3]));
+    const selected=trades.filter(inCurrent), shown=selected.length?selected:trades;
+    h+='<section class="excluded"><h2>검색된 미평가 단지 <small>추천 순위 별도</small></h2><ul><li><strong>'+rightsName+'</strong> · 광명시 철산동 · 2025년 입주 · 3,804세대<span>입주권 거래 참고 · 일반 매매 시세 및 점수 미산정'+(selected.length?'':' · 현재 가격 조건 외')+'</span>'+shown.map(t=>'<div>전용 '+t.a+'㎡ · '+short(t.p)+' · '+t.date+'</div>').join('')+'<a href="https://heyzip.kr/building/4121010200102350000" target="_blank" rel="noopener noreferrer">거래 근거</a> · <a href="https://www.xi.co.kr/csh/view?cmsMenuSeq=10437" target="_blank" rel="noopener noreferrer">단지 정보</a></li></ul></section>';
+  }
+  if(!list.length&&!rightsMatch){
     const reason=state.browse?'현재 지도 범위에 조건에 맞는 단지가 없습니다.':state.q?'현재 가격대에서 일치하는 단지가 없습니다.':'선택한 조건에 맞는 단지가 없습니다.';
     const reset=filtered?'필터 초기화':state.browse?'전체 지역 보기':'';
     h+=`<div class="empty-results" role="status"><strong>${reason}</strong><p>${state.browse?'지도 위치를 옮기거나 확대 범위를 조정해 보세요.':'다른 단지나 조건을 검색해 보세요.'}</p>${reset?'<button type="button" id="emptyReset">'+reset+'</button>':''}</div>`;
