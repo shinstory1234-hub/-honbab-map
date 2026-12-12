@@ -1227,12 +1227,12 @@ function loadAnalysis(){
 }
 window.aptRerenderList=()=>{ if(state.sel==null) renderList(); };
 const dealN=d=>(priceEv(d)||{n:0}).n||0, pkR=d=>d.s4&&d.s4.peakR!=null?d.s4.peakR:typeof peakLoRatio==='function'&&Number.isFinite(peakLoRatio(d))?peakLoRatio(d)/100:null;
-const PICKMENU={f:['유형·순위',()=>[['all','전체 유형'],...FILTERS.filter(x=>x[0]!=='all'&&x[0]!=='fav')]],pb:['가격대',()=>PB],size:['평형',()=>SIZES],age:['연식',()=>AGES],sort:['정렬',()=>SORTS]};
+const PICKMENU={f:['유형·순위',()=>[['all','전체 유형'],...FILTERS.filter(x=>x[0]!=='all'&&x[0]!=='fav')]],pb:['가격대',()=>PB],size:['평형',()=>SIZES],age:['연식',()=>AGES],sort:['정렬',()=>[...PB.map(([k,l])=>['pb:'+k,l]),...SORTS]]};
 /* 2026.11.15 UX: 선택 목록을 휴대폰 기본 창 대신 아래에서 올라오는 시트로 */
 function pickSheet(title,list,cur,trigger,cb){
   if(document.querySelector('.psheet-bg'))return;
   const bg=document.createElement('div'); bg.className='psheet-bg';
-  bg.innerHTML=`<div class="psheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="psheet-close" aria-label="닫기">×</button><h4>${esc(title)}</h4>${list.map(([k,l])=>`<button type="button" data-v="${esc(k)}"${k===cur?' aria-current="true"':''}>${esc(l)}${k===cur?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>':''}</button>`).join('')}</div>`;
+  bg.innerHTML=`<div class="psheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="psheet-close" aria-label="닫기">×</button><h4>${esc(title)}</h4>${list.map(([k,l])=>`<button type="button" data-v="${esc(k)}"${(k===cur||title==='정렬'&&k==='pb:'+state.pb)?' aria-current="true"':''}>${esc(l)}${(k===cur||title==='정렬'&&k==='pb:'+state.pb)?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>':''}</button>`).join('')}</div>`;
   const buttons=[...bg.querySelectorAll('button')];
   const shut=()=>{
     bg.remove();
@@ -1297,18 +1297,7 @@ const visible=(d,withSearch=true)=>{
 
 /* 탭별 '종합' 설명(s14, 2026.11.1 개편): 6억 외 탭은 가격대 표현을 바꾸고, 네 탭 모두 종합 점수 설명을 그 탭의 비중·백테스트 결과로 교체.
    bt = [17→20, 20→23, 23→26] 상위20%−하위20% 초과상승 '시·구 대비 / 가격대 전체 대비'(%p), old = 개편 전 산식의 같은 값, g = 장기 급지 단독 '가격대 전체 대비' */
-const CAPINFO={
-  6:{lo:'6억 이하',cap:'6억',bt:['+5.1/+25.2','−0.4/−5.8','+5.6/+15.3'],old:['+5.2/+26.0','−0.5/−7.6','+5.5/+16.4'],g:['+36.8','−11.5','+18.6'],snap:'apt-snap-2026-10-23.json',snap2:'apt-snap6-2026-11-01-s14.json'},
-  10:{lo:'6억 초과 10억 이하',cap:'10억',bt:['−5.1/+21.2','+8.8/−1.5','+7.2/+31.9'],old:['+0.7/+16.2','+5.4/−3.1','+8.9/+24.6'],g:['+21.3','−3.2','+31.4'],snap:'apt-snap10-2026-11-01.json',snap2:'apt-snap10-2026-11-01-s14.json',snap3:'apt-snap10-2026-11-01-m2.json'},
-  15:{lo:'10억 초과 15억 이하',cap:'15억',bt:['+4.4/+17.6','+2.4/+1.2','+6.4/+26.9'],old:['+4.9/+13.2','+1.5/−0.4','+7.7/+20.4'],g:['+18.1','−0.4','+27.8'],snap:'apt-snap15-2026-11-01.json',snap2:'apt-snap15-2026-11-01-s14.json',snap3:'apt-snap15-2026-11-01-m2.json'},
-  20:{lo:'15억 초과 20억 이하',cap:'20억',bt:['+7.1/+8.0','+5.1/+8.1','+6.6/+18.4'],old:['+6.8/+7.4','+5.3/+8.2','+7.6/+18.9'],g:['+9.9','+3.7','+19.0'],snap:'apt-snap20-2026-11-01.json',snap2:'apt-snap20-2026-11-01-s14.json',snap3:'apt-snap20-2026-11-01-m2.json',
-      extra:'이 가격대는 표본이 구간당 270~430개 평형이라 다른 탭보다 결과의 오차가 큼. 15억 초과 주택은 주담대 한도가 4억(2025.10.15 대책)이라 필요 현금도 그 기준으로 계산.'},
-  25:{lo:'20억 초과 25억 이하',cap:'25억',bt:['−','−','−'],old:['−','−','−'],g:['−','−','−'],snap:'#',snap3:'#',
-      extra:'2026.11.3 신설 탭 — 6~20억 탭과 같은 산식을 그대로 쓰며, 이 가격대만 따로 과거 성과를 검증하지는 않음. 주담대 한도 4억(15억 초과 25억 이하).'},
-  30:{lo:'25억 초과 30억 이하',cap:'30억',bt:['−','−','−'],old:['−','−','−'],g:['−','−','−'],snap:'#',snap3:'#',
-      extra:'2026.11.3 신설 탭 — 6~20억 탭과 같은 산식을 그대로 쓰며, 이 가격대만 따로 과거 성과를 검증하지는 않음. 주담대 한도 2억(25억 초과).'},
-  35:{lo:'30억 이상',cap:'30억',bt:['−','−','−'],old:['−','−','−'],g:['−','−','−'],snap:'#',snap3:'#',
-      extra:'국토부 최근 12개월 실거래 원본에서 30억 이상 평형을 직접 선별하여 전체 가격대와 별도로 구축. 건축물대장·K-apt와 단지정보를 대사하며, 거래 기록이 없거나 건축정보가 확인되지 않는 단지는 순위에서 제외됩니다. 평가 산식은 25~30억과 동일하며 별도 백테스트는 아직 없음.'}};
+const CAPINFO={6:{lo:'6억 이하',cap:'6억'},10:{lo:'6억 초과 10억 이하',cap:'10억'},15:{lo:'10억 초과 15억 이하',cap:'15억'},20:{lo:'15억 초과 20억 이하',cap:'20억'},25:{lo:'20억 초과 25억 이하',cap:'25억'},30:{lo:'25억 초과 30억 이하',cap:'30억'},35:{lo:'30억 이상',cap:'30억'}};
 const NOUP=()=>(window.S4CFG||{}).model==='m2';   // 6억 초과 통합 모델: 적정가 대비 숨김
 /* m2(6억 초과): 재건축 사업성 위험 표시(순위 미반영) — 대지지분·용적률 → 1:1 분담금 ÷ 신축가 → 사업성 */
 function rbRiskPanel(d){ const m=d.m; if(!m||!m.fz||m.fz.x==null) return '';
@@ -1455,7 +1444,7 @@ function renderList(preview=false){
     const pb=PB.find(x=>x[0]===state.pb);
     const inCurrent=t=>CAPT!==6&&inBand(t.p)&&(!pb||state.pb==='all'||(t.p>pb[2]&&t.p<=pb[3]));
     const selected=trades.filter(inCurrent), shown=selected.length?selected:trades;
-    h+='<section class="excluded"><h2>검색된 미평가 단지 <small>추천 순위 별도</small></h2><ul><li><strong>'+rightsName+'</strong> · 광명시 철산동 · 2025년 입주 · 3,804세대<span>입주권 거래 참고 · 일반 매매 시세 및 점수 미산정'+(selected.length?'':' · 현재 가격 조건 외')+'</span>'+shown.map(t=>'<div>전용 '+t.a+'㎡ · '+short(t.p)+' · '+t.date+'</div>').join('')+'<a href="https://heyzip.kr/building/4121010200102350000" target="_blank" rel="noopener noreferrer">거래 근거</a> · <a href="https://www.xi.co.kr/csh/view?cmsMenuSeq=10437" target="_blank" rel="noopener noreferrer">단지 정보</a></li></ul></section>';
+    h+='<section class="excluded"><h2>검색된 미평가 단지 <small>추천 순위 별도</small></h2><ul><li><strong>'+rightsName+'</strong> · 광명시 철산동 · 2025년 입주 · 3,804세대<span>입주권 거래 참고 · 일반 매매 시세 및 점수 미산정'+(selected.length?'':' · 현재 가격 조건 외')+'</span>'+shown.map(t=>'<div>전용 '+t.a+'㎡ · '+short(t.p)+' · '+t.date+'</div>').join('')+'<a href="https://heyzip.kr/building/4121010200102350000" target="_blank" rel="noopener noreferrer">거래 근거</a></li></ul></section>';
   }
   if(!list.length&&!rightsMatch){
     const reason=state.browse?'현재 지도 범위에 조건에 맞는 단지가 없습니다.':state.q?'현재 가격대에서 일치하는 단지가 없습니다.':'선택한 조건에 맞는 단지가 없습니다.';
@@ -1499,7 +1488,7 @@ function renderList(preview=false){
     render();b.scrollTop=0;syncMapViewUrl();
   };
   b.querySelectorAll('.filters button[data-f]').forEach(x=>x.onclick=()=>{state.f=state.f===x.dataset.f?'all':x.dataset.f;state.lim=50;render();b.scrollTop=0;});
-  b.querySelectorAll('.fsel').forEach(x=>x.onclick=()=>{ const k=x.dataset.k, L=PICKMENU[k]; pickSheet(L[0],L[1](),state[k]||'all',x,v=>{ state[k]=v; state.lim=50; if(k==='sort'){ renderList(); b.scrollTop=0; } else { render(); b.scrollTop=0; } }); });
+  b.querySelectorAll('.fsel').forEach(x=>x.onclick=()=>{ const k=x.dataset.k, L=PICKMENU[k]; pickSheet(L[0],L[1](),state[k]||'all',x,v=>{ if(k==='sort'&&v.startsWith('pb:')){state.pb=v.slice(3);state.lim=50;render();b.scrollTop=0;return;} state[k]=v; state.lim=50; if(k==='sort'){ renderList(); b.scrollTop=0; } else { render(); b.scrollTop=0; } }); });
   b.querySelectorAll('.filters button[data-pb]').forEach(x=>x.onclick=()=>{state.pb=x.dataset.pb;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.filters button[data-size]').forEach(x=>x.onclick=()=>{state.size=x.dataset.size;state.lim=50;render();b.scrollTop=0;});
   b.querySelectorAll('.filters button[data-age]').forEach(x=>x.onclick=()=>{state.age=x.dataset.age;state.lim=50;render();b.scrollTop=0;});
