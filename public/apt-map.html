@@ -85,7 +85,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
 .filters{gap:6px;padding:10px 20px;border-bottom:1px solid var(--border-soft)}.filters button{flex:none;min-height:40px;padding:6px 12px;font-size:13px;color:var(--text-secondary);border:1px solid var(--border);border-radius:6px;background:var(--bg);white-space:nowrap}
 #searchAllResults{flex-basis:100%}.filters button[aria-pressed=true],.fsel.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
 .count{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;padding:10px 20px;border-bottom:1px solid var(--border-soft);font-size:12px;color:var(--text-tertiary)}
-.count-info{display:grid;gap:2px;min-width:0}.count-asof{font-size:11px;font-weight:500;color:var(--text-faint)}
+.count-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.count-info{display:grid;gap:2px;min-width:0}.count-asof{font-size:11px;font-weight:500;color:var(--text-faint)}
 .sortsel{font-size:13px;font-weight:700;min-height:40px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 11px;white-space:nowrap}
 .psheet-bg{position:fixed;inset:0;z-index:1000;background:#0000;transition:background .2s}.psheet-bg.in{background:#0006}
 .psheet{position:absolute;inset:auto 0 0;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;max-width:480px;margin:0 auto;background:var(--surface-elevated);border:1px solid var(--border);border-bottom:0;border-radius:14px 14px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px #00000029}
@@ -1192,8 +1192,9 @@ const TOWN=[[/^파주/,/동패동|목동동|와동동|야당동|다율동|당하
   [/^하남/,/망월동|선동|풍산동/,'미사'],[/^남양주/,/다산동/,'다산'],[/^인천/,/청라동/,'청라'],[/^인천/,/송도동/,'송도'],[/^고양/,/삼송동|동산동|원흥동|지축동|향동동|덕은동/,'삼송·원흥·지축·향동'],
   [/^안양/,/평촌동|관양동|호계동|비산동/,'평촌'],[/^군포/,/산본동|금정동/,'산본']];
 const townOf=d=>{ const area=d.area.replace(/^(서울|경기|경기도|인천)\s+/,'');const dong=area.split(' ').pop();return TOWN.filter(([r,dr])=>r.test(area)&&dr.test(dong)).map(t=>t[2]).join(' '); };
-const textMatches=(d,query=(state.q||'').trim().toLocaleLowerCase())=>
-  !!query&&(d.n+' '+d.area+' '+(d.headline||'')+' '+townOf(d)+' '+(d.cur?.n||'')+' '+(d.g?.scn||'')).toLocaleLowerCase().includes(query);
+const searchNorm=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+const textMatches=(d,query=(state.q||'').trim())=>
+  !!searchNorm(query)&&searchNorm(d.n+' '+publicComplexName(d)+' '+d.area+' '+(d.headline||'')+' '+townOf(d)+' '+(d.cur?.n||'')+' '+(d.g?.scn||'')).includes(searchNorm(query));
 const visible=(d,withSearch=true)=>{
   const f=state.f, ok=f==='all'||(f==='fav'&&FAV.has(d.cxKey))||(f==='top'&&d.rank<=30)||(f==='mid'&&d.rank>30&&d.rank<=300)||(f==='interest'&&d.rank>300&&d.rank<=1000)||(f==='explore'&&d.rank>1000)||(f==='flat'&&isFlat(d))||(f==='priceEvidence'&&priceEv(d)?.n3>=3)||(f==='job50'&&jobMin(d)!=null&&jobMin(d)<=50)||(f==='free'&&d.reg==='free')||hasFeature(d,f);
   const pb=PB.find(x=>x[0]===state.pb); const okp=state.pb==='all'||!pb||(CAPT!==6?((d.p>pb[2]||(CAPT===35&&d.p===300000))&&d.p<=pb[3]):((cashOf(d)>pb[2]&&cashOf(d)<=pb[3])||(state.pb==='3'&&cashOf(d)<=30000)));
@@ -1324,9 +1325,9 @@ function renderList(preview=false){
   const sortF=(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[2]; if(state.sort==='rankLow')list.reverse(); else if(sortF) list.sort((a,b)=>sortF(a,b)||a.rank-b.rank);
   const listTitle=state.q&&!viewport?`${CAPTXT} ‘${state.q}’ 검색 순위`:viewport?`현재 지도 범위 · ${CAPTXT} 단지 순위`:`${CAPTXT} 수도권 단지 순위`;
   const cxCount=singleComplex?list.length:new Set(matches.map(complexRankKey)).size;
-  let h=`<h1 class="list-title">${esc(listTitle)}</h1><div class="filters" role="group" aria-label="조건">${['pb','size','age','f'].map(k=>{ const v=state[k]||'all', L=PICKMENU[k], o=L[1]().find(x=>x[0]===v); return `<button type="button" class="sortsel fsel${o&&v!=='all'?' on':''}" data-k="${k}" aria-haspopup="dialog" aria-label="${L[0]}">${(o||L[1]()[0])[1]}</button>`; }).join('')}<button data-f="fav" aria-pressed="${state.f==='fav'}">♥ 관심 단지만</button><button type="button" data-ap1="filter">상세 조건</button><button type="button" data-ap2="filters">거래 조건${window.APT2?.inUse()?' ✓':''}</button><button type="button" data-ap2="saved">관심·최근 본 단지</button><button type="button" data-ap1="open">단지 비교표 0/3</button></div>
+  let h=`<h1 class="list-title">${esc(listTitle)}</h1><div class="filters" role="group" aria-label="조건">${['size','age','f'].map(k=>{ const v=state[k]||'all', L=PICKMENU[k], o=L[1]().find(x=>x[0]===v); return `<button type="button" class="sortsel fsel${o&&v!=='all'?' on':''}" data-k="${k}" aria-haspopup="dialog" aria-label="${L[0]}">${(o||L[1]()[0])[1]}</button>`; }).join('')}<button data-f="fav" aria-pressed="${state.f==='fav'}">♥ 관심 단지만</button><button type="button" data-ap1="filter">상세 조건</button><button type="button" data-ap2="filters">거래 조건${window.APT2?.inUse()?' ✓':''}</button><button type="button" data-ap2="saved">관심·최근 본 단지</button><button type="button" data-ap1="open">단지 비교표 0/3</button></div>
   ${state.q&&!viewport?`<div class="region-mode">‘${esc(state.q)}’ 검색 결과 <button type="button" id="searchReset">검색어 지우기</button>${state.q.length>=2?'<button type="button" id="searchAllCaps">다른 가격대 검색</button>':''}<div id="searchAllResults" aria-live="polite"></div><div id="aptNewResults" aria-live="polite" style="flex-basis:100%"></div></div>`:''}${viewport?'<div class="region-mode">현재 지도 범위의 단지 <button type="button" id="browseReset">전체 순위 보기</button></div>':''}
-  <div class="count"><div class="count-info"><span>${cxCount.toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span>${ASOF_SHORT?`<small class="count-asof">${esc(ASOF_SHORT)}</small>`:''}</div><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div>`;
+  <div class="count"><div class="count-info"><span>${cxCount.toLocaleString()}개 단지 · ${matches.length.toLocaleString()}개 평형</span>${ASOF_SHORT?`<small class="count-asof">${esc(ASOF_SHORT)}</small>`:''}</div><div class="count-actions"><button type="button" class="sortsel fsel${state.pb!=='all'?' on':''}" data-k="pb" aria-haspopup="dialog" aria-label="세부 가격대">${esc((PB.find(x=>x[0]===state.pb)||PB[0])[1])}</button><button type="button" class="sortsel fsel" data-k="sort" aria-haspopup="dialog" aria-label="정렬">${singleComplex&&filteredSize&&state.sort==='rank'?'선택 평형 추천순':(SORTS.find(x=>x[0]===state.sort)||SORTS[0])[1]}</button></div></div>`;
   let maxS=0; for(const x of ORDER) if(x.score>maxS) maxS=x.score; maxS=maxS||100;
   list.slice(0,preview?32:state.lim).forEach((d,li)=>{
     const idx=D.indexOf(d), rk=state.sort==='rankLow'||(state.sort==='rank'&&!(singleComplex&&filteredSize))?d.rank:li+1;
@@ -1380,7 +1381,7 @@ function renderList(preview=false){
     else{
       const existing=document.getElementById('aptNewDiscoveryScript');
       if(existing)existing.addEventListener('load',run,{once:true});
-      else{const script=document.createElement('script');script.id='aptNewDiscoveryScript';script.src='/apt-new-search.js?v=1';script.addEventListener('load',run,{once:true});script.onerror=()=>{script.remove();if(newResults.isConnected)newResults.textContent='신규 단지 조회를 불러오지 못했습니다.';};document.head.append(script);}
+      else{const script=document.createElement('script');script.id='aptNewDiscoveryScript';script.src='/apt-new-search.js?v=2';script.addEventListener('load',run,{once:true});script.onerror=()=>{script.remove();if(newResults.isConnected)newResults.textContent='신규 단지 조회를 불러오지 못했습니다.';};document.head.append(script);}
     }
   }
   const searchReset=b.querySelector('#searchReset'); if(searchReset) searchReset.onclick=()=>clearSearchToMap(false);
