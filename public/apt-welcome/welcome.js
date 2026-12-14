@@ -32,7 +32,10 @@ let currentCap = leaders.has(initialCap) ? initialCap : null;
 let initialDistricts = {};
 let districts;
 let loadingDistricts = false;
-let welcomeActive = true, entering = false;
+let welcomeActive = true, entering = false, initialized = false;
+// Keep the previous ranking and unpositioned pins out of the first visible frame.
+atlas.style.visibility = 'hidden';
+for (const button of buttons) button.disabled = true;
 
 function project(lat, lng) {
   return {
@@ -149,7 +152,7 @@ function placePinLabels(points, frame, activeCap) {
 }
 
 function renderMap() {
-  if (!welcomeActive) return;
+  if (!welcomeActive || !initialized) return;
   const width = atlas.clientWidth, height = atlas.clientHeight;
   if (!width || !height) return;
   const points = pins.flatMap(pin => {
@@ -225,7 +228,7 @@ async function loadDistricts() {
 }
 
 function renderSelection() {
-  if (!welcomeActive) return;
+  if (!welcomeActive || !initialized) return;
   const item = leaders.get(currentCap);
   const isSelected = Boolean(item);
   description.hidden = isSelected;
@@ -255,23 +258,36 @@ function renderSelection() {
   renderMap();
 }
 
-async function refreshLeaders() {
+async function fetchInitialJSON(url, timeout = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    const response = await fetch('/api/apt-first?lead=all');
-    if (!response.ok) throw Error('rank unavailable');
-    const data = await response.json();
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw Error('initial data unavailable');
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function loadInitialLeaders() {
+  try {
+    const data = await fetchInitialJSON('/api/apt-first?lead=all');
+    const snapshot = new Map(leaders);
     for (const leader of data.leaders) {
-      if (leader && leaders.has(leader.cap) && leader.key && Number.isFinite(leader.price)) leaders.set(leader.cap, leader);
+      if (leader && snapshot.has(leader.cap) && leader.key && leader.name && leader.area &&
+          Number.isFinite(leader.price) && Number.isFinite(leader.lat) && Number.isFinite(leader.lng)) {
+        snapshot.set(leader.cap, leader);
+      }
     }
-    if (currentCap === null) renderMap();
-    else renderSelection();
+    for (const [cap, leader] of snapshot) leaders.set(cap, leader);
   } catch {
-    // The saved rankings can still be used when the live feed is unavailable.
+    // If the live feed is unavailable, show the saved snapshot once, without a late swap.
   }
 }
 
 function selectBudget(cap) {
-  if (!welcomeActive || entering) return;
+  if (!welcomeActive || entering || !initialized) return;
   if (currentCap === cap) return;
   currentCap = cap;
   if (cap !== null) warmMap(cap).catch(() => {});
@@ -312,21 +328,36 @@ for (const link of document.querySelectorAll('[data-enter]')) link.addEventListe
     location.replace(href);
   }
 });
-document.fonts.ready.then(renderMap);
-renderSelection();
-if(currentCap!==null)warmMap(currentCap).catch(()=>{});
-else if('requestIdleCallback' in window)requestIdleCallback(()=>warmMap().catch(()=>{}),{timeout:1800});
-requestAnimationFrame(() => { atlas.dataset.ready = 'true'; });
-fetch('/apt-welcome/overview-map.json')
-  .then(response => response.ok ? response.json() : null)
-  .then(data => {
+async function loadOverview() {
+  try {
+    const data = await fetchInitialJSON('/apt-welcome/overview-map.json');
     if (!data || !welcomeActive) return;
     initialDistricts = data.districts;
     el('map-land').setAttribute('d', data.land);
     el('map-seoul').setAttribute('d', data.seoul);
     el('municipal-boundaries').setAttribute('d', data.municipalities);
     el('river-line').setAttribute('d', data.river);
-    renderMap();
-  })
-  .catch(() => {});
-window.addEventListener('load', () => setTimeout(refreshLeaders, 100), { once: true });
+  } catch {
+    // Optional geography must not prevent the ranking from being displayed.
+  }
+}
+
+async function initializeWelcome() {
+  // Start network requests together. Never render the saved leaders and then replace them.
+  await Promise.all([loadInitialLeaders(), loadOverview(), document.fonts.ready.catch(() => {})]);
+  if (!welcomeActive) return;
+  initialized = true;
+  renderSelection();
+  // The existing CSS disables camera/pin transitions until data-ready is set.
+  // Flush the completed layout while hidden, then reveal it before enabling transitions.
+  atlas.getBoundingClientRect();
+  atlas.style.visibility = '';
+  for (const button of buttons) button.disabled = false;
+  requestAnimationFrame(() => {
+    if (!welcomeActive) return;
+    atlas.dataset.ready = 'true';
+    if (currentCap !== null) warmMap(currentCap).catch(() => {});
+    else if ('requestIdleCallback' in window) requestIdleCallback(() => warmMap().catch(() => {}), { timeout: 1800 });
+  });
+}
+initializeWelcome();
