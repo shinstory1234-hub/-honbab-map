@@ -254,13 +254,16 @@ export function buildAptAssets(root, output = path.join(root, 'public')) {
     }
     flush(); manifest[cap] = urls;
   }
-  const main = writeAsset(minifyKeep("window.APT_DETAIL_ASSET="+JSON.stringify(detailAssets)+"[CAPT];\n"+"if(window.__aptLoadFailed) throw new Error('Apartment data failed to load');\n"+app.slice(consentEnd), 'apt-map-app', true, {defaults:false,booleans:true,collapse_vars:true,comparisons:true,conditionals:true,dead_code:true,evaluate:true,if_return:true,join_vars:true,properties:true,reduce_vars:true,sequences:true,side_effects:true,unused:true,typeofs:true,negate_iife:true,computed_props:true,inline:1,passes:3}), ['apt-map.html:application']);
+  const main = writeAsset(minifyKeep("if(window.__aptLoadFailed) throw new Error('Apartment data failed to load');\n"+app.slice(consentEnd), 'apt-map-app', true, {defaults:false,booleans:true,collapse_vars:true,comparisons:true,conditionals:true,dead_code:true,evaluate:true,if_return:true,join_vars:true,properties:true,reduce_vars:true,sequences:true,side_effects:true,unused:true,typeofs:true,negate_iife:true,computed_props:true,inline:1,passes:3}), ['apt-map.html:application']);
   for (const urls of Object.values(manifest)) urls.push(main);
   const loop = /  for\(var i=0;i<F\.length;i\+\+\) if\(F\[i\]\) document\.write\([^\n]+\);/;
   if (!loop.test(bootstrap[1])) throw new Error('Source loader changed');
   const loader = bootstrap[1].replace(loop, `  F=${JSON.stringify(manifest)}[c];\n  window.__APT_LOAD_START=performance.now();\n  addEventListener('error',function(e){var s=e.target;if(!s.dataset||!s.dataset.apt||/apt-(live6?|geo)/.test(s.src))return;window.__aptLoadFailed=1;document.getElementById('aptLoading').textContent='로드 실패 · 새로고침';},true);\n  for(var i=0;i<F.length;i++) document.write('<script defer data-apt=1 src="'+F[i]+'"><\\/script>');`);
-  // Dev-only cap15 Richgo overlay is packed into the cap15 universe at build time.
-  const packagedLoader = loader.replace(",c===15?'apt-richgo15.js':''",'');
+  // The tab is already selected by the bootstrap. Put both manifests here so
+  // the shared application needn't ship its own copy of the detail index.
+  const packagedLoader = loader.replace(/var F=\[[^;]*\];(?=\s*F=)/,
+    `window.APT_DETAIL_ASSET=${JSON.stringify(detailAssets)}[c];var F;`);
+  if (packagedLoader === loader) throw Error('Source asset list changed');
   // Show consent and loading state before network data. Keep the global app scope intact.
   const loading = '<div id="aptLoading" role="status" class="inline-note" style="margin:24px">자료 불러오는 중…</div>';
   let html = source.replace('<div class="body" id="body"></div>', `<div class="body" id="body">${loading}</div>`);

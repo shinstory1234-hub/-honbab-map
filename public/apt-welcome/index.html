@@ -17,6 +17,213 @@
   <script defer src="/apt-visits.js?v=1"></script>
 </head>
 <body>
+  <template id="arrival">
+    <div class="arrival" aria-hidden="true">
+  <style>
+    .arrival{
+      --time:2100ms;--ease:cubic-bezier(.2,.8,.18,1);--lift:cubic-bezier(.7,0,.2,1);
+      position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+      overflow:hidden;touch-action:none;user-select:none;cursor:pointer;
+      animation:apt-end var(--time) linear both
+    }
+    .arrival .sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#fff 5%,#f4faff 47%,#dceaff);
+      animation:apt-sky var(--time) linear both}
+    .dk .arrival .sky{background:radial-gradient(ellipse at 50% 42%,#173966,#0b1d39 47%,#071425)}
+    .arrival .model{position:relative;width:min(85vw,52svh,440px);margin-bottom:5svh;text-align:center}
+    .arrival svg{display:block;width:100%;overflow:visible}
+    .arrival strong{display:block;margin-top:clamp(6px,2vh,24px);font-size:clamp(30px,4.5vh,42px);line-height:1.15;
+      font-weight:950;letter-spacing:-.095em;color:#10254a;animation:apt-title var(--time) linear both}
+    .arrival strong span{letter-spacing:-.025em}
+    .dk .arrival strong{color:white}
+    .arrival .model svg g,.arrival .pulse,.arrival .stamp{animation-duration:var(--time);animation-timing-function:linear;animation-fill-mode:both}
+    .arrival .town{transform-origin:180px 193px;animation-name:apt-town}
+    .arrival .west{transform-origin:100px 180px;animation-name:apt-rise}
+    .arrival .east{transform-origin:255px 201px;animation-name:apt-rise;animation-delay:90ms}
+    .arrival .traveler{transform-origin:180px 103px;animation-name:apt-home}
+    .arrival .landing{transform-origin:180px 180px;animation-name:apt-pin}
+    .arrival .pulse{transform-origin:180px 191px;animation-name:apt-pulse}
+    .arrival .stamp{animation-name:apt-stamp}
+    .arrival .marker{animation-name:apt-marker}
+    .arrival ~ .masthead .brand img{animation:apt-icon 2100ms linear both}
+    @keyframes apt-town{
+      0%{opacity:0;transform:translateY(36px) scale(.62);animation-timing-function:var(--ease)}
+      27%{opacity:1;transform:scale(1)}
+      63%{opacity:1;transform:scale(1.025);animation-timing-function:var(--lift)}
+      84%,100%{opacity:0;transform:scale(1.55)}
+    }
+    @keyframes apt-rise{
+      0%,7%{opacity:0;transform:translateY(10px) scaleY(.1);animation-timing-function:var(--ease)}
+      28%{opacity:1;transform:scaleY(1.035)}
+      35%,100%{opacity:1;transform:none}
+    }
+    @keyframes apt-pin{
+      0%,14%{opacity:0;transform:translateY(-86px) scale(.58);animation-timing-function:var(--ease)}
+      25%{opacity:1;transform:translateY(-36px) scale(1.04);animation-timing-function:cubic-bezier(.5,0,.85,.6)}
+      33%{transform:translateY(10px) scale(1.04,.94);animation-timing-function:var(--ease)}
+      42%{transform:translateY(-5px)}
+      56%,100%{transform:none}
+    }
+    @keyframes apt-pulse{
+      0%,32%{opacity:0;transform:scale(.1)}
+      34%{opacity:.85;animation-timing-function:var(--ease)}
+      65%,100%{opacity:0;transform:scale(1.95)}
+    }
+    @keyframes apt-title{
+      0%,23%{opacity:0;transform:translateY(10px);animation-timing-function:var(--ease)}
+      40%,63%{opacity:1;transform:none}
+      74%,100%{opacity:0;transform:translateY(8px)}
+    }
+    @keyframes apt-marker{0%,63%{opacity:1}74%,100%{opacity:0}}
+    @keyframes apt-stamp{0%,62%{opacity:0}73%,100%{opacity:1}}
+    @keyframes apt-icon{0%,95%{opacity:0}99%,100%{opacity:1}}
+    @keyframes apt-home{
+      0%,66%{transform:none;animation-timing-function:var(--lift)}
+      95%,100%{transform:translate(var(--x,0px),var(--y,0px)) scale(var(--fit,.65))}
+    }
+    @keyframes apt-sky{0%,82%{opacity:1}95%,100%{opacity:0}}
+    @keyframes apt-end{0%,95%{opacity:1}99%,100%{opacity:0;visibility:hidden}}
+  </style>
+      <div class="sky"></div>
+      <div class="model">
+        <svg viewBox="0 0 360 316" focusable="false">
+          <defs>
+            <linearGradient id="ice"><stop stop-color="#a0c4ff"/><stop offset=".48" stop-color="#e9f9ff"/><stop offset=".55" stop-color="#adceff"/><stop offset="1" stop-color="#578fee"/></linearGradient>
+            <linearGradient id="land" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcecff"/></linearGradient>
+            <linearGradient id="water" x2=".2" y2="1"><stop stop-color="#3792ff"/><stop offset=".55" stop-color="#7adfff"/><stop offset="1" stop-color="#429dff"/></linearGradient>
+            <linearGradient id="glass" x2=".35" y2="1"><stop stop-color="#70acff"/><stop offset=".35" stop-color="#ccf3ff"/><stop offset=".45" stop-color="#84baff"/><stop offset="1" stop-color="#3176de"/></linearGradient>
+            <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#eefaff"/><stop offset="1" stop-color="#adcfff"/></linearGradient>
+            <radialGradient id="leaf" cx=".26" cy=".19" r=".85"><stop stop-color="#c1ffdc"/><stop offset=".5" stop-color="#5ddebe"/><stop offset="1" stop-color="#14a6a8"/></radialGradient>
+            <radialGradient id="blue" cx=".29" cy=".13" r=".88"><stop stop-color="#76d9ff"/><stop offset=".38" stop-color="#228dff"/><stop offset=".82" stop-color="#005bff"/><stop offset="1" stop-color="#1439dc"/></radialGradient>
+            <radialGradient id="diffuse"><stop stop-color="#3768ca" stop-opacity=".45"/><stop offset="1" stop-color="#4873ee" stop-opacity="0"/></radialGradient>
+            <path id="terrain" d="M21 191 161 119Q180 109 199 119L339 191Q359 202 339 213L199 285Q180 295 161 285L21 213Q1 202 21 191Z"/>
+            <clipPath id="edge"><use href="#terrain"/></clipPath>
+            <pattern id="balcony" width="17" height="9" patternUnits="userSpaceOnUse">
+              <path d="M0 0H17V2H0ZM0 0H2V9H0ZM10 0H11V9H10Z" fill="white" opacity=".9"/>
+              <path d="M0 2h17" stroke="#2962b3" opacity=".52"/>
+            </pattern>
+            <g id="tower">
+              <ellipse rx="43" ry="14" fill="url(#diffuse)" cx="8"/>
+              <g transform="matrix(1 .47 0 1 -29 -13.6)">
+                <rect y="-99" width="31" height="99" fill="url(#wall)"/>
+                <rect x="3" y="-99" width="26" height="99" fill="url(#glass)"/>
+                <rect x="3" y="-99" width="26" height="99" fill="url(#balcony)"/>
+                <path d="M16 -99V0" stroke="white" stroke-width="3"/>
+              </g>
+              <g transform="matrix(1 -.51 0 1 2 1)">
+                <path d="M0 0H23V-99H0Z" fill="#5485e2"/>
+                <path d="M4 0H20V-99H4Z" fill="#2858bc"/>
+                <rect x="4" y="-99" width="16" height="99" fill="url(#balcony)" opacity=".55"/>
+                <path d="M1 -99V0M20 -99V0" stroke="#94caff" stroke-width="2"/>
+              </g>
+              <path d="m-29-112.6 23-11.8 31 14.6-23 11.8Z" fill="#fff" stroke="#f5fbff"/>
+              <path d="m-17-113 11-5.6 18 8.6-11 5.6Z" fill="#b3d8ff"/>
+              <path d="M-9-112v-6l11 5v6Z" fill="#dcefff"/><path d="M2-107v-6l8-4v6Z" fill="#8db6ed"/><path d="m-9-118 8-4 11 5-8 4Z" fill="white"/>
+            </g>
+            <g id="tree">
+              <ellipse rx="13" ry="5" cx="3" fill="url(#diffuse)"/>
+              <path d="M0 0v-10" stroke="#487ca0" stroke-width="2.5"/>
+              <ellipse cy="-13" rx="8" ry="10" fill="url(#leaf)"/>
+            </g>
+            <path id="drop" d="M180 55a48 48 0 0 1 48 48c0 30-29 61-44 76q-4 4-8 0c-15-15-44-46-44-76a48 48 0 0 1 48-48Z"/>
+          </defs>
+          <g class="town">
+            <ellipse cx="180" cy="265" rx="158" ry="48" fill="url(#diffuse)"/>
+            <use href="#terrain" y="13" fill="url(#ice)" opacity=".62"/>
+            <use href="#terrain" y="8" fill="url(#ice)" stroke="white"/>
+            <use href="#terrain" fill="url(#land)"/>
+            <g clip-path="url(#edge)">
+              <path d="M0 219 209 112M94 259l214-110M199 288l156-80M95 140l225 118M189 110l172 89" stroke="white" stroke-width="6"/>
+              <path d="M3 159 118 219Q164 249 211 254L274 265" stroke="white" stroke-width="34" fill="none"/>
+              <path d="M3 159 118 219Q164 249 211 254L274 265" stroke="url(#water)" stroke-width="26" fill="none"/>
+              <path d="M12 155 122 212Q171 243 213 246L271 256" stroke="#176edf" stroke-width="3" fill="none" opacity=".38"/>
+              <path d="m72 202 15 8m57 21 9 5m11 5 22 8m-12 3 10 3m16-3 16 3" stroke="#fff" stroke-width="2" opacity=".79" stroke-linecap="round"/>
+              <path d="m124 256 19-10q17 13 66 23l-27 19Z" fill="#a1efda"/>
+            </g>
+            <use href="#terrain" stroke="white" stroke-width="2" fill="none"/>
+            <path d="m90 243 65-34" stroke="#4472c1" stroke-width="12" opacity=".38"/>
+            <path d="m101 228v9m17-17v9m18-19v10" stroke="#5686ce" stroke-width="5"/>
+            <path d="m83 238 70-36" stroke="#6392dc" stroke-width="11"/>
+            <path d="m83 235 70-36" stroke="white" stroke-width="11"/>
+            <path d="m83 235 70-36" stroke="#a4c6f8" stroke-width="7"/>
+            <path d="m83 235 70-36" stroke="white" stroke-dasharray="5 4"/>
+            <g class="buildings">
+              <g class="west">
+                <use href="#tower" transform="translate(103 178) scale(.88)"/>
+                <use href="#tower" transform="translate(67 187) scale(.56)"/>
+                <use href="#tree" transform="translate(157 262) scale(.7)"/><use href="#tree" transform="translate(171 270) scale(.87)"/><use href="#tree" transform="translate(183 271) scale(.48)"/>
+                <use href="#tree" x="88" y="198"/><use href="#tree" x="107" y="204"/>
+                <use href="#tree" transform="translate(121 199) scale(.72)"/>
+              </g>
+              <g class="east">
+                <use href="#tower" transform="translate(279 187) scale(.67)"/>
+                <use href="#tower" transform="translate(245 199) scale(.91)"/>
+                <use href="#tower" transform="translate(278 216) scale(.46)"/>
+                <use href="#tree" x="306" y="201"/><use href="#tree" x="295" y="215"/>
+                <use href="#tree" x="232" y="222"/><use href="#tree" x="212" y="229"/>
+                <use href="#tree" transform="translate(196 234) scale(.68)"/>
+              </g>
+            </g>
+            <ellipse cx="180" cy="191" rx="32" ry="12" fill="url(#diffuse)"/>
+            <ellipse class="pulse" cx="180" cy="191" rx="38" ry="18" fill="none" stroke="#087bff" stroke-width="2"/>
+          </g>
+          <g class="traveler">
+            <g class="landing">
+              <g class="marker">
+                <use href="#drop" x="5" y="3" fill="#103fd6"/>
+                <use href="#drop" fill="url(#blue)" stroke="#a2dfff"/>
+                <path d="M140 96A41 41 0 0 1 195 65" stroke="white" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none"/>
+              </g>
+              <rect class="stamp" x="132" y="55" width="96" height="96" rx="22" fill="#06f"/>
+              <path transform="translate(132 55) scale(.48)" fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/>
+            </g>
+          </g>
+        </svg>
+        <strong><span>아파</span>트맵</strong>
+      </div>
+    </div>
+  </template>
+  <script>
+    (() => {
+      const source = document.getElementById('arrival');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      if (location.hash || new URLSearchParams(location.search).has('budget') || document.hidden ||
+          reduced.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      try {
+        const now = Date.now(), key = 'aptmap.arrival.last', elapsed = now - Number(localStorage.getItem(key));
+        localStorage.setItem(key, String(now));
+        if (elapsed >= 0 && elapsed < 300000) return;
+      } catch { return; }
+
+      const root = source.content.querySelector('.arrival');
+      const events = new AbortController();
+      const options = { signal: events.signal, passive: true };
+      const finish = () => {
+        events.abort();
+        clearTimeout(fallback);
+        clearTimeout(measure);
+        root.remove();
+      };
+      const fallback = setTimeout(finish, 2300);
+      const measure = setTimeout(() => {
+        const icon = document.querySelector('.brand img');
+        if (!icon) return;
+        const box = icon.getBoundingClientRect();
+        const mark = root.querySelector('svg').getBoundingClientRect();
+        if (!box.width || !mark.width) return;
+        const ratio = 360 / mark.width;
+        root.style.setProperty('--x', (box.x + box.width/2 - mark.x - mark.width/2) * ratio + 'px');
+        root.style.setProperty('--y', (box.y + box.height/2 - mark.y - mark.height * 103/316) * ratio + 'px');
+        root.style.setProperty('--fit', box.width * ratio / 96);
+      }, 1230);
+      root.addEventListener('click', finish, options);
+      root.addEventListener('animationend', e => { if (e.target === root) finish(); }, options);
+      for (const name of ['keydown','wheel','touchmove','pagehide','hashchange','orientationchange'])
+        window.addEventListener(name, finish, options);
+      document.addEventListener('visibilitychange', finish, options);
+      reduced.addEventListener?.('change', finish, options);
+      source.replaceWith(source.content);
+    })();
+  </script>
   <div class="atlas" id="atlas" role="region" aria-label="수도권 예산별 단지 지도">
     <div class="scene" id="scene">
       <svg class="geography" viewBox="0 0 1320 1420" aria-hidden="true">
