@@ -137,8 +137,9 @@ button { font: inherit; color: inherit; cursor: pointer }
   padding: env(safe-area-inset-top) max(28px, calc((100% - 1420px) / 2)) 0;
   border-bottom: 1px solid var(--border-soft); background: var(--bg);
 }
-.brand { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: 31px; font-weight: 950; line-height: 1; letter-spacing: -.095em; white-space: nowrap }
-.brand img { width: .9em; height: .9em }
+.brand { display: flex; align-items: center; min-height: 44px }
+.brand img { height: 27px; width: auto }
+.dk :is(.brand,.arrival) img { filter:invert(1) hue-rotate(182deg) saturate(2.2) }
 .map-actions { display: flex; align-items: center; gap: clamp(12px, 3.6vw, 26px) }
 .skip, .reset { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--text-secondary) }
 .reset { padding: 0; border: 0; background: transparent }
@@ -194,7 +195,7 @@ h1 .address { font-size: .79em; line-height: 1.15; word-spacing: .07em }
 }
 @media (max-width: 760px) {
   .masthead { min-height: 60px; padding-inline: 16px }
-  .brand { font-size: 27px }
+  .brand img { height: 23px }
   .skip, .reset { font-size: 13px }
   .screen { width: 100%; min-height: 0; padding: clamp(39px, 7.8svh, 76px) 0 10px }
   .intro { max-width: calc(100% - 40px); margin-inline: 20px }
@@ -216,7 +217,7 @@ h1 .address { font-size: .79em; line-height: 1.15; word-spacing: .07em }
   .credit { text-align: left; margin: 0 20px max(10px,env(safe-area-inset-bottom)); font-size: 9px; line-height: 1.35 }
 }
 @media (max-width: 360px) {
-  .brand { font-size: 24px }
+  .brand img { height: 20px }
   .map-actions { gap: 10px }
   .property h2 { font-size: 20px }
 }
@@ -241,3 +242,58 @@ body[data-entering] .enter-budget{opacity:.75}
 .brand-visit{display:flex;align-items:center;gap:14px;min-width:0}
 .welcome-visitors{font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:760px){.brand-visit{flex-direction:column;align-items:flex-start;gap:2px}.welcome-visitors{font-size:10px}.map-actions{flex-shrink:0}}
+
+/* First visit: place the pin, then align the lockup with the live masthead. */
+.arrival{
+  --time:2100ms;--ease:cubic-bezier(.2,.8,.18,1);--lift:cubic-bezier(.7,0,.2,1);
+  --base:#fff;--paper:#f5f8ff;--ink:#4974a9;--river:#398df7;--blue:#1234fa;
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  overflow:hidden;touch-action:none;user-select:none;cursor:pointer;
+  animation:apt-end var(--time) linear both
+}
+.dk .arrival{--base:#101927;--paper:#10223d;--ink:#91b7f5;--river:#307bed;--blue:#85bcff}
+body:has(#map-seoul[d]) .arrival .outline{display:none}
+.arrival .sky{position:absolute;inset:0;background:var(--base);animation:apt-sky var(--time) linear both}
+.arrival .model{position:relative;width:min(86vw,53svh,422px);margin-bottom:4svh;text-align:center}
+.arrival svg{display:block;width:100%;overflow:visible;color:var(--ink)}
+.arrival .signature{width:min(65%,45svh,228px);margin:clamp(10px,2vh,22px) auto 0;animation:apt-title var(--time) linear both}
+.signature img{display:block;width:100%;height:auto;animation:apt-home var(--time) linear both}
+.arrival :is(.plan,.water,.survey,.echo,.landing){animation-duration:var(--time);animation-timing-function:linear;animation-fill-mode:both}
+.arrival .plan{--map-seoul:url(#tint);--map-edge:var(--ink);--map-boundary:var(--ink)}
+.arrival .landing{filter:drop-shadow(0 3px 2px #10366a24)}
+.arrival .plan{transform-origin:180px 158px;animation-name:apt-plan}
+.arrival .survey{animation-name:apt-survey;stroke-dasharray:1}
+.arrival .water{animation-name:apt-water}
+.arrival .echo{transform-origin:180px 166px;animation-name:apt-echo}
+.arrival .landing{transform-origin:180px 160px;animation-name:apt-pin}
+
+.arrival ~ .masthead .brand img{animation:apt-icon 2100ms linear both}
+@keyframes apt-plan{
+  0%{opacity:0;transform:scale(.76) rotate(-12deg);animation-timing-function:var(--ease)}
+  29%,59%{opacity:1;transform:none;animation-timing-function:var(--lift)}
+  81%,100%{opacity:0;transform:scale(1.85)}
+}
+@keyframes apt-survey{0%{stroke-dashoffset:1;animation-timing-function:var(--ease)}45%,100%{stroke-dashoffset:0}}
+@keyframes apt-water{0%,5%{clip-path:inset(0 100% 0 0)}34%,100%{clip-path:inset(0)}}
+@keyframes apt-pin{
+  0%,11%{opacity:0;transform:translateY(-24px) scale(.5);animation-timing-function:var(--ease)}
+  27%{opacity:1;transform:translateY(5px) scale(1.025);animation-timing-function:var(--ease)}
+  38%,59%{opacity:1;transform:none;animation-timing-function:var(--lift)}
+  74%,100%{opacity:0;transform:scale(.18)}
+}
+@keyframes apt-echo{
+  0%,26%{opacity:0;transform:scale(.05)}
+  28%{opacity:.85;animation-timing-function:var(--ease)}
+  61%,100%{opacity:0;transform:scale(1.55)}
+}
+@keyframes apt-title{
+  0%,17%{opacity:0;transform:translateY(10px);animation-timing-function:var(--ease)}
+  37%,100%{opacity:1;transform:none}
+}
+@keyframes apt-icon{0%,95%{opacity:0}99%,100%{opacity:1}}
+@keyframes apt-home{
+  0%,64%{transform:none;animation-timing-function:var(--lift)}
+  95%,100%{transform:translate(var(--x,0px),var(--y,0px)) scale(var(--fit,.65))}
+}
+@keyframes apt-sky{0%,73%{opacity:1}95%,100%{opacity:0}}
+@keyframes apt-end{0%,95%{opacity:1}99%,100%{opacity:0;visibility:hidden}}

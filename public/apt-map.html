@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>try{var t=localStorage.aptTheme;if(t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.className="dk"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="/icon.svg">
+<link rel="icon" href="/icon.svg?v=3">
 <title>아파트맵 · 수도권 아파트 단지 순위</title>
 <meta name="description" content="서울·경기·인천 아파트 실거래와 입지, 가격대별 단지 순위를 한눈에 비교하세요.">
 <link rel="canonical" href="https://aptmap-kr.vercel.app/">
@@ -56,10 +56,10 @@ a{color:inherit;text-decoration:none}
 
 
 .masthead{display:flex;align-items:center;gap:24px;height:72px;padding:0 28px;border-bottom:1px solid var(--text);flex:none;z-index:21;background:var(--bg)}
-.wordmark{display:inline-flex;align-items:center;font-size:31px;font-weight:950;line-height:1;letter-spacing:-.095em;white-space:nowrap}
-.wordmark{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(min-width:768px) and (max-width:1400px){.masthead{gap:12px;padding:0 16px}.masthead .captab{flex:0 1 auto}.masthead .search{min-width:165px}}
+.wordmark{display:flex;flex:none;-webkit-tap-highlight-color:transparent}
 .wordmark:active{opacity:.6}
-.wordmark .mark{width:.9em;height:.9em;margin-right:8px;align-self:center;flex:none}
+.wordmark img{height:27px;width:auto}.dk .wordmark img{filter:invert(1) hue-rotate(182deg) saturate(2.2)}
 .caption{font-size:12px;color:var(--text-tertiary);padding-left:20px;border-left:1px solid var(--border);white-space:nowrap}
 .captab{display:inline-flex;border:0;border-bottom:1px solid var(--border-soft);border-radius:0;overflow-x:auto;overflow-y:hidden;flex:none;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.captab::-webkit-scrollbar{display:none}
 .captab a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;font-size:14px;font-weight:700;color:var(--text-secondary,inherit);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -289,7 +289,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
 
 @media (max-width:767px){
   .masthead{flex-wrap:wrap;height:auto;gap:8px 12px;padding:12px 16px}
-  .wordmark{font-size:27px}
+  .wordmark img{height:23px}@media(max-width:360px){.wordmark img{height:20px}}
   .caption{padding-left:12px;font-size:11px}
   .captab a{min-height:34px;padding:0 12px;font-size:13px}
   .search{order:3;width:100%;margin:0;min-height:42px}
@@ -333,7 +333,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   </section>
 </dialog>
 <header class="masthead">
-  <a class="wordmark" id="home" href="/?welcome=1" aria-label="아파트맵 처음 화면으로"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#0066FF"/><path fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/></svg><span><span style="letter-spacing:-.025em">아파</span>트맵</span></a>
+  <a class="wordmark" id="home" href="/?welcome=1" aria-label="아파트맵 처음 화면으로"><img src="/apt-welcome/brand.svg" width="522" height="100" alt="아파트맵"></a>
   <nav class="captab" aria-label="가격대"><a href="apt-map.html?cap=6" id="cap6">6억 이하</a><a href="apt-map.html?cap=10" id="cap10">6~10억</a><a href="apt-map.html?cap=15" id="cap15">10~15억</a><a href="apt-map.html?cap=20" id="cap20">15~20억</a><a href="apt-map.html?cap=25" id="cap25">20~25억</a><a href="apt-map.html?cap=30" id="cap30">25~30억</a><a href="apt-map.html?cap=35" id="cap35">30억 이상</a></nav>
   <span class="caption" id="asof">서울·경기·인천</span>
   <span class="caption" id="aptVisitors" aria-live="polite">방문자 집계 중</span>

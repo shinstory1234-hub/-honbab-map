@@ -8,15 +8,102 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
   <title>아파트맵 | 예산으로 집 찾기</title>
-  <link rel="icon" href="/icon.svg">
+  <link rel="icon" href="/icon.svg?v=3">
   <link rel="preconnect" href="https://dapi.kakao.com">
   <link rel="preconnect" href="https://t1.daumcdn.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-  <link rel="stylesheet" href="/apt-welcome/welcome.css?v=visits1">
+  <link rel="stylesheet" href="/apt-welcome/welcome.css?v=brand3">
   <script type="module" src="/apt-welcome/welcome.js?v=allbands1"></script>
   <script defer src="/apt-visits.js?v=1"></script>
 </head>
 <body>
+  <template id="arrival">
+    <div class="arrival" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="model">
+        <svg viewBox="0 0 360 316" fill="none" focusable="false">
+          <defs>
+            <clipPath id="lens"><circle cx="180" cy="158" r="130"/></clipPath>
+            <pattern id="tint" width="3" height="3" patternUnits="userSpaceOnUse">
+              <path d="M0 3 3 0" stroke="currentColor" opacity=".21"/>
+            </pattern>
+            <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" x="20" y="30">
+              <path d="M0 0H32M0 0V32" stroke="currentColor" opacity=".24"/>
+            </pattern>
+          </defs>
+          <g class="plan">
+            <g clip-path="url(#lens)">
+              <circle cx="180" cy="158" r="130" fill="var(--paper)"/>
+              <path class="outline" d="M161 104 151 93 134 104 124 101 129 107 121 149 109 148 106 158 91 164 57 137 57 150 35 178 53 193 58 187 71 189 75 200 65 223 71 231 66 242 86 242 100 226 124 275 140 262 146 274 162 270 187 248 192 258 207 251 208 271 218 279 230 278 247 253 260 255 287 230 289 222 275 215 290 185 303 185 298 159 250 173 251 153 261 145 260 127 252 122 256 107 240 95 247 71 237 63 218 70 195 59 172 96 177 108 169 115 165 110Z" fill="url(#tint)" stroke="currentColor"/>
+              <g transform="translate(-200.76 -168.04) scale(.57)">
+                <use href="#map-seoul" fill="url(#tint)" stroke="currentColor" stroke-width="2"/>
+                <use href="#municipal-boundaries" stroke="currentColor" stroke-width="1.4" opacity=".74"/>
+              </g>
+              <path d="M0 0H360V316H0Z" fill="url(#grid)"/>
+              <!-- Han River and Yeouido, simplified from overview-map.json -->
+              <path class="water" fill-rule="evenodd" fill="var(--river)" d="M340 180 330 164Q315 145 305 147L299 152 265 166Q259 169 255 187L242 200Q232 201 222 195L203 188Q197 186 194 195L186 204Q175 216 156 204L154 197 145 188 127 186 100 163 80 147 69 144 52 125 20 105 20 118 55 137 65 150 100 172 125 192Q131 214 151 208Q172 224 185 212L201 194 205 193 227 205Q250 213 259 190L263 177 269 170 281 167 310 155 318 161 332 184ZM128 193Q142 194 148 206Q133 213 128 193Z"/>
+            </g>
+            <g stroke="currentColor">
+              <circle cx="180" cy="158" r="130" opacity=".4"/>
+              <circle cx="180" cy="158" r="137" stroke-dasharray="1 6.17" stroke-width="4" opacity=".63"/>
+              <circle cx="180" cy="158" r="136" stroke-dasharray="1 34.605" stroke-width="7"/>
+              <circle class="survey" cx="180" cy="158" r="143" pathLength="1" stroke-width="1.1"/>
+              <path d="M180 295v10M33 158h10m274 0h10" stroke-width="2"/>
+              <path d="M180 3l-6 18 6-3 6 3Z" fill="var(--blue)" stroke="var(--base)"/>
+            </g>
+            <circle class="echo" cx="180" cy="166" r="43" stroke="var(--blue)" stroke-width="1.6"/>
+            <circle cx="180" cy="166" r="6" fill="var(--blue)" stroke="var(--base)" stroke-width="3"/>
+          </g>
+          <g class="landing" fill="var(--blue)" stroke="var(--base)" stroke-width="4">
+            <path d="M180 160C158 132 144 118 144 98A36 36 0 1 1 216 98C216 118 202 132 180 160Z"/>
+            <circle cx="180" cy="98" r="14" fill="var(--base)" stroke="none"/>
+          </g>
+        </svg>
+        <div class="signature"><img src="/apt-welcome/brand.svg" width="522" height="100" alt="아파트맵"></div>
+      </div>
+    </div>
+  </template>
+  <script>
+    (() => {
+      const source = document.getElementById('arrival');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      if (location.hash || new URLSearchParams(location.search).has('budget') || document.hidden ||
+          reduced.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      try {
+        const now = Date.now(), key = 'aptmap.arrival.last', elapsed = now - Number(localStorage.getItem(key));
+        localStorage.setItem(key, String(now));
+        if (elapsed >= 0 && elapsed < 300000) return;
+      } catch { return; }
+
+      const root = source.content.querySelector('.arrival');
+      const events = new AbortController();
+      const options = { signal: events.signal, passive: true };
+      const finish = () => {
+        events.abort();
+        clearTimeout(fallback);
+        clearTimeout(measure);
+        root.remove();
+      };
+      const fallback = setTimeout(finish, 2300);
+      const measure = setTimeout(() => {
+        const icon = document.querySelector('.brand img');
+        if (!icon) return;
+        const box = icon.getBoundingClientRect();
+        const mark = root.querySelector('.signature img').getBoundingClientRect();
+        if (!box.width || !mark.width) return;
+        root.style.setProperty('--x', (box.x + box.width/2 - mark.x - mark.width/2) + 'px');
+        root.style.setProperty('--y', (box.y + box.height/2 - mark.y - mark.height/2) + 'px');
+        root.style.setProperty('--fit', box.width / mark.width);
+      }, 1100);
+      root.addEventListener('click', finish, options);
+      root.addEventListener('animationend', e => { if (e.target === root) finish(); }, options);
+      for (const name of ['keydown','wheel','touchmove','pagehide','hashchange','orientationchange'])
+        window.addEventListener(name, finish, options);
+      document.addEventListener('visibilitychange', finish, options);
+      reduced.addEventListener?.('change', finish, options);
+      source.replaceWith(source.content);
+    })();
+  </script>
   <div class="atlas" id="atlas" role="region" aria-label="수도권 예산별 단지 지도">
     <div class="scene" id="scene">
       <svg class="geography" viewBox="0 0 1320 1420" aria-hidden="true">
@@ -32,7 +119,7 @@
     <div class="pins" id="pins" role="group" aria-label="예산별 1위 단지"></div>
   </div>
   <header class="masthead">
-    <div class="brand-visit"><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24"><span><span style="letter-spacing:-.025em">아파</span>트맵</span></a><span class="welcome-visitors" id="aptVisitors" aria-live="polite">방문자 집계 중</span></div>
+    <div class="brand-visit"><a class="brand" href="/"><img src="/apt-welcome/brand.svg" width="522" height="100" alt="아파트맵"></a><span class="welcome-visitors" id="aptVisitors" aria-live="polite">방문자 집계 중</span></div>
     <div class="map-actions">
       <button type="button" class="reset" id="reset-map" hidden>예산 전체 보기</button>
       <a class="skip" href="/?map=1" data-enter>아파트 지도</a>
