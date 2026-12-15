@@ -5,7 +5,7 @@
 <script>try{var t=localStorage.aptTheme;if(t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.className="dk"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff">
-<link rel="icon" href="/icon.svg">
+<link rel="icon" href="/icon.svg?v=2">
 <title>아파트맵 · 수도권 아파트 단지 순위</title>
 <meta name="description" content="서울·경기·인천 아파트 실거래와 입지, 가격대별 단지 순위를 한눈에 비교하세요.">
 <link rel="canonical" href="https://aptmap-kr.vercel.app/">
@@ -246,7 +246,7 @@ aside{order:-1;width:408px;flex:none;border-right:1px solid var(--border);backgr
   </section>
 </dialog>
 <header class="masthead">
-  <a class="wordmark" id="home" href="/?welcome=1" aria-label="아파트맵 처음 화면으로"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#0066FF"/><path fill="#fff" d="M44 52h112v20H44zM72 72h20v60H72zM108 72h20v60h-20zM36 132h128v20H36z"/></svg><span>아파트맵</span></a>
+  <a class="wordmark" id="home" href="/?welcome=1" aria-label="아파트맵 처음 화면으로"><img class="mark" src="/icon.svg?v=2" alt=""><span>아파트맵</span></a>
   <nav class="captab" aria-label="가격대"><a href="apt-map.html?cap=6" id="cap6">6억 이하</a><a href="apt-map.html?cap=10" id="cap10">6~10억</a><a href="apt-map.html?cap=15" id="cap15">10~15억</a><a href="apt-map.html?cap=20" id="cap20">15~20억</a><a href="apt-map.html?cap=25" id="cap25">20~25억</a><a href="apt-map.html?cap=30" id="cap30">25~30억</a><a href="apt-map.html?cap=35" id="cap35">30억 이상</a></nav>
   <select class="cap-select" id="capSelect" aria-label="가격대"><option value="6">6억 이하</option><option value="10">6~10억</option><option value="15">10~15억</option><option value="20">15~20억</option><option value="25">20~25억</option><option value="30">25~30억</option><option value="35">30억 이상</option></select>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" aria-label="단지명 또는 동네 검색" placeholder="단지명, 동네로 찾기" autocomplete="off" enterkeyhint="search"><button type="button" id="clearSearch" aria-label="검색어 지우기" hidden>×</button></div>
